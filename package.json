@@ -1,0 +1,29 @@
+{
+  "name": "mandarin",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "api": "php -S localhost:8787 -t api",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "data": "node scripts/build-data.js",
+    "tts": "node scripts/build-tts.js",
+    "check": "node scripts/check.js",
+    "prepare": "git config core.hooksPath .githooks || true"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.0",
+    "canvas-confetti": "^1.9.4",
+    "hanzi-writer": "^3.7.3",
+    "svelte": "^5.60.2"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

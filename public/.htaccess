@@ -1,0 +1,17 @@
+# Force HTTPS (PWA and service worker need it)
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+<IfModule mod_headers.c>
+  # Hashed build assets can be cached forever…
+  <FilesMatch "\.(js|css|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  # …but the service worker and the app shell must always be revalidated (this block wins: it comes last)
+  <FilesMatch "^(sw\.js|registerSW\.js|workbox-.*\.js|index\.html|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+AddType application/manifest+json .webmanifest
+Options -Indexes

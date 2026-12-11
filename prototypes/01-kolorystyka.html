@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prototyp 01 — Kolorystyka (3 warianty)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@1&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  /* ── Page ── */
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 15px/1.45 Inter, system-ui, sans-serif; background: #E9E8E4; color: #15161A; }
+  body.dark { background: #050507; color: #EDEBE6; }
+  .page { max-width: 1180px; margin: 0 auto; padding: 40px 20px 80px; }
+  .page h1 { font: italic 400 2.6rem/1.1 'Instrument Serif', serif; margin: 0 0 6px; }
+  .lead { max-width: 720px; opacity: 0.7; margin: 0 0 18px; }
+  .toggle { display: inline-flex; padding: 4px; border-radius: 999px; background: rgba(127,127,127,0.15); margin-bottom: 28px; }
+  .toggle button { font: 500 0.85rem Inter; border: 0; background: none; color: inherit; padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+  .toggle button.on { background: #fff; color: #15161A; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 28px; align-items: start; }
+  .variant h2 { font: 600 1.05rem Inter; margin: 0; }
+  .variant .insp { font-size: 0.82rem; opacity: 0.65; margin: 2px 0 10px; min-height: 2.6em; }
+  .swatches { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .swatches i { width: 30px; height: 30px; border-radius: 9px; box-shadow: inset 0 0 0 1px rgba(127,127,127,0.25); }
+  .notes { font-size: 0.82rem; opacity: 0.75; margin: 12px 4px 0; padding-left: 16px; }
+
+  /* ── Phone (all colours come from the variant's variables) ── */
+  .phone {
+    width: 340px; max-width: 100%; height: 690px; border-radius: 44px; padding: 12px; margin: 0 auto;
+    background: #1b1b1f; box-shadow: 0 30px 80px rgba(0,0,0,0.25);
+  }
+  .screen {
+    position: relative; height: 100%; border-radius: 34px; overflow: hidden; display: flex; flex-direction: column;
+    background: var(--bg); color: var(--ink); font-family: Inter, sans-serif;
+  }
+  .status { height: 34px; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; font-size: 0.75rem; font-weight: 600; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 4px 18px 0; }
+  .logo { font: 700 1.05rem 'Noto Serif SC', serif; display: flex; align-items: center; gap: 8px; }
+  .logo b { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--seal); color: #fff; font-size: 0.85rem; transform: rotate(-4deg); }
+  .icon { width: 24px; height: 24px; stroke: var(--ink); fill: none; stroke-width: 1.75; stroke-linecap: round; }
+  main { flex: 1; padding: 6px 18px; overflow: hidden; }
+  .title { font: italic 400 2.1rem/1.1 'Instrument Serif', serif; margin: 10px 0 2px; }
+  .sub { color: var(--ink-2); font-size: 0.85rem; margin: 0 0 14px; }
+  .cta { width: 100%; height: 54px; border: 0; border-radius: 999px; font: 600 0.95rem Inter; letter-spacing: 0.04em; background: var(--accent); color: var(--on-accent); margin-bottom: 16px; }
+  .card { background: var(--surface); border-radius: 18px; padding: 14px; box-shadow: var(--shadow); margin-bottom: 12px; }
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; }
+  .card h3 { margin: 0; font-size: 1rem; }
+  .card h3 span { font-family: 'Noto Serif SC'; font-weight: 400; color: var(--ink-2); margin-left: 6px; }
+  .pct { font-size: 0.78rem; color: var(--ink-2); }
+  .bar { height: 4px; border-radius: 4px; background: var(--surface-2); margin: 10px 0 12px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 62%; background: var(--ink); border-radius: 4px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { display: flex; flex-direction: column; align-items: center; padding: 4px 10px 7px; border-radius: 12px; background: var(--chip); border: 1.5px solid transparent; }
+  .chip .p { font-size: 0.6rem; color: var(--ink-2); }
+  .chip .h { font: 400 1.25rem/1.2 'Noto Sans SC', 'PingFang SC', sans-serif; }
+  .dots { display: flex; gap: 4px; margin-top: 3px; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--dot-ring); }
+  .dots i.g { box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15); background: radial-gradient(circle at 34% 30%, rgba(255,255,255,0.85) 0 16%, transparent 34%), var(--c); }
+  .dots i.h { background: conic-gradient(var(--c) 240deg, transparent 0); }
+  .w { --c: var(--wood); } .m { --c: var(--metal); } .wa { --c: var(--water); } .f { --c: var(--fire); }
+  .chip.mastered { background: var(--iri-soft) padding-box, var(--iri) border-box; color: #15161A; box-shadow: 0 4px 14px var(--glow); }
+  .chip.mastered .p { color: #3B3D44; }
+  .chip.mastered .dots i { transform: rotate(45deg) scale(0.85); border-radius: 2px; background: linear-gradient(135deg, #fff, #EAF3FF 40%, #F3E8FF 70%, #fff); box-shadow: inset 0 0 0 1px #9FB6F2; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 10px 2px; border-top: 1px solid var(--line); font-size: 0.85rem; }
+  .row:first-child { border-top: 0; }
+  .row .k { flex: 1; color: var(--ink-2); }
+  .ok { color: var(--ok); font-weight: 600; } .err { color: var(--err); font-weight: 600; }
+  nav { display: flex; justify-content: space-around; padding: 10px 0 22px; border-top: 1px solid var(--line); background: var(--bg); }
+  nav span { display: flex; flex-direction: column; align-items: center; font-size: 0.62rem; letter-spacing: 0.08em; color: var(--ink-2); }
+  nav b { font: 400 1.25rem 'Noto Serif SC', serif; }
+  nav span.on { color: var(--ink); }
+
+  /* ── Variant A: Pearl & Ink (current) — Apple, Aesop, Teenage Engineering calm ── */
+  .va {
+    --bg: #F6F5F2; --surface: #FFFFFF; --surface-2: #EFEDE8; --chip: #F6F5F2; --ink: #15161A; --ink-2: #6B6E76; --line: #E4E2DD;
+    --accent: #15161A; --on-accent: #F6F5F2; --ok: #2F7D6A; --err: #B5473A; --seal: #C8372D; --dot-ring: #B3B7BF;
+    --wood: #10B07F; --metal: #7D8799; --water: #3D6EF5; --fire: #EE3F7B;
+    --iri: conic-gradient(#22D3A6, #4F86FF, #9B6BFF, #FF5DAA, #FF9A4D, #FFD24D, #22D3A6);
+    --iri-soft: linear-gradient(135deg, #E2FAF2, #E4EBFF 35%, #F0E6FF 65%, #FFE5F0); --glow: rgba(155,107,255,0.3);
+    --shadow: 0 1px 2px rgba(20,20,30,0.04), 0 8px 24px rgba(20,20,30,0.06);
+  }
+  .dark .va {
+    --bg: #0E0F12; --surface: #17181C; --surface-2: #202126; --chip: #0E0F12; --ink: #EDEBE6; --ink-2: #9A9CA3; --line: #2A2B30;
+    --accent: #EDEBE6; --on-accent: #0E0F12; --ok: #5CC79C; --err: #EF6B5F; --seal: #E04A3F; --dot-ring: #4C4F57;
+    --wood: #2FD39F; --water: #6B93FF; --fire: #FF5C93; --metal: #A4ADBD; --shadow: 0 8px 24px rgba(0,0,0,0.35);
+    --iri-soft: linear-gradient(135deg, #12302A, #172240 35%, #251B3D 65%, #3A1B2D);
+  }
+  .dark .va .chip.mastered, .dark .vb .chip.mastered { color: #EDEBE6; } .dark .va .chip.mastered .p, .dark .vb .chip.mastered .p { color: #C9CCD1; }
+
+  /* ── Variant B: Rice Paper & Cinnabar — Muji, Kinfolk, Chinese seal & ink ── */
+  .vb {
+    --bg: #F2ECE1; --surface: #FBF8F2; --surface-2: #E8E0D1; --chip: #F2ECE1; --ink: #2A2420; --ink-2: #7A6E62; --line: #E1D7C6;
+    --accent: #B8322A; --on-accent: #FBF8F2; --ok: #3C7A5E; --err: #B8322A; --seal: #B8322A; --dot-ring: #BFB3A1;
+    --wood: #1E9E78; --metal: #8A7A5E; --water: #2F5FD0; --fire: #D9466F;
+    --iri: conic-gradient(#C9A96E, #E6C98F, #F3E3C3, #D9B3A0, #B8322A, #C9A96E);
+    --iri-soft: linear-gradient(135deg, #FFF6E2, #F7E7D2 50%, #F5DCD2); --glow: rgba(184,50,42,0.18);
+    --shadow: 0 1px 2px rgba(60,40,20,0.05), 0 10px 26px rgba(60,40,20,0.07);
+  }
+  .dark .vb {
+    --bg: #17130F; --surface: #221C17; --surface-2: #2C251F; --chip: #17130F; --ink: #F2ECE1; --ink-2: #A89A8A; --line: #352C24;
+    --accent: #D9483D; --on-accent: #FBF8F2; --seal: #D9483D; --dot-ring: #4E4338; --shadow: 0 10px 26px rgba(0,0,0,0.4);
+    --iri-soft: linear-gradient(135deg, #3A2C17, #3A2A20 50%, #3A1F1D);
+  }
+
+  /* ── Variant C: Midnight Aurora — Linear, Arc, Apple Vision Pro ── */
+  .vc {
+    --bg: #F7F7FB; --surface: #FFFFFF; --surface-2: #ECECF4; --chip: #F3F3F9; --ink: #0F1020; --ink-2: #6C6F86; --line: #E5E5EF;
+    --accent: linear-gradient(120deg, #5B5BF6, #9B6BFF 50%, #E05FB4); --on-accent: #fff; --ok: #12A37D; --err: #E0465E; --seal: #5B5BF6; --dot-ring: #B9BBD0;
+    --wood: #12C99A; --metal: #8D93B0; --water: #4D7CFF; --fire: #FF4F9A;
+    --iri: conic-gradient(#12C99A, #4D7CFF, #9B6BFF, #FF4F9A, #12C99A);
+    --iri-soft: linear-gradient(135deg, #E6FBF5, #E8EEFF 40%, #F3E9FF 70%, #FFE6F2); --glow: rgba(91,91,246,0.35);
+    --shadow: 0 1px 2px rgba(15,16,32,0.05), 0 12px 30px rgba(15,16,32,0.08);
+  }
+  .dark .vc {
+    --bg: #07080D; --surface: #11131C; --surface-2: #1A1D29; --chip: #0C0E15; --ink: #F1F2F8; --ink-2: #8B8FA8; --line: #1F2230;
+    --dot-ring: #3A3E52; --wood: #2BE3B0; --water: #6E95FF; --fire: #FF63A8; --metal: #AEB5D1;
+    --iri-soft: linear-gradient(135deg, #0F2B26, #141E3E 40%, #22183C 70%, #36142A); --glow: rgba(110,149,255,0.45);
+    --shadow: 0 0 0 1px #1F2230, 0 16px 40px rgba(0,0,0,0.5);
+  }
+  .vc .cta { background: var(--accent); box-shadow: 0 8px 24px var(--glow); }
+  .dark .vc .screen { background: radial-gradient(120% 50% at 50% -10%, #1B1D3A, transparent 60%), var(--bg); }
+  .dark .vc .chip.mastered { color: #F1F2F8; } .dark .vc .chip.mastered .p { color: #C4C7DA; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Kolorystyka — 3 kierunki</h1>
+  <p class="lead">Ten sam ekran LESSONS w trzech paletach. W każdej baza jest spokojna, a osiągnięcia (kropki-klejnoty, słowo z maestrią 你好, czerwona pieczęć) mają najsilniejszy kontrast na ekranie. Przełącz motyw, żeby zobaczyć wersję ciemną.</p>
+  <div class="toggle"><button class="on" data-m="light">Jasny</button><button data-m="dark">Ciemny</button></div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<template id="screen">
+  <div class="phone"><div class="screen">
+    <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <header>
+      <div class="logo"><b>中</b>Mandarin</div>
+      <svg class="icon" viewBox="0 0 24 24"><path d="M4 8h8.5M17.5 8H20M4 16h2.5M11.5 16H20"/><circle cx="15" cy="8" r="2.4"/><circle cx="9" cy="16" r="2.4"/></svg>
+    </header>
+    <main>
+      <p class="title">Good evening</p>
+      <p class="sub">12 words to review · 3 new</p>
+      <button class="cta">PRACTICE</button>
+      <div class="card">
+        <div class="card-head"><h3>Hello<span>你好</span></h3><span class="pct">62%</span></div>
+        <div class="bar"><i></i></div>
+        <div class="chips">
+          <div class="chip mastered"><span class="p">nǐ hǎo</span><span class="h">你好</span><span class="dots"><i></i><i></i><i></i><i></i></span></div>
+          <div class="chip"><span class="p">shì</span><span class="h">是</span><span class="dots"><i class="g w"></i><i class="g m"></i><i class="h wa"></i><i class="f"></i></span></div>
+          <div class="chip"><span class="p">wǒ</span><span class="h">我</span><span class="dots"><i class="g w"></i><i class="h m"></i><i class="wa"></i><i class="f"></i></span></div>
+          <div class="chip"><span class="p">lǎo shī</span><span class="h">老师</span><span class="dots"><i class="g w"></i><i class="g m"></i><i class="g wa"></i><i class="h f"></i></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row"><span>Last session</span><span class="k"></span><span class="ok">13 / 15</span></div>
+        <div class="row"><span>Mistakes to fix</span><span class="k"></span><span class="err">2</span></div>
+      </div>
+    </main>
+    <nav><span class="on"><b>課</b>LESSONS</span><span><b>读</b>READ</span><span><b>字</b>LIBRARY</span></nav>
+  </div></div>
+</template>
+
+<script>
+  const V = [
+    { cls: 'va', name: 'A · Pearl & Ink (obecny)', insp: 'Apple, Aesop, Teenage Engineering — perła, tusz, czarne pigułki. Najbardziej „zen”, osiągnięcia wybijają się najmocniej.', sw: ['#F6F5F2', '#FFFFFF', '#15161A', '#6B6E76', '#C8372D', '#10B07F', '#3D6EF5', '#EE3F7B'],
+      notes: ['Uniwersalny, ponadczasowy, najmniej ryzykowny.', 'Czerń jako akcent = elegancja, ale mało „charakteru marki”.'] },
+    { cls: 'vb', name: 'B · Rice Paper & Cinnabar', insp: 'Muji, Kinfolk, chińska pieczęć i papier ryżowy — ciepła kość słoniowa, tusz sumi, cynober jako główny akcent.', sw: ['#F2ECE1', '#FBF8F2', '#2A2420', '#7A6E62', '#B8322A', '#1E9E78', '#2F5FD0', '#D9466F'],
+      notes: ['Najsilniej kojarzy się z kulturą chińską, ciepły i „papierowy”.', 'Maestria w złocie i cynobrze zamiast tęczy — bardziej dostojnie.', 'Ryzyko: czerwony przycisk może kojarzyć się z błędem.'] },
+    { cls: 'vc', name: 'C · Midnight Aurora', insp: 'Linear, Arc, Apple Vision Pro — chłodny grafit, zorza w gradientach, przycisk-gradient ze świeceniem. Najlepiej w ciemnym motywie.', sw: ['#07080D', '#11131C', '#F1F2F8', '#8B8FA8', '#5B5BF6', '#2BE3B0', '#6E95FF', '#FF63A8'],
+      notes: ['Najbardziej „tech” i growy, świetny do nocnej nauki.', 'Iridescent jest częścią marki, nie tylko nagrodą — mniejszy kontrast osiągnięć.'] },
+  ];
+  const grid = document.getElementById('grid');
+  const tpl = document.getElementById('screen').content;
+  for (const v of V) {
+    const el = document.createElement('section');
+    el.className = 'variant ' + v.cls;
+    el.innerHTML = `<h2>${v.name}</h2><p class="insp">${v.insp}</p><div class="swatches">${v.sw.map((c) => `<i style="background:${c}" title="${c}"></i>`).join('')}</div>`;
+    el.appendChild(tpl.cloneNode(true));
+    el.insertAdjacentHTML('beforeend', `<ul class="notes">${v.notes.map((n) => `<li>${n}</li>`).join('')}</ul>`);
+    grid.appendChild(el);
+  }
+  document.querySelectorAll('.toggle button').forEach((b) => b.onclick = () => {
+    document.querySelectorAll('.toggle button').forEach((x) => x.classList.toggle('on', x === b));
+    document.body.classList.toggle('dark', b.dataset.m === 'dark');
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prototyp 02 — Gradient iridescent (3 style)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@1&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  @property --a { syntax: '<angle>'; initial-value: 0deg; inherits: true; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 15px/1.45 Inter, system-ui, sans-serif; background: #F6F5F2; color: #15161A; }
+  .page { max-width: 1180px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font: italic 400 2.6rem/1.1 'Instrument Serif', serif; margin: 0 0 6px; }
+  .lead { max-width: 760px; color: #6B6E76; margin: 0 0 30px; }
+  section { margin-bottom: 44px; }
+  section h2 { font: 600 1.1rem Inter; margin: 0; }
+  .insp { color: #6B6E76; font-size: 0.85rem; margin: 2px 0 14px; max-width: 760px; }
+  .stage { display: grid; grid-template-columns: 1fr 1fr; border-radius: 24px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.05), 0 12px 40px rgba(0,0,0,0.06); }
+  .half { padding: 28px; display: flex; flex-wrap: wrap; gap: 22px; align-items: center; justify-content: center; min-height: 300px; }
+  .light { background: #F6F5F2; } .dark { background: #0E0F12; color: #EDEBE6; }
+  @media (max-width: 800px) { .stage { grid-template-columns: 1fr; } }
+  .label { width: 100%; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.5; text-align: center; margin-bottom: -8px; }
+
+  /* Components (shape only — the finish comes from the style class) */
+  .card {
+    position: relative; isolation: isolate; overflow: hidden; width: 170px; height: 230px; border-radius: 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #15161A;
+    transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.2s ease-out;
+  }
+  .card .p { font-size: 0.85rem; color: #3B3D44; } .card .h { font: 700 3.4rem/1.1 'Noto Serif SC', serif; } .card .m { font-size: 0.8rem; color: #3B3D44; }
+  .seal { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 7px; background: #C8372D; color: #fff; display: grid; place-items: center; font: 700 1rem 'Noto Serif SC'; transform: rotate(-8deg); z-index: 3; }
+  .badge { position: relative; isolation: isolate; overflow: hidden; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font: 400 1.8rem 'Noto Serif SC', serif; color: #15161A; }
+  .chip { position: relative; display: flex; flex-direction: column; align-items: center; padding: 4px 12px 8px; border-radius: 13px; color: #15161A; border: 1.5px solid transparent; }
+  .chip .p { font-size: 0.62rem; color: #3B3D44; } .chip .h { font: 400 1.35rem/1.2 'PingFang SC', 'Noto Sans SC', sans-serif; }
+  .dots { display: flex; gap: 4px; margin-top: 3px; }
+  .dots i { width: 8px; height: 8px; transform: rotate(45deg) scale(0.85); border-radius: 2px; background: linear-gradient(135deg, #fff, #EAF3FF 40%, #F3E8FF 70%, #fff); box-shadow: inset 0 0 0 1px #9FB6F2; animation: glint 3s infinite; }
+  .dots i:nth-child(2) { animation-delay: 0.12s; } .dots i:nth-child(3) { animation-delay: 0.24s; } .dots i:nth-child(4) { animation-delay: 0.36s; }
+  @keyframes glint { 0%, 80%, 100% { filter: brightness(1); } 88% { filter: brightness(1.4) drop-shadow(0 0 3px #9FB6F2); } }
+  .bar { width: 200px; height: 8px; border-radius: 8px; position: relative; overflow: hidden; }
+  .dark .chip { color: #EDEBE6; } .dark .chip .p { color: #C9CCD1; }
+
+  /* ── Style A: Opal Pearl — mother-of-pearl, Apple Card titanium, soft pastel + moving white sheen ── */
+  .opal { background: conic-gradient(from var(--a) at 50% 50%, #B8F0E0, #A9C1FF, #C9B8FF, #F6A6D9, #FFB5A7, #FFD8C2, #F4F2EE, #B8F0E0); animation: spin 10s linear infinite; }
+  .opal::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.85) 45%, transparent 60%); background-size: 250% 250%; mix-blend-mode: soft-light; animation: shine 6s ease-in-out infinite; }
+  .opal::after { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: 0.55; background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255,255,255,0.9), transparent 45%); }
+  .chip.opal-c { background: linear-gradient(135deg, #F3FBF8, #F0F3FF 50%, #FBF1F7) padding-box, conic-gradient(from var(--a), #B8F0E0, #A9C1FF, #C9B8FF, #F6A6D9, #FFB5A7, #B8F0E0) border-box; animation: spin 10s linear infinite; }
+  .dark .chip.opal-c { background: linear-gradient(135deg, #1A2724, #1B2033 50%, #2A1D27) padding-box, conic-gradient(from var(--a), #B8F0E0, #A9C1FF, #C9B8FF, #F6A6D9, #FFB5A7, #B8F0E0) border-box; }
+
+  /* ── Style B: Aurora Mesh — Stripe, Linear, Apple Music: drifting colour fields, saturated but soft ── */
+  .aurora { background: #EDE9FF; }
+  .aurora::before { content: ''; position: absolute; inset: -40%; z-index: -1; filter: blur(18px);
+    background: radial-gradient(35% 35% at 25% 30%, #22D3A6, transparent 70%), radial-gradient(40% 40% at 75% 25%, #4F86FF, transparent 70%),
+      radial-gradient(40% 40% at 70% 75%, #FF5DAA, transparent 70%), radial-gradient(35% 35% at 25% 80%, #FFB84D, transparent 70%), radial-gradient(45% 45% at 50% 50%, #9B6BFF, transparent 70%);
+    animation: drift 9s ease-in-out infinite alternate; }
+  .aurora::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255,255,255,0.55), transparent 50%); }
+  .aurora .p, .aurora .m { color: #2A2B33; }
+  @keyframes drift { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(25deg) scale(1.1); } 100% { transform: rotate(-15deg) scale(1.05); } }
+  .chip.aurora-c { background: linear-gradient(135deg, #E2FAF2, #E4EBFF 35%, #F0E6FF 65%, #FFE5F0) padding-box, conic-gradient(from var(--a), #22D3A6, #4F86FF, #9B6BFF, #FF5DAA, #FF9A4D, #FFD24D, #22D3A6) border-box; box-shadow: 0 4px 16px rgba(155,107,255,0.35); animation: spin 7s linear infinite; }
+  .dark .chip.aurora-c { background: linear-gradient(135deg, #12302A, #172240 35%, #251B3D 65%, #3A1B2D) padding-box, conic-gradient(from var(--a), #22D3A6, #4F86FF, #9B6BFF, #FF5DAA, #FF9A4D, #FFD24D, #22D3A6) border-box; box-shadow: 0 0 18px rgba(110,149,255,0.45); }
+
+  /* ── Style C: Prism Foil — TCG holo foil, Revolut Metal: thin rainbow bands + glitter, follows the pointer strongly ── */
+  .foil { background: linear-gradient(135deg, #DDE3EA, #F5F7FA 50%, #CDD5DF); }
+  .foil::before { content: ''; position: absolute; inset: 0; z-index: -1; mix-blend-mode: multiply; opacity: 0.75;
+    background: repeating-linear-gradient(calc(110deg + var(--ry, 0deg) * 3), #FF9A9E 0%, #FAD0C4 6%, #FBC2EB 12%, #A6C1EE 18%, #84FAB0 24%, #8FD3F4 30%, #FF9A9E 36%);
+    background-size: 200% 200%; background-position: var(--mx, 50%) var(--my, 50%); }
+  .foil::after { content: ''; position: absolute; inset: 0; mix-blend-mode: overlay; opacity: 0.9;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255,255,255,0.95), transparent 35%),
+      radial-gradient(circle, rgba(255,255,255,0.9) 0.6px, transparent 1.2px) 0 0 / 7px 7px; }
+  .chip.foil-c { background: linear-gradient(#F6F7F9, #F6F7F9) padding-box, repeating-linear-gradient(110deg, #FF9A9E, #FBC2EB 10%, #A6C1EE 20%, #84FAB0 30%, #FF9A9E 40%) border-box; background-size: auto, 300% 300%; animation: slide 4s linear infinite; }
+  .dark .chip.foil-c { background: linear-gradient(#17181C, #17181C) padding-box, repeating-linear-gradient(110deg, #FF9A9E, #FBC2EB 10%, #A6C1EE 20%, #84FAB0 30%, #FF9A9E 40%) border-box; background-size: auto, 300% 300%; }
+  @keyframes slide { to { background-position: 0 0, 300% 0; } }
+
+  @keyframes spin { to { --a: 360deg; } }
+  @keyframes shine { 0%, 100% { background-position: 100% 100%; } 50% { background-position: 0% 0%; } }
+  .verdict { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; font-size: 0.82rem; color: #4A4D55; }
+  .verdict div { background: #fff; border-radius: 14px; padding: 12px 14px; } .verdict b { color: #15161A; }
+  @media (max-width: 800px) { .verdict { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Iridescent — 3 style</h1>
+  <p class="lead">Te same elementy osiągnięć w trzech wykończeniach: karta maestrii (z pieczęcią 精), odznaka żywiołu, chip słowa z diamentami i pełny pasek lekcji. Najedź kursorem lub przeciągnij palcem po kartach — błysk podąża za ruchem.</p>
+  <div id="list"></div>
+</div>
+
+<template id="set">
+  <div class="half light">
+    <div class="label">Pearl (jasny)</div>
+    <div class="card X"><span class="seal">精</span><span class="p">nǐ hǎo</span><span class="h">你好</span><span class="m">hello</span></div>
+    <div style="display:flex;flex-direction:column;gap:18px;align-items:center">
+      <div class="badge X">水</div>
+      <div class="chip XC"><span class="p">nǐ hǎo</span><span class="h">你好</span><span class="dots"><i></i><i></i><i></i><i></i></span></div>
+      <div class="bar X"></div>
+    </div>
+  </div>
+  <div class="half dark">
+    <div class="label">Obsidian (ciemny)</div>
+    <div class="card X"><span class="seal">精</span><span class="p">lǎo shī</span><span class="h">老师</span><span class="m">teacher</span></div>
+    <div style="display:flex;flex-direction:column;gap:18px;align-items:center">
+      <div class="badge X">火</div>
+      <div class="chip XC"><span class="p">lǎo shī</span><span class="h">老师</span><span class="dots"><i></i><i></i><i></i><i></i></span></div>
+      <div class="bar X"></div>
+    </div>
+  </div>
+</template>
+
+<script>
+  const S = [
+    ['opal', 'A · Opal Pearl (obecny kierunek)', 'Masa perłowa, Apple Card w tytanie, karty kolekcjonerskie premium. Pastelowy conic-gradient, miękki biały połysk przesuwający się w pętli i światło podążające za palcem. Delikatny, luksusowy.'],
+    ['aurora', 'B · Aurora Mesh', 'Stripe, Linear, okładki Apple Music. Pływające pola nasyconych kolorów rozmyte w jedną zorzę. Żywe, nowoczesne, najbardziej „wow” na pierwszy rzut oka.'],
+    ['foil', 'C · Prism Foil', 'Holograficzna folia z kart TCG, Revolut Metal, opakowania premium. Cienkie tęczowe pasy i brokat zmieniają się z kątem patrzenia. Najbardziej „growy” i kolekcjonerski.'],
+  ];
+  const list = document.getElementById('list');
+  const tpl = document.getElementById('set').innerHTML;
+  for (const [k, name, insp] of S) {
+    const s = document.createElement('section');
+    s.innerHTML = `<h2>${name}</h2><p class="insp">${insp}</p><div class="stage">${tpl.replaceAll('XC', k + '-c').replaceAll(' X', ' ' + k)}</div>`;
+    list.appendChild(s);
+  }
+  list.insertAdjacentHTML('beforeend', `<div class="verdict">
+    <div><b>A · Opal Pearl</b><br>Najspokojniejszy, pasuje do zen. Na jasnym tle może być zbyt subtelny — wzmocniony w tej wersji aplikacji ostrą ramką chipów.</div>
+    <div><b>B · Aurora Mesh</b><br>Najmocniejszy kontrast osiągnięć na obu tłach. Dobry kandydat na moment maestrii i odblokowania.</div>
+    <div><b>C · Prism Foil</b><br>Najbardziej „nagroda z gry”. Świetny dla rzadkich osiągnięć (np. lekcja w 100%), za ciężki na każdy chip.</div></div>`);
+
+  // Pointer-driven light + tilt
+  document.addEventListener('pointermove', (e) => {
+    for (const el of document.querySelectorAll('.card, .badge, .bar')) {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      const inside = x >= -0.2 && x <= 1.2 && y >= -0.2 && y <= 1.2;
+      el.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+      el.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+      if (el.classList.contains('card')) {
+        el.style.setProperty('--ry', inside ? ((x - 0.5) * 18).toFixed(1) + 'deg' : '0deg');
+        el.style.setProperty('--rx', inside ? ((0.5 - y) * 14).toFixed(1) + 'deg' : '0deg');
+      }
+    }
+  });
+</script>
+</body>
+</html>

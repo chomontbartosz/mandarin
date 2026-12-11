@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prototyp 03 — Ekran po lekcji (3 warianty)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  @property --a { syntax: '<angle>'; initial-value: 0deg; inherits: true; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 15px/1.45 Inter, system-ui, sans-serif; background: #E9E8E4; color: #15161A; }
+  .page { max-width: 1180px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font: italic 400 2.6rem/1.1 'Instrument Serif', serif; margin: 0 0 6px; }
+  .lead { max-width: 760px; color: #5A5D65; margin: 0 0 28px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 28px; align-items: start; }
+  .variant h2 { font: 600 1.05rem Inter; margin: 0; }
+  .insp { font-size: 0.82rem; color: #5A5D65; margin: 2px 0 12px; min-height: 3.9em; }
+  .replay { font: 500 0.82rem Inter; border: 0; border-radius: 999px; padding: 8px 16px; background: #15161A; color: #fff; cursor: pointer; margin: 14px auto 0; display: block; }
+  .phone { width: 340px; max-width: 100%; height: 700px; border-radius: 44px; padding: 12px; margin: 0 auto; background: #1b1b1f; box-shadow: 0 30px 80px rgba(0,0,0,0.25); }
+  .screen { position: relative; height: 100%; border-radius: 34px; overflow: hidden; display: flex; flex-direction: column; }
+
+  /* shared achievement finishes (= app tokens) */
+  .iri-box { border: 1.5px solid transparent; background: linear-gradient(135deg, #E2FAF2, #E4EBFF 35%, #F0E6FF 65%, #FFE5F0) padding-box, conic-gradient(from var(--a), #22D3A6, #4F86FF, #9B6BFF, #FF5DAA, #FF9A4D, #FFD24D, #22D3A6) border-box; box-shadow: 0 6px 20px rgba(155,107,255,0.3); animation: spin 7s linear infinite; }
+  .dia { display: flex; gap: 5px; } .dia i { width: 9px; height: 9px; transform: rotate(45deg) scale(0.85); border-radius: 2px; background: linear-gradient(135deg, #fff, #EAF3FF 40%, #F3E8FF 70%, #fff); box-shadow: inset 0 0 0 1px #9FB6F2; animation: glint 3s infinite; }
+  .dia i:nth-child(2) { animation-delay: .12s } .dia i:nth-child(3) { animation-delay: .24s } .dia i:nth-child(4) { animation-delay: .36s }
+  .seal { display: grid; place-items: center; background: #C8372D; color: #fff; font: 700 1rem 'Noto Serif SC'; border-radius: 7px; }
+  .el-wood { --g: linear-gradient(135deg, #B8F0E0, #7FD6B9); --c: #10B07F; } .el-metal { --g: linear-gradient(135deg, #F4F2EE, #C9CCD1 60%, #E6D9FF 80%, #D3F5EC); --c: #7D8799; }
+  .el-water { --g: linear-gradient(135deg, #A9C1FF, #C9B8FF); --c: #3D6EF5; } .el-fire { --g: linear-gradient(135deg, #FFB5A7, #F6A6D9); --c: #EE3F7B; }
+  .cta { margin: auto 20px 26px; height: 56px; border: 0; border-radius: 999px; font: 600 0.95rem Inter; letter-spacing: 0.05em; }
+  @keyframes spin { to { --a: 360deg; } }
+  @keyframes glint { 0%, 80%, 100% { filter: brightness(1); } 88% { filter: brightness(1.4) drop-shadow(0 0 3px #9FB6F2); } }
+  @keyframes up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { 0% { opacity: 0; transform: scale(0.6); } 70% { transform: scale(1.06); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes stamp { 0% { opacity: 0; transform: scale(2) rotate(-20deg); } 70% { opacity: 1; transform: scale(0.92) rotate(-6deg); } 100% { opacity: 1; transform: scale(1) rotate(-8deg); } }
+  .an { opacity: 0; animation: up 0.6s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: var(--d, 0s); }
+
+  /* ── A · Zen Ledger ── */
+  .A .screen { background: #F6F5F2; padding: 54px 22px 0; }
+  .A .kicker { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6E76; }
+  .A .big { font: italic 400 2.5rem/1.05 'Instrument Serif', serif; margin: 6px 0 18px; }
+  .A .stats { display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; border-radius: 18px; box-shadow: 0 8px 24px rgba(20,20,30,0.06); }
+  .A .stats div { padding: 14px 8px; text-align: center; } .A .stats div + div { border-left: 1px solid #EDEBE6; }
+  .A .stats b { display: block; font: 600 1.35rem Inter; } .A .stats span { font-size: 0.72rem; color: #6B6E76; }
+  .A h4 { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6E76; margin: 22px 0 8px; font-weight: 600; }
+  .A .tiles { display: flex; gap: 10px; }
+  .A .tile { flex: 1; border-radius: 16px; padding: 12px; background: var(--g); display: flex; align-items: center; gap: 10px; opacity: 0; animation: pop 0.55s cubic-bezier(.34,1.56,.64,1) forwards; animation-delay: var(--d); }
+  .A .tile .e { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,0.6); font: 400 1.2rem 'Noto Serif SC'; box-shadow: inset 0 0 0 1.5px var(--c); }
+  .A .tile small { display: block; font-size: 0.7rem; color: #3B3D44; } .A .tile b { font-size: 0.9rem; }
+  .A .mastered { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; }
+  .A .mastered .h { font: 400 2rem/1 'Noto Sans SC', 'PingFang SC'; } .A .mastered .p { font-size: 0.75rem; color: #3B3D44; }
+  .A .mastered .seal { position: absolute; right: 14px; top: 50%; margin-top: -17px; width: 34px; height: 34px; opacity: 0; animation: stamp 0.5s cubic-bezier(.34,1.56,.64,1) forwards; animation-delay: 1.9s; }
+  .A .cta { background: #15161A; color: #F6F5F2; }
+
+  /* ── B · Pack Opening ── */
+  .B .screen { background: radial-gradient(90% 55% at 50% 38%, #2A2350, #0B0B12 70%); color: #F1F2F8; align-items: center; padding-top: 52px; }
+  .B .kicker { font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: #A9ABC2; }
+  .B .xp { font: 700 3rem/1 Inter; margin: 6px 0 2px; background: linear-gradient(120deg, #8CF5D8, #9DB6FF, #E7A6FF); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .B .sub { font-size: 0.85rem; color: #A9ABC2; }
+  .B .fan { position: relative; width: 300px; height: 290px; margin-top: 26px; perspective: 900px; }
+  .B .c { position: absolute; left: 50%; top: 20px; width: 130px; height: 182px; margin-left: -65px; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(.3,1.3,.5,1); }
+  .B .c .f, .B .c .b { position: absolute; inset: 0; border-radius: 16px; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; overflow: hidden; }
+  .B .c .b { background: linear-gradient(135deg, #1E1F2E, #2C2D44); box-shadow: inset 0 0 0 1px #3A3C58; font: 700 2rem 'Noto Serif SC'; color: #4B4E70; }
+  .B .c .f { transform: rotateY(180deg); background: var(--g); color: #15161A; box-shadow: 0 0 30px color-mix(in srgb, var(--c) 60%, transparent); }
+  .B .c .f::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.8) 48%, transparent 62%); background-size: 250% 250%; mix-blend-mode: soft-light; animation: sh 3s ease-in-out infinite; }
+  @keyframes sh { 0%, 100% { background-position: 100% 100%; } 50% { background-position: 0 0; } }
+  .B .c .e { font: 700 2.2rem 'Noto Serif SC'; } .B .c small { font-size: 0.7rem; color: #3B3D44; } .B .c b { font-size: 0.85rem; }
+  .B .c.m { width: 150px; height: 208px; margin-left: -75px; top: 6px; z-index: 3; }
+  .B .c.m .f { background: conic-gradient(from var(--a), #B8F0E0, #A9C1FF, #C9B8FF, #F6A6D9, #FFB5A7, #FFD8C2, #B8F0E0); animation: spin 6s linear infinite; box-shadow: 0 0 50px rgba(190,160,255,0.7); }
+  .B .c.m .h { font: 700 3rem/1 'Noto Serif SC'; } .B .c.m .seal { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; transform: rotate(-8deg); }
+  .B .spark { position: absolute; left: 50%; top: 45%; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; opacity: 0; }
+  .B .hint { font-size: 0.78rem; color: #A9ABC2; margin-top: 4px; min-height: 1.2em; text-align: center; }
+  .B .cta { background: #F1F2F8; color: #0B0B12; align-self: stretch; }
+
+  /* ── C · Editorial Rings ── */
+  .C .screen { background: #FBFAF7; padding: 48px 22px 0; }
+  .C .top { display: flex; align-items: center; gap: 16px; }
+  .C .score { font: italic 400 4.2rem/0.9 'Instrument Serif', serif; } .C .score small { font-size: 1.6rem; color: #9A9CA3; }
+  .C .meta { font-size: 0.8rem; color: #6B6E76; } .C .meta b { color: #15161A; display: block; font-size: 1rem; }
+  .C svg.rings { width: 132px; height: 132px; transform: rotate(-90deg); margin-left: auto; flex: none; }
+  .C .rings circle { fill: none; stroke-width: 9; stroke-linecap: round; }
+  .C .rings .bg { stroke: #EEECE7; }
+  .C .rings .fg { transition: stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1); }
+  .C .legend { display: flex; gap: 10px; font-size: 0.68rem; color: #6B6E76; margin: 10px 0 16px; flex-wrap: wrap; }
+  .C .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 4px; }
+  .C h4 { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6E76; margin: 4px 0 6px; font-weight: 600; }
+  .C .row { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 14px; border: 1.5px solid transparent; margin-bottom: 4px; transition: background 0.4s; }
+  .C .row .h { font: 400 1.35rem 'Noto Sans SC', 'PingFang SC'; min-width: 52px; } .C .row .mm { flex: 1; font-size: 0.82rem; color: #6B6E76; }
+  .C .row .tag { font-size: 0.68rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--g); color: #15161A; opacity: 0; transform: scale(0.6); transition: all 0.45s cubic-bezier(.34,1.56,.64,1); }
+  .C .row.lit .tag { opacity: 1; transform: none; }
+  .C .dots { display: flex; gap: 4px; } .C .dots i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #B3B7BF; transition: all 0.4s cubic-bezier(.34,1.56,.64,1); }
+  .C .dots i.on { background: radial-gradient(circle at 34% 30%, rgba(255,255,255,0.85) 0 16%, transparent 34%), var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15); transform: scale(1.15); }
+  .C .row.iri-box .mm { color: #3B3D44; }
+  .C .row.iri-box .dots i { transform: rotate(45deg) scale(0.85); border-radius: 2px; background: linear-gradient(135deg, #fff, #EAF3FF 40%, #F3E8FF 70%, #fff); box-shadow: inset 0 0 0 1px #9FB6F2; }
+  .C .cta { background: #15161A; color: #fff; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Ekran po lekcji — 3 warianty</h1>
+  <p class="lead">Ta sama sesja: 13/15 poprawnych, 3 nowe słowa, odblokowane 水 Water (你好) i 金 Metal (老师), pełna maestria 你好. Każdy wariant inaczej rozkłada akcenty między spokojem a świętowaniem. „Replay” odtwarza animację.</p>
+  <div class="grid">
+    <section class="variant A">
+      <h2>A · Zen Ledger</h2>
+      <p class="insp">Apple Health, Aesop, Things 3. Spokojne podsumowanie jak paragon z dobrej herbaciarni: najpierw liczby, potem nagrody, które pojawiają się jedna po drugiej. Maestria jako jedyny kolorowy akcent + spadająca pieczęć.</p>
+      <div class="phone"><div class="screen" id="A"></div></div>
+      <button class="replay" data-r="A">Replay</button>
+    </section>
+    <section class="variant B">
+      <h2>B · Pack Opening</h2>
+      <p class="insp">Otwieranie paczki w Pokémon TCG Pocket, nagrody w Apple Fitness, koniec lekcji w Duolingo. Ciemna scena, licznik XP, karty odwracają się jedna po drugiej, a ostatnia — maestria — wyskakuje z rozbłyskiem.</p>
+      <div class="phone"><div class="screen" id="B"></div></div>
+      <button class="replay" data-r="B">Replay</button>
+    </section>
+    <section class="variant C">
+      <h2>C · Editorial Rings</h2>
+      <p class="insp">Pierścienie Apple Fitness + typografia magazynu Kinfolk. Wielki wynik szeryfem, 4 pierścienie żywiołów, a pod spodem lista słów, w której kropki na żywo zamieniają się w klejnoty, a słowo z maestrią — w opalizujący boks.</p>
+      <div class="phone"><div class="screen" id="C"></div></div>
+      <button class="replay" data-r="C">Replay</button>
+    </section>
+  </div>
+</div>
+
+<script>
+  const R = {
+    A(el) {
+      el.innerHTML = `
+        <div class="kicker an">Hello · 你好</div>
+        <div class="big an" style="--d:.1s">Beautifully done.</div>
+        <div class="stats an" style="--d:.25s"><div><b>13/15</b><span>correct</span></div><div><b>3</b><span>new words</span></div><div><b>6 min</b><span>focused</span></div></div>
+        <h4 class="an" style="--d:.5s">Unlocked</h4>
+        <div class="tiles">
+          <div class="tile el-water" style="--d:.75s"><span class="e">水</span><span><small>你好 · Listening</small><b>Water</b></span></div>
+          <div class="tile el-metal" style="--d:1s"><span class="e">金</span><span><small>老师 · Pinyin</small><b>Metal</b></span></div>
+        </div>
+        <h4 class="an" style="--d:1.3s">Mastered</h4>
+        <div class="mastered iri-box an" style="--d:1.45s"><span class="h">你好</span><span><span class="p">nǐ hǎo · hello</span><br><span class="dia"><i></i><i></i><i></i><i></i></span></span><span class="seal">精</span></div>
+        <button class="cta an" style="--d:1.8s">CONTINUE</button>`;
+    },
+    B(el) {
+      el.innerHTML = `
+        <div class="kicker">Session complete</div>
+        <div class="xp">+0 XP</div>
+        <div class="sub">13 / 15 correct · 3 new words</div>
+        <div class="fan">
+          <div class="c el-water" data-t="translateX(-92px) rotate(-10deg) rotateY(180deg)"><div class="b">?</div><div class="f"><span class="e">水</span><b>Water</b><small>你好 · Listening</small></div></div>
+          <div class="c el-metal" data-t="translateX(92px) rotate(10deg) rotateY(180deg)"><div class="b">?</div><div class="f"><span class="e">金</span><b>Metal</b><small>老师 · Pinyin</small></div></div>
+          <div class="c m" data-t="translateY(-6px) scale(1.04) rotateY(180deg)"><div class="b">精</div><div class="f"><span class="seal">精</span><small>nǐ hǎo</small><span class="h">你好</span><small>Mastered</small><span class="dia"><i></i><i></i><i></i><i></i></span></div></div>
+        </div>
+        <div class="hint"></div>
+        <button class="cta">CONTINUE</button>`;
+      const xp = el.querySelector('.xp'), hint = el.querySelector('.hint'), fan = el.querySelector('.fan');
+      let n = 0; const t0 = performance.now();
+      const count = (t) => { n = Math.min(140, Math.round((t - t0) / 6)); xp.textContent = `+${n} XP`; if (n < 140) requestAnimationFrame(count); };
+      requestAnimationFrame(count);
+      const cards = [...el.querySelectorAll('.c')];
+      const names = ['水 Water unlocked', '金 Metal unlocked', '你好 mastered!'];
+      cards.forEach((c, i) => setTimeout(() => {
+        c.style.transform = c.dataset.t; hint.textContent = names[i];
+        if (i === 2) burst(fan);
+      }, 900 + i * 900));
+    },
+    C(el) {
+      const ring = (r, c, p, i) => { const L = 2 * Math.PI * r; return `<circle class="bg" cx="66" cy="66" r="${r}"/><circle class="fg" data-o="${L * (1 - p)}" cx="66" cy="66" r="${r}" stroke="${c}" stroke-dasharray="${L}" stroke-dashoffset="${L}" style="transition-delay:${i * 0.15}s"/>`; };
+      el.innerHTML = `
+        <div class="top an">
+          <div><div class="score">13<small>/15</small></div><div class="meta"><b>Lovely focus.</b>Hello · 你好 · 6 min</div></div>
+          <svg class="rings" viewBox="0 0 132 132">${ring(60, '#10B07F', 1, 0)}${ring(48, '#7D8799', 0.8, 1)}${ring(36, '#3D6EF5', 0.75, 2)}${ring(24, '#EE3F7B', 0.67, 3)}</svg>
+        </div>
+        <div class="legend an" style="--d:.2s"><span class="el-wood"><i></i>Meaning 4/4</span><span class="el-metal"><i></i>Pinyin 4/5</span><span class="el-water"><i></i>Listening 3/4</span><span class="el-fire"><i></i>Recall 2/3</span></div>
+        <h4 class="an" style="--d:.3s">This session</h4>
+        <div class="row an" style="--d:.4s" id="r1"><span class="h">你好</span><span class="mm">hello</span><span class="dots"><i class="el-wood on"></i><i class="el-metal on"></i><i class="el-water"></i><i class="el-fire on"></i></span></div>
+        <div class="row an el-metal" style="--d:.5s" id="r2"><span class="h">老师</span><span class="mm">teacher</span><span class="tag">金 unlocked</span><span class="dots"><i class="el-wood on"></i><i class="el-metal"></i><i class="el-water"></i><i class="el-fire"></i></span></div>
+        <div class="row an" style="--d:.6s"><span class="h">朋友</span><span class="mm">friend</span><span class="dots"><i class="el-wood on"></i><i class="el-metal"></i><i class="el-water"></i><i class="el-fire"></i></span></div>
+        <div class="row an" style="--d:.7s"><span class="h">谢谢</span><span class="mm">thank you</span><span class="dots"><i class="el-wood"></i><i class="el-metal"></i><i class="el-water"></i><i class="el-fire"></i></span></div>
+        <button class="cta an" style="--d:.9s">CONTINUE</button>`;
+      requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('.fg').forEach((c) => c.style.strokeDashoffset = c.dataset.o)));
+      setTimeout(() => { const r = el.querySelector('#r2'); r.querySelectorAll('i')[1].classList.add('on'); r.classList.add('lit'); }, 1500);
+      setTimeout(() => { el.querySelector('#r1 .el-water').classList.add('on'); }, 2100);
+      setTimeout(() => { const r = el.querySelector('#r1'); r.classList.add('iri-box'); r.querySelector('.mm').textContent = 'hello · mastered 精'; }, 2600);
+    },
+  };
+  function burst(host) {
+    for (let i = 0; i < 26; i++) {
+      const s = document.createElement('i'); s.className = 'spark'; host.appendChild(s);
+      const a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 90;
+      s.animate([{ opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0, transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d}px)) scale(0.3)` }],
+        { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+      s.style.background = ['#B8F0E0', '#A9C1FF', '#C9B8FF', '#F6A6D9', '#FFD8C2', '#fff'][i % 6];
+    }
+  }
+  for (const k of 'ABC') R[k](document.getElementById(k));
+  document.querySelectorAll('.replay').forEach((b) => b.onclick = () => R[b.dataset.r](document.getElementById(b.dataset.r)));
+</script>
+</body>
+</html>

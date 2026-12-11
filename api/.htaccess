@@ -1,0 +1,14 @@
+# Force HTTPS
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Pass the Authorization header to PHP (needed on some Apache/CGI setups)
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Only api.php is reachable from the web
+<FilesMatch "^(?!api\.php$).*">
+  Require all denied
+</FilesMatch>
+Options -Indexes

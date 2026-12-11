@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs before every commit (enabled by `npm install` → "prepare" → git config core.hooksPath .githooks).
+# Rules: README.md → "Przed każdym commitem". Emergency bypass: git commit --no-verify (avoid).
+node scripts/check.js --staged || exit 1
+npx vitest run --silent >/dev/null 2>&1 || { echo "✗ tests failed — run: npm test"; exit 1; }

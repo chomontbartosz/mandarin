@@ -1,0 +1,46 @@
+import { defineConfig } from 'vite';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { VitePWA } from 'vite-plugin-pwa';
+
+const cacheFirst = (urlPattern, cacheName, maxEntries = 500) => ({
+  urlPattern,
+  handler: 'CacheFirst',
+  options: { cacheName, expiration: { maxEntries }, cacheableResponse: { statuses: [0, 200] } },
+});
+
+export default defineConfig({
+  plugins: [
+    svelte(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['icons/*'],
+      manifest: {
+        name: 'Mandarin',
+        short_name: 'Mandarin',
+        description: 'Calm, simple Chinese practice.',
+        theme_color: '#F6F5F2',
+        background_color: '#F6F5F2',
+        display: 'standalone',
+        start_url: '.',
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        navigateFallbackDenylist: [/^\/api/],
+        runtimeCaching: [
+          { urlPattern: /\/data\/dict\.json$/, handler: 'StaleWhileRevalidate', options: { cacheName: 'dict' } },
+          cacheFirst(/\/audio\/texts\/.+\.mp3$/, 'text-audio', 500),
+          cacheFirst(/^https:\/\/cdn\.jsdelivr\.net\/gh\/hugolpz\/audio-cmn\//, 'audio', 4000),
+          cacheFirst(/^https:\/\/cdn\.jsdelivr\.net\/npm\/hanzi-writer-data/, 'strokes', 2000),
+          cacheFirst(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, 'fonts', 60),
+        ],
+      },
+    }),
+  ],
+  // Local API: `npm run api` (PHP built-in server on :8787, serving the api/ folder)
+  server: { proxy: { '/api': { target: 'http://localhost:8787', rewrite: (p) => p.replace(/^\/api/, '') } } },
+  test: { environment: 'node' },
+});
