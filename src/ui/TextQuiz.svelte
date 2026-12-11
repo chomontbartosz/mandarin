@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import { db, textDone } from '../lib/store.svelte.js';
   import { feel } from '../lib/fx.js';
-  /** "Check understanding": all correct → text unlocked with the 懂 stamp (plan §6.7). */
+  /** "Check understanding": all correct → text unlocked with the 懂 stamp (koncepcja §6.7). */
   let { id, text } = $props();
 
   const quiz = untrack(() => text.quiz); // the reader is keyed per text

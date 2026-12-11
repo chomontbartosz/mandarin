@@ -1,10 +1,10 @@
 <script>
   import { db, libraryIds, lessonById } from '../lib/store.svelte.js';
   import { W } from '../lib/app.svelte.js';
-  import { TEXTS } from '../lib/starter.js';
+  import { TEXTS } from '../lib/texts.js';
   import { holoTrack } from '../lib/fx.js';
   import Reader from './Reader.svelte';
-  /** READ: list of texts with "you know X%" and the 懂 seal (plan §6.7). */
+  /** READ: list of texts with "you know X%" and the 懂 seal (koncepcja §6.7). */
   let open = $state(null);
 
   /** hanzi → library word id (for highlighting and "known" stats). */

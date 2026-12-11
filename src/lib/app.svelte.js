@@ -9,6 +9,9 @@ class AppState {
   /** Word card sheet: word id or null */
   word = $state(null);
   settings = $state(false);
+  progress = $state(false); // Progress sheet (XP, streak, heatmap, seals)
+  /** Drill screen: { type, words, n, key } or null (koncepcja §6.6.1) */
+  drill = $state(null);
   modes = $state(false);
   toasts = $state([]);
   /** Full-screen mastery moment: word id or null */
@@ -16,10 +19,13 @@ class AppState {
   sync = $state('off'); // 'ok' | 'wait' | 'off'
   /** Optional account: { email, token, last } — stored apart from the synced state. */
   account = $state(JSON.parse(localStorage.getItem('mandarin-account') || 'null'));
+  /** Result of the last finished session on this device: { ok, n, unlocks, mastered, t } or null. */
+  last = $state(JSON.parse(localStorage.getItem('mandarin-last') || 'null'));
 }
 export const app = new AppState();
 
-export const W = (id) => app.dict?.get(id);
+/** Word by id: dictionary first, then the user's own phrases (Combine words). */
+export const W = (id) => app.dict?.get(id) ?? db.custom?.[id];
 
 export function startPractice({ words = libraryIds(), mode = 'mix', n = db.settings.sessionLen, title = '' } = {}) {
   app.modes = false;
@@ -38,4 +44,10 @@ export function setAccount(acc) {
   app.account = acc;
   if (acc) localStorage.setItem('mandarin-account', JSON.stringify(acc));
   else localStorage.removeItem('mandarin-account');
+}
+
+export function setLast(v) {
+  app.last = v;
+  if (v) localStorage.setItem('mandarin-last', JSON.stringify(v));
+  else localStorage.removeItem('mandarin-last');
 }

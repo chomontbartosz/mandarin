@@ -1,6 +1,6 @@
 <script>
   /**
-   * Hanzi with pinyin over each character via native <ruby> (plan §6.10).
+   * Hanzi with pinyin over each character via native <ruby> (koncepcja §6.10).
    * always = pinyin visible even in expert mode; hide = never show pinyin (would give the answer away).
    */
   let { h, p = '', always = false, hide = false, onclick = null, cls = '', title = undefined } = $props();

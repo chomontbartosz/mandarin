@@ -1,19 +1,21 @@
-// Learning algorithm (plan §8): skills, streaks, unlocks, rust and session building.
+// Learning algorithm (koncepcja §8): skills, streaks, unlocks, rust and session building.
 
 export const STREAK_TO_UNLOCK = 3;
 export const NEW_PER_SESSION = 3;
 export const INTERVALS = [1, 3, 7, 14, 30, 60];
 export const RETRY_GAP = 3;
 export const WEAK = 2;
+export const WRITE_MAX_MISTAKES = 3; // Writing: per character, more slips than this = wrong (Hanzi Writer then shows a hint)
 const DAY = 86400000;
 const LAPSE_HALF_LIFE = 14; // days for lapse to fade by half
 
-/** Single source of truth for skills (plan §7). `typed` = has a full typing form. */
+/** Single source of truth for skills (koncepcja §7). `typed` = has a full typing form. */
 export const SKILLS = [
   { id: 'meaning', el: 'wood', zh: '木', name: 'Meaning', elName: 'Wood', typed: false },
   { id: 'pinyin', el: 'metal', zh: '金', name: 'Pinyin', elName: 'Metal', typed: true },
   { id: 'listening', el: 'water', zh: '水', name: 'Listening', elName: 'Water', typed: true },
   { id: 'recall', el: 'fire', zh: '火', name: 'Recall', elName: 'Fire', typed: true },
+  { id: 'writing', el: 'earth', zh: '土', name: 'Writing', elName: 'Earth', typed: false },
 ];
 export const SKILL = Object.fromEntries(SKILLS.map((s, i) => [s.id, { ...s, order: i }]));
 export const MODES = {
@@ -21,6 +23,7 @@ export const MODES = {
   recognize: ['meaning', 'pinyin'],
   listen: ['listening'],
   recall: ['recall'],
+  write: ['writing'],
   fix: SKILLS.map((s) => s.id),
 };
 
@@ -79,7 +82,7 @@ export function availableSkills(wp, mode) {
   return out;
 }
 
-/** Candidate pairs with priorities (plan §8.4 table). */
+/** Candidate pairs with priorities (koncepcja §8.4 table). */
 export function candidates({ words, progress = {}, seen = {}, lookups = {}, mode = 'mix', now }) {
   const pool = [], fresh = [];
   for (const w of words) {

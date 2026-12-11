@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parse, mark, split, normalize, keyOf, checkPinyin, numbered, parseInput, formatInput, answerSyllables } from '../src/lib/pinyin.js';
+import { parse, mark, split, normalize, keyOf, checkPinyin, numbered, parseInput, formatInput, answerSyllables, toneTarget } from '../src/lib/pinyin.js';
 
 describe('tones', () => {
   it('parses marks and digits', () => {
@@ -84,5 +84,17 @@ describe('pinyin answer field', () => {
     expect(answerSyllables(parseInput('xian1'), 2)).toEqual(['xī', 'an']);
     expect(answerSyllables(parseInput('er2zi'), 2)).toEqual(['ér', 'zi']);
     expect(checkPinyin(answerSyllables(parseInput('ér zi'), 2), { h: '儿子', p: 'ér zi' }).ok).toBe(true);
+  });
+  it('marks a chosen neutral tone with · so it survives re-reading the field', () => {
+    expect(formatInput(parseInput('er2zi5'))).toBe('ér ·zi');
+    expect(p('zhī ·dao le')).toEqual(['zhi1', 'dao5', 'le']);
+  });
+  it('sends the tone row to the first syllable without a tone (mifan → mi, then fan)', () => {
+    expect(toneTarget(parseInput('mifan'))).toBe(0);
+    expect(toneTarget(parseInput('mǐ fan'))).toBe(1);
+    expect(toneTarget(parseInput('zhī ·dao le'))).toBe(2);
+    expect(toneTarget(parseInput('mǐ fàn'))).toBe(1);
+    expect(toneTarget(parseInput('mǐ fàn'), 0)).toBe(0);
+    expect(toneTarget([])).toBe(-1);
   });
 });

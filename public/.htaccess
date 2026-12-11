@@ -14,4 +14,9 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
   </FilesMatch>
 </IfModule>
 AddType application/manifest+json .webmanifest
+
+# Compress text (the dictionary files shrink ~3×)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE application/json text/html text/css application/javascript image/svg+xml
+</IfModule>
 Options -Indexes

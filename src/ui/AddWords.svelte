@@ -5,22 +5,41 @@
   import { W } from '../lib/app.svelte.js';
   import PinyinInput from './PinyinInput.svelte';
   import Hanzi from './Hanzi.svelte';
-  /** Add words to a lesson: type pinyin, tap a candidate (plan §6.3). */
+  import Combine from './Combine.svelte';
+  import ImportWords from './ImportWords.svelte';
+  import { reportIfSilent } from '../lib/report.js';
+  /** Add words to a lesson (koncepcja §6.3): Type (pinyin → word), Combine (own phrase), Import (photo / PDF). */
   let { lessonId } = $props();
 
   const lesson = $derived(lessonById(lessonId));
   const added = $derived(new Set(lesson?.words ?? []));
   let recent = $state([]);
+  let tab = $state('type');
+  let combo = $state({ start: [], meaning: '', key: 0 });
 
   function pick(w) {
     addWord(lessonId, w.id);
+    reportIfSilent(w);
     recent = [w.id, ...recent.filter((x) => x !== w.id)].slice(0, 12);
   }
+  const done = (id) => (recent = [id, ...recent].slice(0, 12));
+  const oncombine = (start, meaning) => { combo = { start, meaning, key: combo.key + 1 }; tab = 'combine'; };
 </script>
 
 <div class="add">
-  <p class="muted hint">Type pinyin like <b>hao</b>, pick a tone, then tap the word. Initials work too: <b>nh</b> → 你好.</p>
-  <PinyinInput mode="word" {added} onpick={pick} autofocus placeholder="hao, nihao, nh…" />
+  <div class="chips tabs" role="tablist">
+    {#each [['type', 'Type'], ['combine', 'Combine'], ['import', 'Import']] as [v, l]}
+      <button class="chip" role="tab" aria-selected={tab === v} class:on={tab === v} onclick={() => (tab = v)}>{l}</button>
+    {/each}
+  </div>
+  {#if tab === 'type'}
+    <p class="muted hint">Type pinyin like <b>hao</b>, pick a tone, then tap the word. Initials work too: <b>nh</b> → 你好.</p>
+    <PinyinInput mode="word" {added} onpick={pick} autofocus placeholder="hao, nihao, nh…" />
+  {:else if tab === 'combine'}
+    {#key combo.key}<Combine {lessonId} start={combo.start} meaning={combo.meaning} ondone={done} />{/key}
+  {:else}
+    <ImportWords {lessonId} {oncombine} />
+  {/if}
   {#if recent.length}
     <div class="recent">
       {#each recent as id (id)}
@@ -34,6 +53,8 @@
 
 <style>
   .add { display: flex; flex-direction: column; gap: 14px; min-height: 40dvh; }
+  .tabs { display: flex; gap: 6px; }
+  .tabs .chip { flex: 1; justify-content: center; }
   .hint { margin: 0; font-size: 0.9rem; }
   .recent { display: flex; flex-wrap: wrap; gap: 6px; }
   .recent .chip { min-height: 44px; }

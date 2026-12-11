@@ -5,7 +5,7 @@
   import { SKILLS, isMastered, isRusty, isDue, isWeak, unlockedCount, lapseNow } from '../lib/quiz.js';
   import Hanzi from './Hanzi.svelte';
   import Elements from './Elements.svelte';
-  /** LIBRARY: words from your lessons, search, sort, filter (plan §6.8). */
+  /** LIBRARY: words from your lessons, search, sort, filter (koncepcja §6.8). */
   let q = $state('');
   let tone = $state(null);
   let sort = $state('weak');

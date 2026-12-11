@@ -1,7 +1,7 @@
 {
   "name": "mandarin",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.4.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,13 +12,17 @@
     "data": "node scripts/build-data.js",
     "tts": "node scripts/build-tts.js",
     "check": "node scripts/check.js",
-    "prepare": "git config core.hooksPath .githooks || true"
+    "prepare": "git config core.hooksPath .githooks || true",
+    "word-audio": "node scripts/build-word-audio.js",
+    "extras": "node scripts/build-extras.js"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",
     "canvas-confetti": "^1.9.4",
     "hanzi-writer": "^3.7.3",
-    "svelte": "^5.60.2"
+    "pdfjs-dist": "^6.5.438",
+    "svelte": "^5.60.2",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.3",

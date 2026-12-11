@@ -1,0 +1,44 @@
+import { describe, it, expect } from 'vitest';
+import { wordScore, lessonScore, today, greeting, verdict } from '../src/lib/stats.js';
+
+const D = 86400000;
+const NOW = new Date(2026, 11, 11, 20, 0).getTime();
+const key = (t) => new Date(t).toLocaleDateString('sv');
+
+describe('progress %', () => {
+  it('counts partial streaks: meaning 2/3 + four skills 1/3 → 6/15', () => {
+    const wp = { meaning: { s: 2 }, pinyin: { s: 1 }, listening: { s: 1 }, recall: { s: 1 }, writing: { s: 1 } };
+    expect(wordScore(wp)).toBeCloseTo(6 / 15);
+  });
+  it('counts an unlocked skill fully, even when rusty', () => {
+    expect(wordScore({ meaning: { u: 1, s: 3, rusty: true } })).toBe(0.2);
+    expect(wordScore(undefined)).toBe(0);
+  });
+  it('averages words in a lesson', () => {
+    const all = { meaning: { u: 1 }, pinyin: { u: 1 }, listening: { u: 1 }, recall: { u: 1 }, writing: { u: 1 } };
+    expect(lessonScore(['a', 'b'], { a: all })).toBe(0.5);
+    expect(lessonScore([], {})).toBe(0);
+  });
+});
+
+describe('today', () => {
+  it('counts due, new and learned words', () => {
+    const progress = { a: { meaning: { u: 1, due: NOW - 1 } }, b: { meaning: { u: 1, due: NOW + D } } };
+    expect(today(['a', 'b', 'c'], { progress, seen: { a: 1, b: 1 } }, NOW)).toEqual({ due: 1, fresh: 1, learned: 2 });
+  });
+  it('greets by the hour', () => {
+    expect(greeting(7)).toBe('Good morning');
+    expect(greeting(14)).toBe('Good afternoon');
+    expect(greeting(23)).toBe('Good evening');
+    expect(greeting(3)).toBe('Good evening');
+  });
+});
+
+describe('after a session', () => {
+  it('recommends a next step by score', () => {
+    expect(verdict({ ok: 15, n: 15 }).action).toBe(null);
+    expect(verdict({ ok: 11, n: 15, unlocks: 2 }).text).toContain('2 elements unlocked');
+    expect(verdict({ ok: 8, n: 15 }).action).toBe('fix');
+    expect(verdict({ ok: 3, n: 15 }).action).toBe('recognize');
+  });
+});

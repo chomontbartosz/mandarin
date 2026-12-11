@@ -1,0 +1,89 @@
+# Struktura projektu — mapa plików
+
+Każdy plik projektu ma tu jeden wiersz (pilnuje tego `npm run check`). Który plik **decyduje** o danej kategorii (kolory, ikony, punktacja…), mówi tabela „Single source of truth” w [README.md](../README.md).
+
+## Korzeń
+
+| Plik | Rola |
+|---|---|
+| `README.md` | spis treści projektu, źródła danych, single source of truth, zasady commitów |
+| `index.html` | punkt wejścia, meta PWA, ładowanie fontów |
+| `package.json` · `package-lock.json` | zależności i komendy npm ([KOMENDY.md](KOMENDY.md)) |
+| `vite.config.js` | Svelte + PWA (manifest, cache offline), proxy `/api` w dev |
+| `.gitignore` | co nie trafia do repozytorium (sekrety, build, cache, `*.local.md`) |
+| `.env.deploy.example` | wzór danych FTP dla `scripts/deploy.sh` |
+| `.githooks/pre-commit` | przed commitem: `npm run check --staged` + testy |
+
+## Dokumentacja — `docs/`
+
+| Plik | Rola |
+|---|---|
+| `koncepcja-projektu.md` | co i dlaczego: cele, ekrany, algorytm nauki, wygląd (stan obowiązujący) |
+| `DECYZJE.md` | rejestr decyzji z datą i powodem |
+| `STRUKTURA.md` | ta mapa plików |
+| `KOMENDY.md` | komendy npm |
+| `pomysly-na-pozniej.md` | backlog |
+| `CHANGELOG.md` | historia zmian (najnowsze na górze) |
+| `LESSONS-LEARNED.md` | dziennik błędów i wniosków (najnowsze na górze) |
+| `DEPLOY.local.md` | instrukcja wgrania na serwer — **tylko lokalnie**, poza gitem |
+
+## Ekrany — `src/ui/`
+
+| Obszar | Pliki | Rola |
+|---|---|---|
+| Szkielet | `src/App.svelte` · `src/main.js` | nagłówek, zakładki, arkusze, toasty · start aplikacji |
+| Wspólne klocki | `Icon.svelte` · `AudioButtons.svelte` · `Hanzi.svelte` · `Sheet.svelte` · `Notice.svelte` | ikona z biblioteki · Listen / Slow · hanzi z pinyinem (`ruby`) · arkusz od dołu · zamykany boks |
+| LESSONS | `Lessons.svelte` · `Today.svelte` | lista lekcji (numer, %, pasek, chipy) · powitanie, postęp, boks sesji/konta |
+| Dodawanie słów | `AddWords.svelte` · `Combine.svelte` · `ImportWords.svelte` | Type / Combine / Import · własna fraza · import ze zdjęcia/PDF |
+| Wpisywanie | `PinyinInput.svelte` · `Suggestions.svelte` · `Keyboard.svelte` | pole QWERTY → pinyin → hanzi · rzędy tonów i kandydatów · własna klawiatura |
+| Nauka | `Practice.svelte` · `Question.svelte` · `Feedback.svelte` · `Summary.svelte` · `Mastery.svelte` · `Modes.svelte` | sesja · pytanie · 对/错 · podsumowanie · moment maestrii · Learning modes |
+| Ćwiczenia (Drills) | `Drill.svelte` · `DrillMatch.svelte` · `DrillTones.svelte` · `DrillOrder.svelte` · `DrillDictation.svelte` | ekran ćwiczenia · pary · tony · zdanie · dyktando |
+| READ | `Read.svelte` · `Reader.svelte` · `TextQuiz.svelte` | lista tekstów · czytnik · Check understanding |
+| LISTEN | `Listen.svelte` · `ListenPassive.svelte` · `ListenStory.svelte` | zakładka · słuchanie pasywne · historie karaoke |
+| WRITE | `Write.svelte` · `WriteTrainer.svelte` · `WriteChars.svelte` · `Strokes.svelte` | zakładka · trener kresek · rysowanie (Hanzi Writer quiz) · animacja kresek |
+| LIBRARY i słowo | `Library.svelte` · `WordCard.svelte` · `WordExtras.svelte` · `Report.svelte` | biblioteka · karta słowa · klasyfikatory, budowa znaków, zdania · zgłoszenie błędu |
+| Postęp | `Elements.svelte` · `GoalBadge.svelte` · `Progress.svelte` | kropki i odznaki żywiołów · odznaka celu w nagłówku · arkusz Progress |
+| Ustawienia | `Settings.svelte` | ustawienia, konto, kopia zapasowa |
+
+## Logika — `src/lib/` (bez UI, testowana)
+
+| Obszar | Pliki | Rola |
+|---|---|---|
+| Wygląd | `src/theme.css` · `icons.js` | kolory, fonty, kształty, holo · biblioteka ikon |
+| Nauka | `quiz.js` · `session.js` · `distractors.js` · `stats.js` | umiejętności i algorytm · przebieg sesji · błędne opcje · % słowa/lekcji, do powtórki |
+| Gamifikacja i ćwiczenia | `game.js` · `drills.js` | XP, cel, seria, tydzień, pieczęcie · generatory Drills |
+| Język | `pinyin.js` · `dict.js` · `extras.js` | tony, sylaby, ocena · słownik i wyszukiwanie · zdania, budowa znaków |
+| Treści | `starter.js` · `texts.js` | lekcje startowe · teksty READ |
+| Wejście | `keyboard.js` · `import.js` | wybór i działanie klawiatury · OCR / PDF → słowa |
+| Efekty | `audio.js` · `fx.js` · `haptics.js` | nagrania i głos · dźwięki, iskry, holo · wibracje |
+| Dane użytkownika | `store.svelte.js` · `app.svelte.js` · `merge.js` · `sync.js` · `report.js` | stan i zapis · stan UI · łączenie urządzeń · konto i API · kolejka zgłoszeń |
+
+## Dane i serwer
+
+| Plik / folder | Rola |
+|---|---|
+| `public/data/dict.json` · `dict-more.json` · `extras.json` | słownik HSK · reszta CC-CEDICT · zdania i budowa znaków (generowane, [KOMENDY.md](KOMENDY.md)) |
+| `public/audio/words/` · `public/audio/texts/` | nagrania słów · nagrania zdań READ (generowane) |
+| `public/icons/` · `public/.htaccess` | ikony PWA · HTTPS i cache na serwerze |
+| `api/api.php` · `api/.htaccess` | API: konto, stan, zgłoszenia · ochrona folderu |
+| `api/schema.sql` · `api/update-0.4.0.sql` · `api/config.example.php` | tabele (raz) · aktualizacja bazy do 0.4.0 · wzór konfiguracji |
+
+## Skrypty — `scripts/`
+
+| Plik | Rola |
+|---|---|
+| `build-data.js` · `cedict.js` · `meanings.js` | budowa słownika · parser CC-CEDICT · czyszczenie definicji |
+| `build-extras.js` | zdania Tatoeba + budowa znaków Make Me a Hanzi |
+| `build-word-audio.js` · `audio-extra.txt` · `build-tts.js` | nagrania słów · dodatkowe słowa do nagrania · nagrania zdań READ |
+| `check.js` | strażnik reguł (`npm run check`) |
+| `deploy.sh` | opcjonalne wgrywanie przez FTPS (lftp) |
+
+## Testy i prototypy
+
+| Plik | Rola |
+|---|---|
+| `tests/pinyin.test.js` · `quiz.test.js` · `stats.test.js` · `merge.test.js` · `game.test.js` · `drills.test.js` | pinyin · algorytm · postęp · synchronizacja · gamifikacja · ćwiczenia |
+| `tests/meanings.test.js` · `cedict.test.js` · `extras.test.js` · `texts.test.js` · `keyboard.test.js` · `import.test.js` | definicje · CC-CEDICT · karta słowa · teksty · klawiatura · import |
+| `prototypes/01-kolorystyka.html` · `02-iridescent.html` · `03-po-lekcji.html` | warianty kolorów · gradientów holo · ekranu po lekcji (poza aplikacją) |
+
+Poza repozytorium (`.gitignore`): `node_modules/`, `dist/`, `scripts/.cache/`, `api/config.php`, `.env.deploy`, `*.local.md`.

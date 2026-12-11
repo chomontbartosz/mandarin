@@ -6,10 +6,10 @@
   import { db, lookup } from '../lib/store.svelte.js';
   import { isMastered } from '../lib/quiz.js';
   import { playLine } from '../lib/audio.js';
-  import { lineText } from '../lib/starter.js';
+  import { lineText } from '../lib/texts.js';
   import Hanzi from './Hanzi.svelte';
   import TextQuiz from './TextQuiz.svelte';
-  /** Text reader: ruby pinyin, tap → tooltip with pinyin + meaning (plan §6.7). */
+  /** Text reader: ruby pinyin, tap → tooltip with pinyin + meaning (koncepcja §6.7). */
   let { id, text, byHanzi, onback } = $props();
 
   let pinyin = $state(true);

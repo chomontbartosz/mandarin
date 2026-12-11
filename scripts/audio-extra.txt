@@ -1,0 +1,4 @@
+# Extra words to record with the neural voice (npm run word-audio), one per line.
+# Use for lesson words outside the pre-recorded set (e.g. after a "No audio" report). Lines with # are comments.
+流鼻涕
+药单子

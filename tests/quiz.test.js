@@ -73,10 +73,10 @@ describe('buildSession', () => {
     const seen = Object.fromEntries(words.map((w) => [w, 1]));
     expect(buildSession({ words, seen, mode: 'fix', now: NOW })).toEqual([]);
   });
-  it('mastery = all four skills unlocked', () => {
+  it('mastery = all five skills unlocked (Earth / Writing included)', () => {
     const u = { u: 1 };
-    expect(isMastered({ meaning: u, pinyin: u, listening: u, recall: u })).toBe(true);
-    expect(isMastered({ meaning: u, pinyin: u, listening: u })).toBe(false);
+    expect(isMastered({ meaning: u, pinyin: u, listening: u, recall: u, writing: u })).toBe(true);
+    expect(isMastered({ meaning: u, pinyin: u, listening: u, recall: u })).toBe(false);
   });
 });
 
@@ -129,5 +129,12 @@ describe('dictionary & options', () => {
     const p = pinyinOptions(dict.get('你好|nǐ hǎo'), { dict, rng: seeded(9) });
     expect(new Set(p).size).toBe(4);
     expect(p).toContain('nǐ hǎo');
+  });
+  it('never offers descriptive glosses ("used in 上声", "abbr. for …") as wrong meanings', () => {
+    const rice = dict.words.find((w) => w.h === '米饭');
+    for (let seed = 1; seed < 40; seed++) {
+      const wrong = meaningOptions(rice, { dict, rng: seeded(seed) }).filter((w) => w !== rice);
+      for (const w of wrong) expect(w.m[0]).not.toMatch(/^(used in|abbr\. for)|[\u4e00-\u9fff]/);
+    }
   });
 });

@@ -1,14 +1,17 @@
 <script>
   import { app } from '../lib/app.svelte.js';
+  import { db } from '../lib/store.svelte.js';
   import { search, readings, hanziCandidates } from '../lib/dict.js';
-  import { mark, parseInput, formatInput, answerSyllables, syllablesOf } from '../lib/pinyin.js';
-  import Icon from './Icon.svelte';
+  import { parseInput, formatInput, answerSyllables, syllablesOf, toneTarget } from '../lib/pinyin.js';
+  import { ownKeyboard, applyKey } from '../lib/keyboard.js';
+  import Suggestions from './Suggestions.svelte';
+  import Keyboard from './Keyboard.svelte';
   /**
-   * QWERTY → pinyin → hanzi (plan §6.4).
+   * QWERTY → pinyin → hanzi (koncepcja §6.4).
    * mode 'word'   → onpick(word): tone row + hanzi with pinyin & meaning
-   * mode 'pinyin' → onsubmit(syllables[]): the field shows tones live ('ér zi'),
-   *                 5 tone variants for the chosen syllable, one Check for the whole answer
+   * mode 'pinyin' → onsubmit(syllables[]): the field shows tones live ('ér ·zi'), one Check for the whole answer
    * mode 'hanzi'  → onpick(word): IME-like hanzi only (answer guaranteed visible)
+   * Keyboard: own (installed app) — suggestions docked above our keys; system — suggestions right under the field.
    */
   let {
     mode = 'word', within = null, added = new Set(), answer = null,
@@ -17,143 +20,124 @@
 
   let q = $state('');
   let tone = $state(null);   // chosen reading (word / hanzi mode)
-  let active = $state(0);    // syllable whose tone the row sets (pinyin mode)
-  let input;
+  let picked = $state(null); // syllable tapped in "Tone for" (pinyin mode); null = first one without a tone
+  let input, wrap;
+  const own = ownKeyboard(db.settings.keyboard);
+  let open = $state(false);  // own keyboard visible
+  let typing = $state(false); // system keyboard: field focused on a touch screen
+  let kbH = $state(0);
 
   const dict = $derived(app.dict);
   const n = $derived(answer ? syllablesOf(answer.p).length : 0);
 
   // ── pinyin mode: everything is derived from the text in the field
   const syl = $derived(mode === 'pinyin' ? parseInput(q) : []);
-  const at = $derived(Math.min(active, syl.length - 1));
+  const at = $derived(toneTarget(syl, picked));
   const cur = $derived(syl[at]);
   const preview = $derived(formatInput(syl)); // exactly what was typed — never hint the syllable count
-
-  function setTone(t) {
-    const next = syl.map((s, i) => (i === at ? { ...s, tone: t } : s));
-    q = formatInput(next) + ' ';
-    active = Math.min(at + 1, next.length - 1);
-    input?.focus();
-  }
 
   // ── word / hanzi modes
   const readingRow = $derived(mode !== 'pinyin' && q.trim() ? readings(dict, q, within) : []);
   const cands = $derived.by(() => {
     if (!q.trim() || mode === 'pinyin') return [];
-    if (mode === 'word') return search(dict, q, { tone, within, english: !!within });
+    if (mode === 'word') return search(dict, q, { tone, within, english: !!within && !own });
     return hanziCandidates(dict, q, { tone, answer });
   });
+  const any = $derived((mode === 'pinyin' && !!cur) || readingRow.length > 0 || cands.length > 0);
 
-  function oninput() {
+  function changed() {
     tone = null;
-    if (mode !== 'pinyin') return;
-    if (/\d/.test(q)) q = formatInput(parseInput(q)) + (/\d$/.test(q) ? ' ' : ''); // digits → tone marks
-    active = Math.max(0, parseInput(q).length - 1);
+    picked = null;
+    if (mode === 'pinyin' && /\d/.test(q)) q = formatInput(parseInput(q)) + (/\d$/.test(q) ? ' ' : ''); // digits → tone marks
   }
+  const press = (k) => { q = applyKey(q, k); changed(); };
 
+  // Taps on suggestions never move focus: an open system keyboard stays open, a closed one stays closed.
+  const setTone = (t) => { q = formatInput(syl.map((s, i) => (i === at ? { ...s, tone: t } : s))) + ' '; picked = null; };
+  const setReading = (r) => (tone = tone === r ? null : r);
   function pick(w) {
     onpick?.(w);
-    if (mode === 'word') { q = ''; tone = null; input?.focus(); }
+    if (mode === 'word') { q = ''; tone = null; }
   }
-
   function submit() {
     if (mode === 'pinyin' && syl.length) onsubmit?.(answerSyllables(syl, n));
     else if (cands.length && mode === 'hanzi') pick(cands[0]);
+    else if (mode === 'word') open = false;
   }
 
-  // Keep the suggestion bar right above the phone keyboard (VisualViewport API).
-  let kb = $state(0);
-  let focused = $state(false);
+  // System keyboard: bring the field to the top of the screen, so suggestions below it stay above the keyboard.
+  function lift() {
+    if (!matchMedia('(pointer: coarse)').matches) return;
+    typing = true;
+    setTimeout(() => wrap?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 320);
+  }
   $effect(() => {
-    const vv = window.visualViewport;
-    if (!vv) return;
-    const f = () => (kb = Math.max(0, innerHeight - vv.height - vv.offsetTop));
-    vv.addEventListener('resize', f);
-    vv.addEventListener('scroll', f);
-    f();
-    return () => { vv.removeEventListener('resize', f); vv.removeEventListener('scroll', f); };
+    if (!autofocus || disabled) return;
+    if (own) open = true;
+    else setTimeout(() => input?.focus(), 300);
   });
-  $effect(() => { if (autofocus) setTimeout(() => input?.focus(), 300); });
-  const keep = (e) => e.preventDefault(); // tapping the bar must not close the keyboard
+  // Physical keyboard while our keyboard is in use (desktop testing, iPad with a keyboard).
+  function hardKey(e) {
+    if (!own || !open || disabled || e.metaKey || e.ctrlKey) return;
+    if (/^[a-zA-Z]$/.test(e.key)) press(e.key.toLowerCase());
+    else if (/^[0-5]$/.test(e.key)) { q += e.key; changed(); }
+    else if (e.key === 'Backspace') press('back');
+    else if (e.key === ' ') press('space');
+    else if (e.key === 'Enter') submit();
+    else return;
+    e.preventDefault();
+  }
+  // Scrolling areas (practice, sheets) pad their bottom by --kb-h so nothing hides under our keyboard.
+  $effect(() => {
+    // own keyboard: its real height; system keyboard: room to scroll the field up to the top.
+    const h = own && open && !disabled ? kbH + 'px' : typing && !disabled ? '60vh' : '0px';
+    document.documentElement.style.setProperty('--kb-h', h);
+    return () => document.documentElement.style.setProperty('--kb-h', '0px');
+  });
+  const keep = (e) => e.preventDefault();
+  const sugg = { onsyl: (i) => (picked = i), ontone: setTone, onreading: setReading, onpick: pick, onsubmit: submit };
 </script>
 
-<div class="pi">
-  <input
-    class="field" bind:this={input} bind:value={q} {oninput} {placeholder} {disabled}
-    autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done"
-    onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), submit())}
-    onfocus={() => (focused = true)} onblur={() => (focused = false)}
-  />
+<svelte:window onkeydown={hardKey} />
 
-  {#if (mode === 'pinyin' && cur) || readingRow.length || cands.length}
-    <div class="bar" class:float={focused && kb > 80} style:bottom="{kb}px" onpointerdown={keep} role="toolbar" tabindex="-1">
-      {#if mode === 'pinyin' && cur}
-        {#if syl.length > 1}
-          <div class="row which">
-            <span class="cap">Tone for</span>
-            {#each syl as s, i}
-              <button class="syl" class:on={i === at} onclick={() => (active = i)} {disabled}>{mark(s.base, s.tone ?? 5)}</button>
-            {/each}
-          </div>
-        {/if}
-        <div class="row tones">
-          {#each [1, 2, 3, 4, 5] as t}
-            <button class="chip tone" class:on={cur.tone === t} onclick={() => setTone(t)} {disabled} title={t === 5 ? 'neutral tone' : `tone ${t}`}>
-              {t === 5 ? '·' + mark(cur.base, 5) : mark(cur.base, t)}
-            </button>
-          {/each}
-        </div>
-        <button class="btn check" onclick={submit} {disabled}>Check<span class="ans">{preview}</span></button>
-      {:else}
-        {#if readingRow.length}
-          <div class="row tones">
-            {#each readingRow as r}
-              <button class="chip tone" class:on={tone === r} onclick={() => { tone = tone === r ? null : r; input?.focus(); }}>{r}</button>
-            {/each}
-          </div>
-        {/if}
-        {#if cands.length}
-          <div class="row">
-            {#each cands as w (w.id)}
-              {@const has = added.has(w.id)}
-              <button class="cand" class:has class:big={mode === 'hanzi'} onclick={() => !has && pick(w)} {disabled}>
-                <span class="h zh">{w.h}</span>
-                {#if mode === 'word'}
-                  <span class="p">{w.p}</span>
-                  <span class="m">{#if has}<Icon name="check" size={12} stroke={2.2} /> added{:else}{w.m[0]}{/if}</span>
-                {/if}
-              </button>
-            {/each}
-          </div>
-        {/if}
-      {/if}
-    </div>
+<div class="pi" bind:this={wrap}>
+  {#if own}
+    <button class="field fake" class:empty={!q} class:on={open && !disabled} onclick={() => (open = true)} {disabled} data-nohx>
+      <span>{q || placeholder}</span>{#if open && !disabled}<i class="caret"></i>{/if}
+    </button>
+  {:else}
+    <input
+      class="field" bind:this={input} bind:value={q} oninput={changed} onfocus={lift} onblur={() => (typing = false)} {placeholder} {disabled}
+      autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done"
+      onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), submit())}
+    />
+    {#if any}
+      <div class="bar" onpointerdown={keep} onmousedown={keep} role="toolbar" tabindex="-1">
+        <Suggestions {mode} {syl} {at} {cur} {preview} {readingRow} {cands} {tone} {added} {disabled} {...sugg} />
+      </div>
+    {/if}
   {/if}
 </div>
 
+{#if own && open && !disabled}
+  <Keyboard onkey={press} onenter={submit} enter={mode === 'pinyin' ? 'Check' : mode === 'hanzi' ? 'Pick' : 'Done'}
+    onclose={mode === 'word' ? () => (open = false) : null} bind:height={kbH}>
+    {#if any}
+      <Suggestions {mode} {syl} {at} {cur} {preview} {readingRow} {cands} {tone} {added} {disabled} check={false} {...sugg} />
+    {:else}
+      <p class="idle">{placeholder}</p>
+    {/if}
+  </Keyboard>
+{/if}
+
 <style>
-  .pi { display: flex; flex-direction: column; gap: 10px; }
+  .pi { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 12px; }
   .field { font-size: 1.2rem; letter-spacing: 0.02em; }
-  .bar { display: flex; flex-direction: column; gap: 8px; }
-  .bar.float {
-    position: fixed; left: 0; right: 0; z-index: 50; padding: 8px 10px;
-    background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--line);
-  }
-  .row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; align-items: center; }
-  .cap { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2); margin-right: 4px; flex: none; }
-  .syl { flex: none; min-width: 48px; padding: 6px 12px; border-radius: var(--r-sm); font-size: 1.05rem; color: var(--ink-2); }
-  .syl.on { color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink); }
-  .tone { font-size: 1.05rem; flex: none; min-width: 58px; justify-content: center; }
-  .check { width: 100%; gap: 10px; }
-  .ans { font-weight: 400; opacity: 0.75; }
-  .cand {
-    flex: none; display: flex; flex-direction: column; align-items: center; min-width: 64px; max-width: 140px;
-    padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface); box-shadow: var(--shadow);
-  }
-  .cand.big { min-width: 56px; padding: 10px 14px; }
-  .cand .h { font-size: 1.5rem; line-height: 1.2; }
-  .cand.big .h { font-size: 1.7rem; }
-  .cand .p { font-size: 0.8rem; color: var(--ink-2); }
-  .cand .m { display: flex; align-items: center; gap: 3px; font-size: 0.72rem; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
-  .cand.has { opacity: 0.45; }
+  .fake { display: flex; align-items: center; text-align: left; min-height: 52px; }
+  .fake.empty span { color: var(--ink-2); }
+  .fake.on { box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .caret { width: 2px; height: 1.3em; margin-left: 1px; background: var(--ink); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .bar { display: flex; flex-direction: column; }
+  .idle { margin: 6px 4px; font-size: 0.85rem; color: var(--ink-2); }
 </style>

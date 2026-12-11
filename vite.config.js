@@ -28,11 +28,13 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2}'],
+        globIgnores: ['**/pdf*'], // PDF import loads its library only when used
         navigateFallbackDenylist: [/^\/api/],
         runtimeCaching: [
-          { urlPattern: /\/data\/dict\.json$/, handler: 'StaleWhileRevalidate', options: { cacheName: 'dict' } },
+          { urlPattern: /\/data\/(dict|dict-more|extras)\.json$/, handler: 'StaleWhileRevalidate', options: { cacheName: 'dict' } },
           cacheFirst(/\/audio\/texts\/.+\.mp3$/, 'text-audio', 500),
+          cacheFirst(/\/audio\/words\/.+\.mp3$/, 'word-audio', 4000),
           cacheFirst(/^https:\/\/cdn\.jsdelivr\.net\/gh\/hugolpz\/audio-cmn\//, 'audio', 4000),
           cacheFirst(/^https:\/\/cdn\.jsdelivr\.net\/npm\/hanzi-writer-data/, 'strokes', 2000),
           cacheFirst(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, 'fonts', 60),

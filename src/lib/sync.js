@@ -1,11 +1,11 @@
-// Optional account + sync with api.php (plan §14). Local-first: failures never block the app.
+// Optional account + sync with api.php (koncepcja §14). Local-first: failures never block the app.
 import { app, setAccount } from './app.svelte.js';
 import { snapshot, mergeIn, onChange } from './store.svelte.js';
 
 const API = import.meta.env.VITE_API ?? '/api/api.php';
 const PUSH_DELAY = 5000;
 
-async function call(a, { method = 'GET', body } = {}) {
+export async function call(a, { method = 'GET', body } = {}) {
   const headers = { 'Content-Type': 'application/json' };
   if (app.account?.token) headers.Authorization = 'Bearer ' + app.account.token;
   const offline = "Can't reach the server. Your progress is still saved on this device.";

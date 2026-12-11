@@ -1,4 +1,4 @@
-// Wrong options for multiple-choice questions (plan §8.6).
+// Wrong options for multiple-choice questions (koncepcja §8.6).
 // `dict` = { get(id), words, byKey: Map(k → words[]) } (see dict.js).
 import { syllablesOf, parse, mark } from './pinyin.js';
 
@@ -7,6 +7,9 @@ export function shuffle(arr, rng = Math.random) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
+
+// Glosses that describe a character instead of meaning something make giveaway wrong options.
+const META = /^(used in|abbr\. for|classifier for|particle|radical|component in|\(bound form\)|[A-Z][a-z]+ \(surname\))|[\u4e00-\u9fff]/;
 
 const head = (m) => m.toLowerCase().replace(/^(to|a|an|the)\s+/, '').split(/[\s,;(]/)[0];
 
@@ -29,7 +32,7 @@ const sample = (words, n, rng) => (words.length <= n ? words : Array.from({ leng
 /** → 4 word objects (one correct); show their first meaning. */
 export function meaningOptions(word, { dict, lesson = [], rng = Math.random }) {
   const bad = new Set(word.m.map(head));
-  const ok = (w) => w.h !== word.h && !bad.has(head(w.m[0])) && !word.m.includes(w.m[0]);
+  const ok = (w) => w.h !== word.h && !META.test(w.m[0]) && !bad.has(head(w.m[0])) && !word.m.includes(w.m[0]);
   const sameLevel = sample(dict.words.filter((w) => w.l === word.l && w.l), 60, rng);
   const wrong = fill([lesson.map(dict.get).filter(Boolean), sameLevel, sample(dict.words.slice(0, 3000), 60, rng)], 3, ok, rng);
   return shuffle([word, ...wrong], rng);

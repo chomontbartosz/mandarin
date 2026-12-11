@@ -3,12 +3,13 @@
   import Icon from './Icon.svelte';
   import { db, activeLessons, addLesson, updateLesson, deleteLesson, removeWord } from '../lib/store.svelte.js';
   import { app, W, startPractice } from '../lib/app.svelte.js';
-  import { SKILLS, unlockedCount, isMastered, isRusty } from '../lib/quiz.js';
+  import { isMastered, isRusty } from '../lib/quiz.js';
+  import { lessonScore } from '../lib/stats.js';
   import Hanzi from './Hanzi.svelte';
   import Elements from './Elements.svelte';
   import Sheet from './Sheet.svelte';
   import AddWords from './AddWords.svelte';
-  import AccountBanner from './AccountBanner.svelte';
+  import Today from './Today.svelte';
 
   let open = $state(null);      // expanded lesson
   let menu = $state(null);      // lesson with "…" menu open
@@ -17,7 +18,6 @@
   let form = $state({ id: null, title: '', zh: '' }); // new lesson / rename
   let formOpen = $state(false);
 
-  const pct = (l) => (l.words.length ? l.words.reduce((a, id) => a + unlockedCount(db.progress[id]), 0) / (l.words.length * SKILLS.length) : 0);
 
   const openForm = (l = null) => { form = { id: l?.id ?? null, title: l?.title ?? '', zh: l?.zh ?? '' }; formOpen = true; };
 
@@ -32,25 +32,26 @@
   }
 </script>
 
+<Today />
+
 <section class="top">
   <button class="btn big" onclick={() => startPractice()}>PRACTICE NOW</button>
   <button class="btn big ghost" onclick={() => (app.modes = true)}>LEARNING MODES</button>
 </section>
-
-<AccountBanner />
 
 <div class="section-head">
   <h2>Lessons</h2>
   <button class="icon-btn" aria-label="New lesson" onclick={() => openForm()}><Icon name="plus" size={22} /></button>
 </div>
 
-{#each activeLessons() as l (l.id)}
-  {@const p = pct(l)}
+{#each activeLessons() as l, i (l.id)}
+  {@const p = lessonScore(l.words, db.progress)}
   <article class="card lesson">
     <button class="head" onclick={() => (open = open === l.id ? null : l.id)} aria-expanded={open === l.id}>
       <div class="titles">
+        <span class="no">{String(i + 1).padStart(2, '0')}</span>
         <h3>{l.title} <span class="zh muted">{l.zh}</span></h3>
-        {#if p === 1}<span class="seal small-seal">精</span>{/if}
+        {#if p === 1}<span class="seal small-seal">精</span>{:else}<span class="pct">{Math.floor(p * 100)}%</span>{/if}
       </div>
       <div class="bar"><i class:holo={p === 1} style:width="{Math.max(p * 100, 2)}%"></i></div>
     </button>
@@ -120,12 +121,15 @@
 </Sheet>
 
 <style>
-  .top { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 24px; }
+  .top { display: flex; flex-direction: column; gap: 10px; margin: 0 0 24px; }
   .section-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; }
   .lesson { margin-bottom: 12px; overflow: hidden; }
   .head { width: 100%; text-align: left; padding: 16px 16px 10px; display: flex; flex-direction: column; gap: 10px; }
-  .titles { display: flex; align-items: center; justify-content: space-between; }
-  h3 { font-size: 1.1rem; }
+  .titles { display: flex; align-items: baseline; gap: 10px; }
+  .no { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; color: var(--platinum); font-variant-numeric: tabular-nums; }
+  h3 { flex: 1; font-size: 1.1rem; margin: 0; }
+  .pct { font-size: 0.85rem; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .small-seal { align-self: center; }
   h3 .zh { font-weight: 400; margin-left: 4px; }
   .small-seal { width: 26px; height: 26px; font-size: 0.95rem; transform: rotate(-6deg); }
   .bar { height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }

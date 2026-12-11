@@ -1,4 +1,4 @@
-// Guards the rules from README.md → "Single source of truth" and "Before every commit".
+// Guards the rules from README.md → "Single source of truth" and "Przed każdym commitem".
 // Run: npm run check           (whole project)
 //      node scripts/check.js --staged   (git pre-commit hook: also checks what is being committed)
 // Each rule names the README category it protects. Add a rule here when README gets a new SoT row.
@@ -67,20 +67,31 @@ for (const p of [...SRC, ...walk('api').filter((p) => p.endsWith('.php')), ...wa
   if (n > 200) fail('size', `${p} has ${n} lines (max 200) — split it`);
 }
 
-// 6. README map is complete and points at real files (README → Mapa projektu)
-const readme = read('README.md');
+// 6. File map is complete, documented paths exist, "koncepcja §N" references point at real sections
+//    (README → Single source of truth; map: docs/STRUKTURA.md)
+const map = read('docs/STRUKTURA.md');
 const ignored = read('.gitignore').split('\n').map((l) => l.trim()).filter(Boolean);
 const mapped = [
   ...walk('src'), ...walk('api'), ...walk('scripts').filter((p) => !p.includes('.cache')),
-  ...walk('tests'), ...walk('docs'), ...walk('.githooks'),
-].filter((p) => !ignored.some((g) => p === g || p.startsWith(g)) && !basename(p).startsWith('.DS_Store'));
+  ...walk('tests'), ...walk('docs'), ...walk('.githooks'), ...walk('prototypes'),
+].filter((p) => !ignored.some((g) => p === g || p.startsWith(g) || (g.startsWith('*') && p.endsWith(g.slice(1)))) && !basename(p).startsWith('.DS_Store'));
 for (const p of mapped) {
-  if (!readme.includes(basename(p))) fail('readme', `${p} is not described in README.md → Mapa projektu`);
+  if (!map.includes(basename(p))) fail('readme', `${p} is not described in docs/STRUKTURA.md`);
 }
-for (const m of readme.matchAll(/`((?:src|api|scripts|tests|docs|public|prototypes|\.githooks)\/[^`*\s]+)`/g)) {
-  const p = m[1].replace(/\/$/, '');
-  if (!existsSync(join(ROOT, p)) && !ignored.some((g) => p === g || p.startsWith(g))) {
-    fail('readme', `README.md mentions \`${m[1]}\`, which does not exist`);
+const DOCS = ['README.md', 'docs/STRUKTURA.md', 'docs/KOMENDY.md', 'docs/koncepcja-projektu.md', 'docs/DECYZJE.md', 'docs/pomysly-na-pozniej.md'];
+for (const doc of DOCS) {
+  for (const m of read(doc).matchAll(/`((?:src|api|scripts|tests|docs|public|prototypes|\.githooks)\/[^`*\s]+)`/g)) {
+    const p = m[1].replace(/\/$/, '');
+    const planned = doc === 'docs/pomysly-na-pozniej.md'; // the backlog may name files that do not exist yet
+    if (!planned && !existsSync(join(ROOT, p)) && !ignored.some((g) => p === g || p.startsWith(g))) {
+      fail('readme', `${doc} mentions \`${m[1]}\`, which does not exist`);
+    }
+  }
+}
+const sections = new Set([...read('docs/koncepcja-projektu.md').matchAll(/^#{2,3} (\d+(?:\.\d+)*)\.? /gm)].map((m) => m[1]));
+for (const p of [...SRC, ...walk('api'), ...walk('scripts').filter((p) => p.endsWith('.js'))]) {
+  for (const m of read(p).matchAll(/koncepcja §(\d+(?:\.\d+)*)/g)) {
+    if (!sections.has(m[1])) fail('readme', `${p} points at koncepcja §${m[1]}, which does not exist in docs/koncepcja-projektu.md`);
   }
 }
 

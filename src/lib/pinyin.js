@@ -88,7 +88,9 @@ function greedy(k) {
  */
 export function parseInput(q) {
   const out = [];
-  for (const chunk of q.toLowerCase().replace(/u:/g, 'v').split(/[\s'’]+/)) {
+  // '·zi' = explicit neutral tone (dictionary convention) → 'zi5'
+  const text = q.toLowerCase().replace(/u:/g, 'v').replace(/·\s*([^\s\d·'’]+)/g, ' $15 ');
+  for (const chunk of text.split(/[\s'’]+/)) {
     for (const [, letters, digit] of chunk.matchAll(/([^0-9]*)([0-9]?)/g)) {
       if (!letters && !digit) continue;
       let base = '';
@@ -109,8 +111,15 @@ export function parseInput(q) {
   return out;
 }
 
-/** Syllables → what the input field shows: 'ér zi'. */
-export const formatInput = (syls) => syls.map((s) => mark(s.base, s.tone ?? 5)).join(' ');
+/** Which syllable the tone row sets: the one tapped, else the first without a tone, else the last. */
+export function toneTarget(syls, picked = null) {
+  if (!syls.length) return -1;
+  const open = syls.findIndex((s) => s.tone == null);
+  return Math.min(picked ?? (open > -1 ? open : syls.length - 1), syls.length - 1);
+}
+
+/** Syllables → what the input field shows: 'ér ·zi' ('·' = neutral tone chosen, bare = no tone yet). */
+export const formatInput = (syls) => syls.map((s) => (s.tone === 5 ? '·' : '') + mark(s.base, s.tone ?? 5)).join(' ');
 
 /**
  * Final answer as marked syllables. If the typed split doesn't match the expected count

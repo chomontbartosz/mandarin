@@ -8,6 +8,8 @@
   import Hanzi from './Hanzi.svelte';
   import Strokes from './Strokes.svelte';
   import Elements from './Elements.svelte';
+  import Report from './Report.svelte';
+  import WordExtras from './WordExtras.svelte';
   /** Word card: full (LIBRARY sheet) or "new word" intro in Practice (ongot). */
   let { id, ongot = null } = $props();
 
@@ -36,10 +38,12 @@
       <button class="btn big" onclick={ongot}>Got it</button>
     {:else}
       <Elements {wp} badges />
+      <WordExtras word={w} />
       {#if lessonsOf(id).length}
         <p class="muted small">In: {lessonsOf(id).map((l) => l.title).join(' · ')}</p>
       {/if}
       <button class="btn big" onclick={() => startPractice({ words: [id], n: 5, title: w.h })}>Practice this word</button>
+      <Report word={w} />
     {/if}
   </div>
 {/if}

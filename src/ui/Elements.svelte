@@ -12,7 +12,7 @@
     return d <= 0 ? 'review now' : `review in ${d}d`;
   };
   const fill = (st) => ((st?.s ?? 0) / STREAK_TO_UNLOCK) * 360;
-  // Fully mastered & fresh → all four dots turn into diamonds (game "max level" detail).
+  // Fully mastered & fresh → all five dots turn into diamonds (game "max level" detail).
   const diamond = $derived(isMastered(wp) && !isRusty(wp));
 </script>
 
@@ -57,16 +57,16 @@
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 70%, var(--on-holo));
   }
   .dots i.rusty { background: color-mix(in srgb, var(--c) 30%, var(--surface-2)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 45%, var(--dot-ring)); }
-  /* Max level: four diamonds with a travelling glint */
+  /* Max level: five diamonds with a travelling glint */
   .dots.diamond i {
     transform: rotate(45deg) scale(0.9); border-radius: 2px;
     background: var(--diamond); box-shadow: inset 0 0 0 1px var(--diamond-edge), 0 1px 3px var(--glow);
     animation: glint 3.2s ease-in-out infinite;
   }
-  .badges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; text-align: center; }
+  .badges { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; }
   .badge { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .disc {
-    width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-size: 1.5rem;
+    width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 1.4rem;
     background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink-2);
   }
   .disc.holo { box-shadow: 0 6px 16px color-mix(in srgb, var(--c) 40%, transparent), inset 0 0 0 1.5px color-mix(in srgb, var(--c) 60%, transparent); }

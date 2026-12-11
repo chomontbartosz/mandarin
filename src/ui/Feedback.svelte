@@ -4,7 +4,7 @@
   import { diffSyllables } from '../lib/pinyin.js';
   import { play } from '../lib/audio.js';
   import Hanzi from './Hanzi.svelte';
-  /** After an answer: 对/错 stamp, full word, audio; auto-continue when correct (plan §6.5). */
+  /** After an answer: 对/错 stamp, full word, audio; auto-continue when correct (koncepcja §6.5). */
   let { word, result, skill, onnext } = $props();
 
   let left = false;
@@ -17,7 +17,9 @@
     if (result.correct) { const t = setTimeout(go, 1100); return () => clearTimeout(t); }
   });
 
-  const key = (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+  // The Enter that submitted the answer is still bubbling when this mounts — only later key presses continue.
+  const born = performance.now();
+  const key = (e) => { if (e.key === 'Enter' && e.timeStamp > born) { e.preventDefault(); go(); } };
 </script>
 
 <svelte:window onkeydown={key} />

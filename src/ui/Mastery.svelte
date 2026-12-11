@@ -3,7 +3,7 @@
   import { app, W } from '../lib/app.svelte.js';
   import { feel, holoTrack } from '../lib/fx.js';
   import Hanzi from './Hanzi.svelte';
-  /** Full mastery moment (~1.8 s): card rises, rainbow halo, holo, 精 seal drops (plan §12). */
+  /** Full mastery moment (~1.8 s): card rises, rainbow halo, holo, 精 seal drops (koncepcja §12). */
   let { id } = $props();
   const w = $derived(W(id));
 

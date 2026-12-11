@@ -4,6 +4,123 @@ Każdy błąd znaleziony podczas wdrożenia i testów, z przyczyną, naprawą i 
 
 Format punktu: **Objaw** → **Przyczyna** → **Naprawa** → **Wniosek** (czego unikać).
 
+## 2026-12-11 — 0.4.1: odznaka, tydzień, poprawki ćwiczeń, dokumentacja
+
+1. **Toast „Wood unlocked” na tle holo miał biały tekst.**
+   - Przyczyna: `.toast` w `App.svelte` ustawia `color: var(--bg)`; styl komponentu (`.toast.svelte-xyz`, 2 klasy) wygrywa z globalnym `.holo` (1 klasa), więc `--on-holo` nie działało.
+   - Naprawa: `.toast.holo { color: var(--on-holo) }`.
+   - Wniosek: element, który może dostać klasę `.holo`, nie ustawia własnego koloru tekstu albo ma regułę `.x.holo`. Sprawdzać holo w obu motywach.
+2. **Pasek celności Pinyin wyglądał na niedokończony** (szary → plamy → gradient → szary).
+   - Przyczyna: gradient żywiołu Metal (perła → platyna 60% → lawenda 80% → mięta) jest zaprojektowany na okrągłe odznaki; na pasku 6 px o szerokości = wynik rozciąga się i wychodzą blade przystanki.
+   - Naprawa: paski mają własne, równe przejście nasyconego koloru żywiołu (`--<żywioł>-c`).
+   - Wniosek: gradienty odznak nie służą do wypełnień o zmiennej długości; każdy rodzaj wypełnienia sprawdzić przy kilku wartościach (10%, 50%, 90%).
+3. **Ikony w kółkach Dictation i Tones nie były wyśrodkowane.**
+   - Przyczyna: `Icon` ma `display: block`, a przyciski nie centrowały zawartości (w odróżnieniu od wspólnej klasy `.icon-btn`).
+   - Naprawa: `display: grid; place-items: center`.
+   - Wniosek: okrągłe przyciski z ikoną zawsze centrują siatką; nowe przyciski z ikoną najpierw porównać z istniejącymi klasami w `theme.css`.
+4. **Celności z tego tygodnia nie dało się policzyć z istniejących danych.**
+   - Przyczyna: liczniki `ok`/`bad` są skumulowane per słowo i umiejętność, bez podziału na dni.
+   - Naprawa: dzienne liczniki `ok_<umiejętność>` / `bad_<umiejętność>` w `days` (łączą się między urządzeniami jak pozostałe pola). Dni sprzed zmiany nie mają danych, więc celność tygodnia pokazuje „—”, dopóki nie padną nowe odpowiedzi.
+   - Wniosek: każdą liczbę, którą kiedyś można pokazać „za okres”, zapisywać od początku w dziennych podsumowaniach.
+5. **Plan wdrożenia rozjechał się z aplikacją** (3 zakładki, 4 kropki, emoji, heatmapa, „Earth na później”), choć nazywał siebie źródłem prawdy.
+   - Przyczyna: jeden dokument mieszał koncepcję, historię (kolejność etapów, odrzucone alternatywy) i rejestr decyzji; przy każdej zmianie aktualizowano tylko jedną sekcję.
+   - Naprawa: `koncepcja-projektu.md` opisuje tylko stan obowiązujący, decyzje w `DECYZJE.md`, historia w CHANGELOG; `npm run check` sprawdza, że odwołania „koncepcja §N” z kodu prowadzą do istniejących sekcji, a ścieżki w dokumentach istnieją.
+   - Wniosek: dokument „co obowiązuje” nie trzyma historii; zmiana zachowania = poprawka sekcji koncepcji w tym samym commicie.
+
+Sprawdzone: testy (76/76), `npm run check`, build; w przeglądarce (375×812): odznaka niepełna i holo, Progress z danymi testowymi tygodnia, toast holo, karty Tones, wyśrodkowanie ikon w Dictation. Dane użytkownika przywrócone po testach.
+
+## 2026-12-11 — 0.4.0: duża rozbudowa
+
+1. **Podpowiedzi lądowały pod klawiaturą iOS, a stuknięcie tonu ją przywoływało.**
+   - Przyczyna: położenie paska zależało od wysokości klawiatury liczonej z VisualViewport, którą iOS raportuje z opóźnieniem lub wcale; do tego każdy ton wywoływał `input.focus()`.
+   - Naprawa: własna klawiatura (w aplikacji) albo podpowiedzi zawsze pod polem z przewinięciem pola na górę (w przeglądarce); taps nie zmieniają fokusu (`preventDefault` na pointerdown i mousedown).
+   - Wniosek: **nie budować UI na pomiarze klawiatury systemowej.** Na iOS jedyne pewne rozwiązania to układ odporny na jej wysokość albo całkowite zastąpienie jej własną.
+2. **Własna klawiatura zasłoniła Hint i „I don't know”.**
+   - Przyczyna: pierwsza wersja dodawała odstęp tuż za polem, więc przyciski pod polem zjechały pod klawiaturę.
+   - Naprawa: zapas na dole obszaru przewijania (`--kb-h`) zamiast odstępu w środku treści.
+   - Wniosek: **elementy przyklejone do ekranu kompensujemy na poziomie kontenera przewijania**, nie w miejscu, w którym są używane. Złapane na zrzucie 375×812.
+3. **Zdublowany przycisk Check** (w podpowiedziach i na klawiszu akcji). Naprawa: przy własnej klawiaturze tylko klawisz akcji.
+4. **Brak dźwięku i wibracji na iPhonie.**
+   - Przyczyna: Web Audio na iOS jest domyślnie „ambient” (wycisza go tryb cichy) i wstrzymywane w tle; Vibration API w Safari nie istnieje — w kodzie było `navigator.vibrate`, które na iOS po cichu nic nie robiło.
+   - Naprawa: `audioSession.type = 'playback'`, odblokowanie przy każdym dotknięciu; haptyka przez natywny przełącznik pod palcem.
+   - Wniosek: **funkcje platformy sprawdzamy na docelowym urządzeniu**, a „po cichu nic nie robi” traktujemy jak błąd. Ograniczenia (1 tyknięcie na stuknięcie od iOS 26.5) opisujemy w planie, żeby nie obiecywać więcej niż się da.
+
+5. **OCR „szybkim” modelem chińskim myli znaki na zrzutach z pinyinem nad hanzi** (医生 → 医华, 药单子 → 区的子了, 吃药 → 吃东色), a etykiety „v.”/„n.” czyta jako znaki (色, 名).
+   - Dokładniejszy model `tessdata_best` nie działa w tesseract.js (brak instrukcji SSE w WebAssembly) — sprawdzone, odrzucone.
+   - Naprawa: dwa przebiegi (chiński + angielski) w dwóch rozdzielczościach i dopasowanie z trzech źródeł: znaki + pinyin nad nimi + tłumaczenie obok. Znak pod angielskim tekstem = szum; pojedynczy znak wymaga potwierdzenia pinyinem lub tłumaczeniem.
+   - Wniosek: **OCR traktujemy jak podpowiedź, nie wynik** — zawsze ekran do zatwierdzenia, a jakość mierzymy na prawdziwym materiale (`class-26.png`), nie na sztucznym.
+6. **PDF zapisał 子 jako podobny znak-pierwiastek ⼦ (U+2F26)**, więc 药单子 „nie istniało” w słowniku. Naprawa: normalizacja NFKC tekstu z PDF. Wniosek: **tekst z zewnętrznych plików zawsze normalizujemy** przed porównaniem ze słownikiem.
+7. **Ta sama częstość dla dwóch wymów** (单子 dān zi / dān zǐ) dawała przypadkową kolejność i „only son” zamiast „list”. Naprawa: przy remisie najpierw wymowa z większą liczbą znaczeń. Wniosek: lista częstości jieba liczy znaki, nie wymowy — remisy trzeba rozstrzygać jawnie.
+8. **Biblioteka PDF (1,7 MB) trafiłaby do pamięci offline każdego użytkownika.** Naprawa: `globIgnores` w service workerze; ładuje się tylko przy imporcie. Wniosek: po dodaniu biblioteki sprawdzamy, co ląduje w precache.
+9. **Najkrótsze zdania przykładowe były bezwartościowe** („好嘞！”, „真好！”), a trzy zdania różniły się jednym znakiem („他是医生。/ 她是医生。/ 我是医生。”). Naprawa: wybór zdań o długości bliskiej 9 znakom i odrzucanie prawie identycznych. Wniosek: **„najkrótsze” ≠ „najlepsze do nauki”** — dane z automatu oglądamy na kilku słowach przed wdrożeniem.
+10. **Pinyin zdań wybierał rzadką wymowę** (会 kuài zamiast huì, 给 jǐ zamiast gěi), bo częstości z listy HSK i z jieba mają różne skale. Naprawa: najpierw wymowa ze słowem HSK, potem najczęstsza. Wniosek: **nie porównujemy liczb z dwóch różnych źródeł bez sprowadzenia ich do jednej skali.**
+11. **Opisy części znaków przy pierwszym otwarciu karty były puste** — indeks słów budował się dopiero przy zdaniach, które renderują się później. Naprawa: wspólna funkcja `index()` budująca indeks przy pierwszym użyciu. Wniosek: leniwy cache nie może zależeć od kolejności renderowania.
+12. **Pierwsza wersja serii z mrożeniem przerywała serię, gdy dziś i wczoraj nie było celu**, choć wczoraj powinno zostać zamrożone. Przyczyna: warunek „mrożenie tylko wewnątrz trwającej serii” sprawdzany od strony dzisiejszej. Naprawa: mrożenie przydzielane wstępnie, a na końcu usuwane te, które nie łączą się z wcześniejszym dniem z celem. Wniosek: **reguły czasowe testujemy na kalendarzu z konkretnymi datami** (`tests/game.test.js`), nie „na oko”.
+13. **Pieczęcie za dawny postęp nie pojawiały się** (0 / 12 mimo maestrii), bo były przyznawane tylko na końcu sesji. Naprawa: przy starcie aplikacji ciche przyznanie zasłużonych wstecz. Wniosek: nowa funkcja liczona z historii musi od razu odzwierciedlać historię.
+14. **Pierścień celu jako SVG złamał regułę „ikony tylko w icons.js”** (`npm run check`). To wizualizacja, nie ikona → przerobiona na CSS (conic-gradient + maska). Wniosek: strażnik projektu wyłapuje też dobre intencje — reguła zostaje, wizualizacje robimy w CSS.
+15. **„Build the sentence”: kafelki nie znikały z puli po wybraniu**, a kolejne kliknięcia nic nie dawały. Przyczyna: `$state` opakowuje obiekty w proxy, więc `chosen.includes(tile)` porównywało proxy z oryginałem (zawsze false), a powtórzony klucz `{#each}` zatrzymał renderowanie. Naprawa: w stanie trzymamy **identyfikatory**, nie obiekty. Wniosek: **w Svelte 5 nie porównujemy obiektów ze stanu przez `===`/`includes`** — porównujemy id.
+16. **Fill the gap podsuwał dziwne homofony** (马麻 obok 妈妈) — `hanziOptions` celowo bierze homofony do pytań o słuchanie. Naprawa: osobne dystraktory dla luki (słowa z lekcji, częste słowa HSK). Wniosek: dystraktory dobieramy do celu ćwiczenia, nie używamy jednej funkcji do wszystkiego.
+17. **Lista HSK ma dwie wymowy z tym samym poziomem i rankingiem** (会 huì/kuài, 给 gěi/jǐ). Naprawa: remis rozstrzyga liczba znaczeń. Wniosek: dane źródłowe mają remisy — każde sortowanie potrzebuje jawnego, sensownego rozstrzygnięcia.
+18. **Enter zatwierdzający odpowiedź zamykał od razu panel wyniku** — przy błędzie nie było widać poprawnej odpowiedzi. Przyczyna: Svelte montuje panel w mikrozadaniu, zanim to samo zdarzenie `keydown` dotrze do `window`, a nasłuchiwacz dodany w trakcie propagacji też je dostaje. Naprawa: panel ignoruje zdarzenia starsze niż on sam (`e.timeStamp > born`). Wniosek: **skróty klawiszowe w komponentach pojawiających się po naciśnięciu klawisza muszą odrzucać to samo naciśnięcie**; testujemy klawiaturą, nie tylko kliknięciem.
+19. **Pole rysowania tworzone w `$effect` odbudowywałoby się (i kasowało rysunek) przy każdej zmianie propsów** czytanych w środku — np. po włączeniu podpowiedzi albo po wyniku. Naprawa: tworzenie w `untrack()`, a zmiany (kontur) w osobnym efekcie wywołującym metody istniejących obiektów. Wniosek: **obiekty imperatywne (Hanzi Writer, wykresy, mapy) tworzymy raz, poza śledzeniem zależności**, i tylko je aktualizujemy.
+20. **Ciemny motyw nie miał koloru `--earth-c`** — żywioł istniał w palecie, ale nikt go nie używał, więc brak nie był widoczny. Wniosek: przy dodawaniu zmiennej do jasnego motywu od razu sprawdzamy ciemny (`npm run check` mógłby to w przyszłości porównywać automatycznie).
+
+## 2026-12-11 — 0.3.1: powitanie
+
+1. **Kropki 7 dni były niezrozumiałe.**
+   - Przyczyna: wskaźnik bez podpisu, w dodatku prawie pusty przy nowym użytkowniku (5 pustych kropek + jedna pełna wygląda jak błąd, nie postęp).
+   - Naprawa: usunięte.
+   - Wniosek: **wskaźnik bez etykiety nie istnieje dla użytkownika.** Ocenić go w stanie nowego użytkownika (prawie pusty), nie tylko w stanie „ładnym”.
+2. **Pod powitaniem było tylko „22 new”.**
+   - Przyczyna: linia składała się tylko z niezerowych liczników; u nowego użytkownika zostawał jeden, bez czasownika i bez zachęty.
+   - Naprawa: osobne zdanie z następnym krokiem + linia postępu zawsze z liczbą nauczonych słów.
+   - Wniosek: **tekst pomocniczy zawsze pełnym zdaniem z działaniem**, a liczby jako druga linia.
+
+Sprawdzone: 46/46 testów, `npm run check`, build, podgląd 375×812.
+
+## 2026-12-11 — 0.3.0: uwagi z testów na serwerze i przegląd danych
+
+1. **Hint w pytaniu o pinyin odtwarzał dźwięk tylko raz.**
+   - Przyczyna: przycisk Hint był wyłączany po użyciu (`disabled={hint}`) — reguła słuszna dla podpowiedzi tekstowych, przeniesiona bez zastanowienia na dźwięk.
+   - Naprawa: po pierwszym użyciu przycisk zmienia się w „Listen again” i działa za każdym razem.
+   - Wniosek: **akcja powtarzalna (odtwarzanie) nigdy nie jest jednorazowa.** Jednorazowe może być tylko odsłonięcie informacji.
+2. **`mifan` w pytaniu „How is it read?” wymagało klikania mi → ton → fan → ton.**
+   - Przyczyna: po każdym wpisanym znaku aktywna była *ostatnia* sylaba — projekt zakładał pisanie sylaba po sylabie, a naturalnie wpisuje się całe słowo. Wrażenie „na localhoście działało” wzięło się z porównania z pytaniem Listening/Recall (tryb `hanzi`), które pokazuje podpowiedzi pinyinu i hanzi; w pytaniu o pinyin podpowiedzi z tonami celowo nie ma, bo zdradzałyby odpowiedź. To nie była różnica serwer vs. komputer.
+   - Naprawa: rząd tonów celuje w pierwszą sylabę bez tonu i sam przechodzi dalej.
+   - Wniosek: **projektować pod najszybszą realną ścieżkę** (całe słowo + same tony) i testować ją wprost. Gdy ten sam komponent działa różnie w różnych pytaniach, różnicę trzeba wyjaśnić w UI albo zrównać zachowanie.
+3. **Wybrany ton neutralny był w polu nieodróżnialny od „jeszcze bez tonu”.**
+   - Przyczyna: oba stany wyświetlały się jako goła sylaba (`zi`), więc tekst pola — jedyne źródło stanu — tracił informację.
+   - Naprawa: wybrany ton neutralny zapisujemy kropką (`·zi`, konwencja słownikowa).
+   - Wniosek: **jeśli tekst jest jedynym źródłem stanu, każdy stan musi mieć w nim inną postać.**
+4. **Definicje zawierały wymowę tajwańską („with (Taiwan pr. [hàn])”) i znaczenia tylko tajwańskie.**
+   - Przyczyna: filtr usuwał tylko znaczenia *zaczynające się* od „Taiwan pr”; wtrącenia w środku i znaczniki „(Tw)” przechodziły.
+   - Naprawa: `scripts/meanings.js` — usuwanie wtrąceń, odrzucanie znaczeń regionalnych i odsyłaczy, testy na prawdziwych przykładach.
+   - Wniosek: **czyszczenie danych testujemy na próbce prawdziwych rekordów**, nie na wyobrażonym formacie. Przed napisaniem reguł policzyć wzorce (tu: 13 wtrąceń „pr.”, 29 „(Tw)”, 47 „variant”).
+5. **Pierwsza wersja czyszczenia popsuła 和: główne znaczenie trafiło do „regionalnych”, na pierwsze miejsce wyszło „old variant of 和”.**
+   - Przyczyna: test na znaczenia regionalne był wykonany na tekście *przed* usunięciem wtrącenia „(Taiwan pr. [hàn])”.
+   - Naprawa: klasyfikacja po oczyszczeniu tekstu.
+   - Wniosek: **kolejność kroków w potoku danych ma znaczenie** — najpierw normalizacja, potem klasyfikacja. Wykryte dzięki wydrukowi kilku haseł po każdej przebudowie.
+6. **Ta sama wersja dodała ok. 220 „słów” będących samymi nazwiskami (11 966 → 12 189).**
+   - Przyczyna: zmiana reguły „brak znaczeń → pomiń wymowę” na „użyj czegokolwiek, co zostało”.
+   - Naprawa: nazwiska i odsyłacze są odrzucane całkowicie; fallback tylko dla „used in” i znaczeń archaicznych/dialektalnych.
+   - Wniosek: **po każdej transformacji danych porównać liczby przed i po.** Nagły skok to prawie zawsze błąd.
+7. **35% słów słownika (4 200) nie miało naturalnego nagrania.**
+   - Przyczyna: przy MVP założono, że audio-cmn pokrywa „prawie wszystko”, bez zmierzenia pokrycia. Słowa dodawane do własnych lekcji czytał robotyczny głos systemowy.
+   - Naprawa: nagrania neuronowe dla wszystkich brakujących słów (`npm run word-audio`).
+   - Wniosek: **pokrycie zasobów mierzymy skryptem** (ile rekordów ma audio, kreski, definicję), zanim uznamy dane za kompletne.
+8. **Błędne opcje „used in 上声” i „abbr. for 本, Japan” w pytaniu Meaning.**
+   - Przyczyna: dystraktory brane z całego słownika bez oceny, czy znaczenie wygląda jak prawdziwe tłumaczenie.
+   - Naprawa: pomijamy znaczenia opisowe i zawierające hanzi; test na 40 losowaniach.
+   - Wniosek: **dystraktor musi być wiarygodny** — opcja, którą da się odrzucić bez znajomości słowa, obniża wartość pytania.
+9. **Ekran główny nie dawał informacji zwrotnej po lekcji.**
+   - Przyczyna: ekran pokazywał tylko listę lekcji; postęp był widoczny jedynie w kropkach słów.
+   - Naprawa: powitanie z liczbą słów do powtórki i nowych, kropki 7 dni, boks z wynikiem i rekomendacją, procent przy lekcji.
+   - Wniosek: **każdy ekran odpowiada na pytania „co się zmieniło?” i „co dalej?”.**
+10. **Dwa boksy naraz (wynik + konto) spychały przyciski w dół** — złapane na zrzucie 375×812. Naprawa: jeden boks naraz, wynik sesji ma pierwszeństwo.
+11. **Znany, nienaprawiony:** gdy biblioteka ma tylko 1 słowo, sesja układa wszystkie pytania Meaning przed Pinyin (kolejność „od łatwych” w obrębie słowa), więc kilka identycznych pytań wypada pod rząd. Przypadek brzegowy (domyślnie są 3 lekcje × 10 słów); do poprawy przy przeglądzie algorytmu.
+
+Sprawdzone: 47/47 testów, `npm run check`, build bez ostrzeżeń, w przeglądarce 375×812: ekran główny (powitanie, kropki dni, oba boksy, zamykanie i zapis daty), procenty lekcji, pytanie o pinyin dla 米饭 (`mifan` → 3 → 4 → „Check mǐ fàn”), „Listen again” (3 odtworzenia z 3 kliknięć), odtwarzanie nagrania neuronowego (`audio/mpeg`). Niesprawdzone: prawdziwy telefon i wersja na serwerze.
+
 ## 2026-12-11 — 0.2.0: uwagi z testów użytkownika i przebudowa
 
 1. **Wpisanie `er` dawało dwie sylaby `e` + `r`.**

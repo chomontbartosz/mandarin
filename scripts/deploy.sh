@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and upload to your server over FTPS (plan §14). Needs lftp (brew install lftp).
+# Build and upload to your server over FTPS (koncepcja §14). Needs lftp (brew install lftp).
 # Fill in .env.deploy (git-ignored) first — see .env.deploy.example.
 set -euo pipefail
 cd "$(dirname "$0")/.."

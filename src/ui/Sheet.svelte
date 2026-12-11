@@ -1,7 +1,7 @@
 <script>
   import { fly, fade } from 'svelte/transition';
   import Icon from './Icon.svelte';
-  /** Bottom sheet (plan §6.1). */
+  /** Bottom sheet (koncepcja §6.1). */
   let { open = false, onclose, title = '', children } = $props();
 
   const key = (e) => e.key === 'Escape' && open && onclose?.();
@@ -30,5 +30,5 @@
   }
   .grip { width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 8px auto 0; }
   .head { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 0 20px; }
-  .body { overflow-y: auto; padding: 8px 20px calc(24px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+  .body { overflow-y: auto; padding: 8px 20px calc(24px + env(safe-area-inset-bottom) + var(--kb-h, 0px)); overscroll-behavior: contain; }
 </style>

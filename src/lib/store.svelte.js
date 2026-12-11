@@ -1,16 +1,17 @@
-// App state ($state), saved locally first (local-first, plan §2) and synced optionally.
+// App state ($state), saved locally first (local-first, koncepcja §2) and synced optionally.
 import { STARTER_LESSONS } from './starter.js';
 import { applyAnswer, isMastered, emptySkill } from './quiz.js';
 import { merge } from './merge.js';
+import { dayXP } from './game.js';
 
 const KEY = 'mandarin';
-const DEFAULT_SETTINGS = { expert: false, sessionLen: 15, theme: 'auto', sfx: true, haptics: true, rate: 0.9, t: 0 };
+const DEFAULT_SETTINGS = { expert: false, sessionLen: 15, theme: 'auto', sfx: true, haptics: true, rate: 0.9, keyboard: 'auto', goal: 20, t: 0 };
 
 export function freshState() {
   return {
     v: 1,
     lessons: STARTER_LESSONS.map((l) => ({ ...l, words: [...l.words], t: 0 })),
-    progress: {}, seen: {}, lookups: {}, texts: {}, days: {},
+    progress: {}, seen: {}, lookups: {}, texts: {}, days: {}, custom: {}, seals: {},
     settings: { ...DEFAULT_SETTINGS },
   };
 }
@@ -51,10 +52,22 @@ const now = () => Date.now();
 const today = () => new Date().toLocaleDateString('sv'); // YYYY-MM-DD in local time
 const uid = () => 'l' + now().toString(36) + Math.random().toString(36).slice(2, 5);
 
+/** Adds to today's counters; returns true when this pushed today's XP over the daily goal (koncepcja §12.1). */
 function bumpDay(field, by = 1) {
   const d = (db.days[today()] ??= { ok: 0, bad: 0, unlocks: 0, mastered: 0, texts: 0, t: 0 });
   d[field] = (d[field] ?? 0) + by;
   d.t = now();
+  if (d.g || dayXP(d) < (db.settings.goal ?? 20)) return false;
+  d.g = 1;
+  return true;
+}
+/** Bonus XP for activities outside the skills (LISTEN, WRITE practice, tone drills). */
+export const addXP = (n) => bumpDay('x', n);
+/** Records seals 印 (id → date earned); returns the ones that are new. */
+export function earnSeals(ids) {
+  const fresh = ids.filter((id) => !db.seals[id]);
+  for (const id of fresh) db.seals[id] = now();
+  return fresh;
 }
 
 // ── Lessons ──────────────────────────────────────────────────
@@ -77,6 +90,13 @@ export function addWord(lessonId, wordId) {
   const l = lessonById(lessonId);
   if (l && !l.words.includes(wordId)) updateLesson(lessonId, { words: [...l.words, wordId] });
 }
+/** Own phrase built from dictionary words ("Combine words"), e.g. 药 + 单子 → 药单子. Returns its id. */
+export function addCustom(parts, meaning) {
+  const h = parts.map((w) => w.h).join(''), p = parts.map((w) => w.p).join(' ');
+  const id = h + '|' + p;
+  db.custom[id] = { id, h, p, k: parts.map((w) => w.k).join(''), m: [meaning.trim() || parts.map((w) => w.m[0]).join(' + ')], custom: 1, f: 999999, t: now() };
+  return id;
+}
 export function removeWord(lessonId, wordId) {
   const l = lessonById(lessonId);
   if (l) updateLesson(lessonId, { words: l.words.filter((w) => w !== wordId) });
@@ -92,11 +112,12 @@ export function recordAnswer(wordId, skill, opts) {
   const before = isMastered(db.progress[wordId]);
   const { st, ev } = applyAnswer(db.progress[wordId]?.[skill], { ...opts, now: now() });
   (db.progress[wordId] ??= {})[skill] = st;
-  bumpDay(opts.correct ? 'ok' : 'bad');
-  if (ev.unlocked) bumpDay('unlocks');
+  let goal = bumpDay(opts.correct ? 'ok' : 'bad');
+  bumpDay((opts.correct ? 'ok_' : 'bad_') + skill); // per-skill daily counts → this week's accuracy (Progress)
+  if (ev.unlocked) goal = bumpDay('unlocks') || goal;
   const mastered = !before && isMastered(db.progress[wordId]);
-  if (mastered) bumpDay('mastered');
-  return { ...ev, mastered };
+  if (mastered) goal = bumpDay('mastered') || goal;
+  return { ...ev, mastered, goal };
 }
 
 export function textDone(textId) {

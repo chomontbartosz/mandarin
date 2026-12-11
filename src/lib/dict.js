@@ -4,6 +4,7 @@ import { keyOf, normalize, syllablesOf } from './pinyin.js';
 /** Build lookup structures from dict.json data ({ audio, s, w }). */
 export function indexDict(data) {
   const words = data.w;
+  for (const w of words) w.id ??= w.h + '|' + w.p; // dict-more.json leaves ids out to stay small
   const byId = new Map(words.map((w) => [w.id, w]));
   const byKey = new Map();
   for (const w of words) (byKey.get(w.k) ?? byKey.set(w.k, []).get(w.k)).push(w);
@@ -11,11 +12,20 @@ export function indexDict(data) {
   return { words, byKey, get: (id) => byId.get(id), audio: data.audio, syllables: new Set(data.s.split(' ')) };
 }
 
+/** File name of our neural word recording (a: 2): code points, ASCII-safe for any FTP server. */
+export const ttsFile = (h) => [...h].map((c) => c.codePointAt(0).toString(16)).join('-') + '.mp3';
+
 let cache = null;
-/** Load once (cached by the service worker for offline use). */
+const get = (file) => fetch(import.meta.env.BASE_URL + 'data/' + file).then((r) => r.json());
+/** HSK words first (fast start; cached by the service worker for offline use). */
 export function loadDict() {
-  cache ??= fetch(import.meta.env.BASE_URL + 'data/dict.json').then((r) => r.json()).then(indexDict);
+  cache ??= get('dict.json').then((data) => Object.assign(indexDict(data), { raw: data }));
   return cache;
+}
+/** Then the rest of CC-CEDICT (~105k words) in the background → a new, complete index. */
+export async function loadMore(dict) {
+  const more = await get('dict-more.json');
+  return Object.assign(indexDict({ ...dict.raw, w: [...dict.raw.w, ...more.w] }), { raw: dict.raw, full: true });
 }
 
 const flat = (p) => normalize(p.toLowerCase());

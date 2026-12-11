@@ -1,8 +1,9 @@
 <script>
+  import { GOALS } from '../lib/game.js';
   import { db, setSetting, exportJSON, importJSON, resetProgress } from '../lib/store.svelte.js';
   import { app, toast } from '../lib/app.svelte.js';
   import { register, login, logout, syncNow } from '../lib/sync.js';
-  /** Settings (plan §6.9). */
+  /** Settings (koncepcja §6.9). */
   let email = $state('');
   let password = $state('');
   let busy = $state(false);
@@ -39,9 +40,15 @@
 
   <div class="block"><span>Default session length</span>
     <div class="chips">{#each [10, 15, 20, 30] as n}<button class="chip" class:on={db.settings.sessionLen === n} onclick={() => setSetting('sessionLen', n)}>{n}</button>{/each}</div></div>
+  <div class="block"><span>Daily goal <small class="muted">XP per day · 1 XP per correct answer</small></span>
+    <div class="chips">{#each GOALS as n}<button class="chip" class:on={(db.settings.goal ?? 20) === n} onclick={() => setSetting('goal', n)}>{n}</button>{/each}</div></div>
 
   <div class="block"><span>Theme</span>
     <div class="chips">{#each [['auto', 'Auto'], ['pearl', 'Pearl'], ['obsidian', 'Obsidian']] as [v, l]}<button class="chip" class:on={db.settings.theme === v} onclick={() => setSetting('theme', v)}>{l}</button>{/each}</div></div>
+
+  <div class="block"><span>Keyboard <small class="muted">for pinyin answers</small></span>
+    <div class="chips">{#each [['auto', 'Auto'], ['mandarin', 'Mandarin'], ['system', 'System']] as [v, l]}<button class="chip" class:on={db.settings.keyboard === v} onclick={() => setSetting('keyboard', v)}>{l}</button>{/each}</div>
+    <small class="muted">Auto: Mandarin keyboard in the installed app, your phone's keyboard in the browser.</small></div>
 
   <label class="row"><span>Sounds</span><input type="checkbox" checked={db.settings.sfx} onchange={(e) => setSetting('sfx', e.currentTarget.checked)} /></label>
   <label class="row"><span>Haptics</span><input type="checkbox" checked={db.settings.haptics} onchange={(e) => setSetting('haptics', e.currentTarget.checked)} /></label>

@@ -11,7 +11,8 @@
   import Hanzi from './Hanzi.svelte';
   import PinyinInput from './PinyinInput.svelte';
   import Feedback from './Feedback.svelte';
-  /** One question card (plan §6.5). onanswer(result) → events; onnext() moves on. */
+  import WriteChars from './WriteChars.svelte';
+  /** One question card (koncepcja §6.5). onanswer(result) → events; onnext() moves on. */
   let { item, form, onanswer, onnext } = $props();
 
   const word = $derived(W(item.w));
@@ -21,7 +22,7 @@
 
   // Options are built once per question.
   const options = $derived.by(() => {
-    if (form !== 'choice') return [];
+    if (form !== 'choice' || item.skill === 'writing') return [];
     if (item.skill === 'meaning') return meaningOptions(word, ctx).map((w) => ({ key: w.id, label: w.m.slice(0, 2).join('; '), ok: w.id === word.id, w }));
     if (item.skill === 'pinyin') { const right = syllablesOf(word.p).join(' '); return pinyinOptions(word, ctx).map((p) => ({ key: p, label: p, ok: p === right })); }
     return hanziOptions(word, ctx).map((w) => ({ key: w.id, label: w.h, p: w.p, ok: w.h === word.h, w }));
@@ -31,9 +32,10 @@
   let hint = $state(false);
   let shaking = $state(false);
 
-  const PROMPT = { meaning: 'What does it mean?', pinyin: 'How is it read?', listening: 'What did you hear?', recall: 'Write it in Chinese' };
+  const PROMPT = { meaning: 'What does it mean?', pinyin: 'How is it read?', listening: 'What did you hear?', recall: 'Write it in Chinese', writing: 'Draw it — stroke by stroke' };
+  let writer = $state();
 
-  $effect(() => { if (item.skill === 'listening') setTimeout(() => play(word), 200); });
+  $effect(() => { if (item.skill === 'listening' || item.skill === 'writing') setTimeout(() => play(word), 200); });
 
   function finish(r) {
     if (result) return;
@@ -72,13 +74,18 @@
     {:else if item.skill === 'listening'}
       <AudioButtons {word} size="lg" />
       {#if hint}<p class="hint">{word.p}</p>{/if}
+    {:else if item.skill === 'writing'}
+      <p class="en sm">{word.m.slice(0, 2).join('; ')}</p>
+      <p class="hint">{word.p} <AudioButtons {word} size="sm" /></p>
     {:else}
       <p class="en">{word.m.slice(0, 2).join('; ')}</p>
       {#if hint}<p class="hint">{syllablesOf(word.p)[0]} …</p>{/if}
     {/if}
   </div>
 
-  {#if form === 'choice'}
+  {#if item.skill === 'writing'}
+    <WriteChars bind:this={writer} h={word.h} outline={hint} disabled={!!result} size={[...word.h].length > 2 ? 110 : 150} onresult={(r) => finish({ correct: r.correct })} />
+  {:else if form === 'choice'}
     <div class="options" class:wide={item.skill === 'meaning'}>
       {#each options as o, i (o.key)}
         {@const state = result ? (o.ok ? 'right' : o.key === result.pick ? 'wrong' : 'dim') : ''}
@@ -98,8 +105,12 @@
 
   {#if !result}
     <div class="helpers">
-      {#if item.skill !== 'meaning'}<button class="chip" disabled={hint} onclick={useHint}><Icon name="hint" size={17} /> Hint</button>{/if}
-      <button class="chip" onclick={() => finish({ correct: false, dontKnow: true })}>I don't know</button>
+      {#if item.skill === 'pinyin' && hint}
+        <button class="chip" onclick={useHint}><Icon name="speaker" size={17} /> Listen again</button>
+      {:else if item.skill !== 'meaning'}
+        <button class="chip" disabled={hint} onclick={useHint}><Icon name="hint" size={17} /> Hint</button>
+      {/if}
+      <button class="chip" onclick={() => { writer?.reveal(); finish({ correct: false, dontKnow: true }); }}>I don't know</button>
     </div>
   {:else}
     <Feedback {word} {result} skill={item.skill} {onnext} />
@@ -115,7 +126,8 @@
   .big { font-size: clamp(3rem, 16vw, 4.6rem); line-height: 1.1; }
   .big :global(.hz) { font-family: var(--font-hanzi-display); }
   .en { font-family: var(--font-accent); font-style: italic; font-size: 2rem; margin: 0; line-height: 1.2; }
-  .hint { margin: 6px 0 0; color: var(--ink-2); font-size: 1.1rem; }
+  .hint { margin: 6px 0 0; color: var(--ink-2); font-size: 1.1rem; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .en.sm { font-size: 1.5rem; }
   .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .options.wide { grid-template-columns: 1fr; }
   .opt {

@@ -2,6 +2,109 @@
 
 Nowe wpisy dodajemy **na górze, tuż pod tym opisem**. Każdy wpis: data i tytuł, a w nim *co zmienione → na co → dlaczego → które pliki*. Zasady: `README.md` §4.
 
+## 2026-12-11 — 0.4.1: odznaka celu, tydzień w Progress, poprawki ćwiczeń, porządek w dokumentacji
+
+### Nagłówek i Progress
+- Pierścień celu + płomień z liczbą dni w nagłówku → **odznaka-klejnot** (romb z cienką ramką 1 px), która wypełnia się tuszem od dołu i po osiągnięciu celu staje się holo; seria widoczna tylko w Progress. Dlaczego: nagłówek miał być spokojny, a kółko wyglądało jak spinner, nie jak odznaczenie. Pliki: `src/ui/GoalBadge.svelte` (zastępuje `GoalRing.svelte`), `src/App.svelte`.
+- Heatmapa 12 tygodni → **ten tydzień** (pon–niedz, od poniedziałku od zera): 7 kwadratów, XP, nowe słowa, żywioły, maestrie i celność tylko z tego tygodnia; sekcja **All time** z XP, słowami nauczonymi, żywiołami i maestriami. Dlaczego: co tydzień nowy start motywuje bardziej. Pliki: `src/lib/game.js` (`weekStart`, `weekDays`, `weekStats` zamiast `heatmap`), `src/lib/store.svelte.js` (dzienne liczniki `ok_<umiejętność>` / `bad_<umiejętność>`), `src/ui/Progress.svelte`, `tests/game.test.js`.
+- Paski celności: pastelowy gradient żywiołu (przy Pinyin szary z jasnymi plamami) → równe przejście nasyconego koloru żywiołu. Plik: `src/ui/Progress.svelte`.
+
+### Poprawki
+- Toast „X unlocked” na tle holo miał biały tekst → czarny tekst i znak (`--on-holo`). Plik: `src/App.svelte`.
+- Boks „Last session” bez zielonego paska z lewej. Pliki: `src/ui/Notice.svelte`, `src/ui/Today.svelte`.
+- Dictation i Tones: ikony głośnika i żółwia wyśrodkowane w kółkach. Pliki: `src/ui/DrillDictation.svelte`, `src/ui/DrillTones.svelte`.
+- Tones: 5 małych przycisków z konturem → karty jak w `tones.png`: kontur tonu na pięciolinii skali Chao, sylaba z tonem (np. xǐ), „3rd · 第三声”, skróty 1–5 na klawiaturze; ton neutralny jako szeroka karta. Pliki: `src/ui/DrillTones.svelte`, `src/lib/icons.js` (`staff`, nowe `tone1`–`tone5`).
+
+### Dokumentacja
+- `docs/plan-wdrozenia.md` → **`docs/koncepcja-projektu.md`**: tylko stan obowiązujący (bez odrzuconych alternatyw, kolejności wdrożenia i nieaktualnych opisów: 3 zakładki, 4 kropki, emoji, heatmapa); numeracja sekcji zachowana, a kod odwołuje się do niej jako „koncepcja §N”.
+- Rejestr decyzji → **`docs/DECYZJE.md`** (tabela z datą i powodem). Mapa plików z README → **`docs/STRUKTURA.md`** (tabele według obszarów). Komendy → **`docs/KOMENDY.md`**.
+- README: nowa tabela **źródeł danych i bibliotek** z liczbami zasobów, SoT z osobnymi wierszami dla punktacji, żywiołów, klawiatury, dźwięków i wibracji, krótsze „Jak pilnujemy 100% zgodności”.
+- `docs/pomysly-na-pozniej.md`: jedna tabela + 2 rozpisane tematy (audio dla słów dodanych później, teksty przez darmowy model); usunięte wdrożone punkty i inspiracje z HSK.html.
+- `scripts/check.js`: mapa plików sprawdzana w `docs/STRUKTURA.md` (także `prototypes/`), ścieżki sprawdzane we wszystkich dokumentach, nowa reguła: odwołanie „koncepcja §N” w kodzie musi prowadzić do istniejącej sekcji.
+- Wersja 0.4.1 (`package.json`).
+
+## 2026-12-11 — 0.4.0: klawiatura, iOS, CC-CEDICT, import, gamifikacja, LISTEN, WRITE
+
+### Klawiatura pinyin
+- Pasek podpowiedzi raz pod polem, raz „przyklejony” nad klawiaturą systemową (iOS źle raportuje jej wysokość → podpowiedzi lądowały pod klawiaturą), a stuknięcie tonu wywoływało `input.focus()` i klawiatura wyskakiwała ponownie → **dwie klawiatury z automatycznym wyborem** (Settings → Keyboard: Auto / Mandarin / System):
+  - **własna klawiatura Mandarin** w zainstalowanej aplikacji: litery, `'`, spacja, kasowanie, klawisz akcji; tony i kandydaci przyklejeni nad klawiszami; obszar przewijania dostaje dolny zapas równy wysokości klawiatury (`--kb-h`), więc Hint i „I don't know” zostają widoczne;
+  - **klawiatura systemowa** w przeglądarce: podpowiedzi zawsze tuż pod polem, pole przewija się na górę ekranu, tony i kandydaci nie przenoszą kursora.
+- Pliki: `src/lib/keyboard.js` (nowy), `src/ui/Keyboard.svelte` (nowy), `src/ui/Suggestions.svelte` (nowy, wydzielony z PinyinInput), `src/ui/PinyinInput.svelte` (przepisany), `src/ui/Settings.svelte`, `src/lib/store.svelte.js` (`keyboard: 'auto'`), `src/ui/Practice.svelte`, `src/ui/Sheet.svelte`, `src/lib/icons.js` (`erase`), `tests/keyboard.test.js` (nowy).
+
+### Dźwięk i wibracje na iOS
+- Efekty nie grały na iPhonie (Web Audio wyciszane przez tryb cichy i wstrzymywane w tle) → odblokowanie przy każdym dotknięciu + `navigator.audioSession.type = 'playback'`.
+- Brak wibracji (`navigator.vibrate` nie istnieje w Safari) → **niewidoczny natywny przełącznik w każdym przycisku**, który iOS „tyka” przy prawdziwym stuknięciu. Ograniczenie iOS 26.5+: jedno tyknięcie na stuknięcie, bez wzorów i bez opóźnionych wibracji. Android bez zmian (wzory).
+- Pliki: `src/lib/haptics.js` (nowy), `src/lib/fx.js` (`primeSfx`), `src/lib/audio.js`, `src/main.js`, `src/App.svelte`, `src/theme.css` (`.hx`).
+
+### Słownik CC-CEDICT, Combine words, import ze zdjęcia/PDF, zgłoszenia
+- **Słownik:** dotąd tylko lista HSK (ok. 12 tys. słów), więc słowa z zajęć jak 流鼻涕 czy 吃药 nie istniały → **HSK + CC-CEDICT** (ok. 117 tys. słów). HSK (`dict.json`) ładuje się od razu, reszta (`dict-more.json`, ok. 4 MB po kompresji) w tle po starcie. Kolejność wyników: częstość z listy jieba; przy tych samych znakach najpierw wymowa z większą liczbą znaczeń (单子 dān zi „list” przed dān zǐ „only son”).
+- **Klasyfikatory** z CC-CEDICT („CL:”) zapisane przy słowach (`c`), np. 书 → 本, 册, 部.
+- **Combine words:** nowa zakładka w Add words. Fraza ze słów słownika (药 + 单子 → 药单子, pinyin automatycznie, znaczenie wpisujesz). Frazy są w stanie użytkownika (`custom`) i synchronizują się.
+- **Import:** zakładka w Add words. Zdjęcie lub zrzut → OCR w przeglądarce (tesseract.js), PDF → tekst (pdf.js). Wynik do przejrzenia: pewne słowa zaznaczone, niepewne z alternatywami, nieznane frazy z przyciskiem Combine. Cała logika w `src/lib/import.js`.
+- **Report a problem** na karcie słowa (audio / pinyin / znaczenie / inne). Zgłoszenia czekają na urządzeniu i idą do `api.php` → tabela `reports`. Słowo bez nagrania dodane do lekcji zgłasza się samo.
+- **Nagrania:** do 4 150 nagrań dochodzi ok. 20 tys. najczęstszych słów CC-CEDICT (głos neuronowy, ok. 230 MB). `scripts/audio-extra.txt` = lista dodatkowych słów do nagrania.
+- **Serwer:** `.htaccess` kompresuje JSON (słownik 3× mniejszy w przesyle). Nowa tabela: uruchom `api/update-0.4.0.sql` w phpMyAdmin.
+- Pliki: `scripts/cedict.js` (nowy), `scripts/build-data.js`, `scripts/build-word-audio.js`, `scripts/audio-extra.txt` (nowy), `public/data/dict.json`, `public/data/dict-more.json` (nowy), `public/audio/words/`, `src/lib/dict.js` (`loadMore`), `src/lib/import.js` (nowy), `src/lib/report.js` (nowy), `src/lib/store.svelte.js` (`custom`, `addCustom`), `src/lib/merge.js`, `src/lib/app.svelte.js` (`W` szuka też we frazach), `src/lib/audio.js`, `src/lib/sync.js` (`call` eksportowane), `src/lib/icons.js` (`flag`, `file`, `link`), `src/ui/AddWords.svelte`, `src/ui/Combine.svelte`, `src/ui/ImportWords.svelte`, `src/ui/Report.svelte` (nowe), `src/ui/WordCard.svelte`, `src/App.svelte`, `api/api.php`, `api/schema.sql`, `api/update-0.4.0.sql` (nowy), `api/config.example.php` (`admin_key`), `public/.htaccess`, `vite.config.js`, `package.json` (tesseract.js, pdfjs-dist), `tests/import.test.js`, `tests/cedict.test.js` (nowe).
+
+### Nowe teksty READ i karta słowa
+- **Teksty READ** były listą prostych zdań bez sensu fabularnego („Ile lat ma twoja córka? 8. A rodzice? W Pekinie.”) → **3 nowe historie ze zwrotem akcji**: „The new classmate” (koleżanka okazuje się nauczycielką), „An old photo” (syn na zdjęciu to tata nauczycielki), „No tea today” (w restauracji nie ma herbaty). Nowe pytania sprawdzają fabułę. Nagrania na nowo, 5 głosów postaci.
+- Teksty mają własny plik `src/lib/texts.js` i prostszy zapis (słowa rozdzielone spacjami, pinyin i glosy ze słowniczka w pliku). Brakujące słowo zatrzymuje test.
+- **Karta słowa** (Library i ekran główny, nigdy w trakcie nauki): **Measure word** (klasyfikatory), **Characters** (z czego zbudowany jest znak, np. 好 = 女 + 子 „A woman with a son”), **Examples** (do 3 naturalnych zdań z Tatoeba z pinyinem i tłumaczeniem, ok. 20 tys. zdań dla ok. 12 tys. słów). Dane ładują się dopiero po otwarciu karty (`extras.json`, ok. 900 KB po kompresji).
+- Pliki: `src/lib/texts.js`, `src/lib/extras.js`, `src/ui/WordExtras.svelte`, `scripts/build-extras.js`, `public/data/extras.json`, `tests/texts.test.js`, `tests/extras.test.js` (nowe), `src/lib/starter.js` (bez tekstów), `src/ui/Reader.svelte`, `src/ui/Read.svelte`, `src/ui/WordCard.svelte`, `scripts/build-tts.js` (głosy Davida i kelnerki), `public/audio/texts/`, `package.json` (`npm run extras`).
+
+### Gamifikacja
+- Ekran główny nie pokazywał postępu poza „N-day streak” liczonym z samej aktywności → **pełna gamifikacja** (plan §12.1): XP, cel dzienny 20/50/100 (Settings), pierścień celu i seria w nagłówku, seria z 1 mrożeniem na tydzień, arkusz **Progress** (heatmapa 12 tygodni, liczby, celność każdej umiejętności) i **12 pieczęci 印**. Koniec sesji pokazuje „+N XP” i pasek celu; osiągnięcie celu i nowe pieczęcie dają holo toast z dźwiękiem.
+- Stara seria (dni z jakąkolwiek odpowiedzią) usunięta z `stats.js` — jedno źródło: `game.js`.
+- Pliki: `src/lib/game.js`, `src/ui/GoalRing.svelte`, `src/ui/Progress.svelte`, `tests/game.test.js` (nowe), `src/lib/store.svelte.js` (`goal`, `seals`, `addXP`, `earnSeals`, znacznik `g`), `src/lib/merge.js` (`seals`), `src/lib/stats.js`, `src/lib/app.svelte.js` (`progress`), `src/lib/icons.js` (`flame`, `snow`), `src/App.svelte`, `src/ui/Today.svelte`, `src/ui/Practice.svelte`, `src/ui/Summary.svelte`, `src/ui/Settings.svelte`, `tests/stats.test.js`.
+
+### Nowe typy ćwiczeń (Drills)
+- Nauka miała tylko 4 typy pytań powiązane z żywiołami → **5 ćwiczeń dodatkowych** w LEARNING MODES: Match pairs, Tones (z konturami tonów), Fill the gap (prawdziwe zdania), Build the sentence (kafelki), Speed round (60 s). Dają XP, nie żywioły (plan §6.6.1).
+- Przy okazji: pinyin zdań wybiera wymowę z niższego poziomu HSK, a przy remisie tę z większą liczbą znaczeń (给 gěi, 会 huì).
+- Pliki: `src/lib/drills.js`, `src/ui/Drill.svelte`, `src/ui/DrillMatch.svelte`, `src/ui/DrillTones.svelte`, `src/ui/DrillOrder.svelte`, `tests/drills.test.js` (nowe), `src/ui/Modes.svelte`, `src/lib/app.svelte.js` (`drill`), `src/App.svelte`, `src/lib/icons.js` (ikony ćwiczeń i konturów tonów), `src/lib/extras.js`, `tests/extras.test.js`.
+
+### Zakładka LISTEN
+- Słuchanie było tylko pytaniem „🔊 → hanzi” → **nowa zakładka 听 LISTEN** (plan §6.7.1): słuchanie pasywne (słowa w pętli, najsłabsze pierwsze), **dyktando** (słowo ze słuchu → pinyin, 2 XP; też w LEARNING MODES), tony i **historie karaoke** (teksty z READ czytane linia po linii z podświetleniem; tryb „tylko uszy”).
+- Naprawa: Enter zatwierdzający odpowiedź od razu zamykał panel wyniku, więc przy błędzie nie było widać poprawnej odpowiedzi (dotyczyło też pytań Pinyin na klawiaturze fizycznej).
+- Pliki: `src/ui/Listen.svelte`, `src/ui/ListenPassive.svelte`, `src/ui/ListenStory.svelte`, `src/ui/DrillDictation.svelte` (nowe), `src/lib/audio.js` (`onend`, `stopAudio`), `src/lib/drills.js` (`dictation`), `src/lib/icons.js` (`dictation`, `passive`, `play`, `pause`, `skip`), `src/ui/Drill.svelte`, `src/ui/Feedback.svelte`, `src/App.svelte`, `tests/drills.test.js`.
+
+### Zakładka WRITE i żywioł 土 Earth
+- Pisanie znaków było tylko animacją w karcie słowa → **5. umiejętność Writing (土 Earth)**: pytanie „znaczenie + pinyin + 🔊 → narysuj”, sprawdzanie kolejności i kierunku kresek (Hanzi Writer quiz), podpowiedź = kontur. Nowy tryb **Write** w LEARNING MODES i w Smart Mix (po Recall).
+- **Maestria = 5/5 dla wszystkich słów** (decyzja użytkownika): słowa, które miały 4/4, tracą holo do czasu zdobycia Earth. Pieczęcie zostają.
+- **Nowa zakładka 写 WRITE**: sesja „Write from memory” + trener kresek dla każdego znaku z biblioteki (Watch → Trace → From memory, +1 XP).
+- Pliki: `src/ui/Write.svelte`, `src/ui/WriteTrainer.svelte`, `src/ui/WriteChars.svelte` (nowe), `src/lib/quiz.js` (`writing` w `SKILLS`, tryb `write`, `WRITE_MAX_MISTAKES`), `src/ui/Question.svelte`, `src/ui/Elements.svelte` (5 odznak), `src/ui/Modes.svelte`, `src/App.svelte` (5 zakładek), `src/lib/icons.js` (`write`), `src/theme.css` (`--earth-c` w ciemnym motywie), `tests/quiz.test.js`, `tests/stats.test.js`.
+
+## 2026-12-11 — 0.3.1: czytelniejsze powitanie
+
+- 7 kropek ostatnich dni obok powitania → **usunięte**. Dlaczego: bez podpisu były nieczytelne i nie wnosiły nic estetycznie.
+- Pod powitaniem sama linia „22 new” → **dwie linie**: zaproszenie z następnym krokiem („Ready to learn? Tap Practice now or add a new lesson.”, a gdy czekają powtórki: „4 words waiting for review — tap Practice now.”) oraz postęp „22 new words to learn · 8 already learned” (+ seria od 2 dni). Dlaczego: jedna liczba bez kontekstu nie mówiła, co robić.
+- Pliki: `src/ui/Today.svelte`, `src/lib/stats.js` (usunięte `week`), `tests/stats.test.js`, `docs/plan-wdrozenia.md` §6.2 i decyzja 18.
+
+## 2026-12-11 — 0.3.0: ekran główny z celem, audio dla każdego słowa, czystsze definicje
+
+### Ekran główny (LESSONS)
+- Suchy ekran bez informacji zwrotnej → **powitanie zależne od pory dnia** (Good morning / afternoon / evening) i linia postępu „4 to review · 3 new · 5-day streak” (gdy nic nie czeka: „All caught up — add words to keep growing.”), obok **7 kropek ostatnich dni**. Dlaczego: po pierwszej lekcji nie było widać różnicy, celu ani następnego kroku.
+- Brak podsumowania po powrocie z sesji → **boks „Last session”**: tytuł z wynikiem („Good effort · 8 / 15 correct”) i rekomendacja zależna od wyniku (≥90% wróć jutro, ≥70% jeszcze jedna runda, ≥50% przycisk Fix mistakes, poniżej przycisk Recognize). Zamykany „×”, nadpisywany przez kolejną sesję.
+- Baner konta pod przyciskami z „Not now” na zawsze → **boks nad przyciskami z „×”, wraca następnego dnia**. Pokazuje się tylko, gdy nie ma boksu sesji (jeden boks naraz, żeby nie spychać przycisków).
+- Nagłówek lekcji „Hello 你好” + pasek z odsetkiem odblokowanych umiejętności → **„01 Hello 你好 …… 41%”** (mały szary numer, procent po prawej) i pasek tej samej wartości. Procent liczy częściowe serie: każda umiejętność = 1 po odblokowaniu, wcześniej seria/3 (Meaning 2/3 + reszta 1/3 → 5/12). Przy 100% pieczęć 精.
+- Pliki: `src/lib/stats.js` (nowy), `src/ui/Today.svelte` (nowy), `src/ui/Notice.svelte` (nowy), `src/ui/AccountBanner.svelte` (usunięty), `src/ui/Lessons.svelte`, `src/ui/Practice.svelte` (zapis wyniku), `src/lib/app.svelte.js` (`last`, `setLast`), `tests/stats.test.js` (nowy, 9 testów).
+
+### Pytania
+- **Hint w „How is it read?”** odtwarzał dźwięk raz, potem przycisk był wyłączony → po pierwszym użyciu zmienia się w **„Listen again”** i odtwarza za każdym razem. Dlaczego: wyłączenie miało sens dla podpowiedzi tekstowych, nie dla dźwięku. Plik: `src/ui/Question.svelte`.
+- **Tony przy wpisaniu całego słowa** (`mifan`): rząd tonów celował w ostatnią sylabę (`fan`), więc trzeba było klikać mi → ton → fan → ton → **rząd sam celuje w pierwszą sylabę bez tonu**: `mifan` → 3 → 4 = `mǐ fàn`. Wybrany ton neutralny pole pokazuje kropką (`ér ·zi`), żeby automatyczne przechodzenie nie zatrzymywało się na nim. Pliki: `src/lib/pinyin.js` (`toneTarget`, `parseInput`, `formatInput`), `src/ui/PinyinInput.svelte`, `tests/pinyin.test.js` (+2 testy).
+- **Błędne opcje w Meaning** typu „used in 上声”, „abbr. for 本, Japan” (od razu widać, że są złe) → pomijamy znaczenia opisowe i zawierające hanzi. Pliki: `src/lib/distractors.js`, `tests/quiz.test.js` (+1 test).
+
+### Audio dla każdego słowa
+- 4 200 z 11 963 słów słownika (35%) nie miało ani nagrania audio-cmn, ani nagrania sylaby, więc czytał je robotyczny głos systemowy — także słowa dodane do własnych lekcji → **nagrania neuronowe (edge-tts, głos Xiaoxiao) dla wszystkich tych słów**: 4 149 plików (unikalne hanzi), ok. 50 MB w `public/audio/words/`, z cache offline. Kolejność źródeł: audio-cmn → nasze nagranie → sylaba → głos systemu (tylko awaryjnie).
+- Znacznik w słowniku: `a: 1` = audio-cmn, `a: 2` = nasze nagranie. Nazwy plików to kody znaków (`7c73-996d.mp3`), bezpieczne dla każdego serwera FTP.
+- Pliki: `scripts/build-word-audio.js` (nowy, `npm run word-audio`), `scripts/build-data.js`, `src/lib/dict.js` (`ttsFile`), `src/lib/audio.js`, `vite.config.js` (cache `word-audio`), `package.json`, `public/audio/words/*.mp3` (nowe), `public/data/dict.json`.
+
+### Definicje
+- Filtr usuwał tylko znaczenia *zaczynające się* od „Taiwan pr” → **osobny moduł czyszczący**: usuwa wtrącenia o wymowie („(Taiwan pr. [hàn])”, „(colloquial pr. [nèi])”), znaczenia tylko tajwańskie/hongkońskie („(Tw) …”, „(HK, Malaysia, Singapore) …”), odsyłacze („variant of”, „see”, „also pr.”), nazwiska, „(PRC)”, „(Note: …)”. „Used in 咖啡” zostaje tylko, gdy słowo nie ma nic lepszego. Przykład: 和 → „(joining two nouns) and; together with; with”.
+- Pliki: `scripts/meanings.js` (nowy), `scripts/build-data.js`, `public/data/dict.json`, `tests/meanings.test.js` (nowy, 4 testy).
+
+### Dokumentacja
+- `README.md` (mapa, SoT: czyszczenie definicji, źródła audio, głos słów, liczby postępu, teksty ekranu głównego; komenda `word-audio`), `docs/plan-wdrozenia.md` (§3, §6.2, §6.4, §8.6, §10, §14, decyzje 4, 18, 19), `docs/pomysly-na-pozniej.md` (zdania przykładowe z Tatoeba), wersja w `package.json` 0.1.0 → 0.3.0 (była niezgodna z CHANGELOG).
+
 ## 2026-12-11 — 0.2.0: czytelniejsze osiągnięcia, ikony, wpisywanie wielosylabowe, porządek w dokumentacji
 
 ### Wygląd osiągnięć

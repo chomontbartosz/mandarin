@@ -1,16 +1,24 @@
 <script>
   import { fly, fade } from 'svelte/transition';
   import Icon from './ui/Icon.svelte';
-  import { db } from './lib/store.svelte.js';
+  import { db, snapshot, earnSeals } from './lib/store.svelte.js';
   import { app } from './lib/app.svelte.js';
-  import { loadDict } from './lib/dict.js';
+  import { loadDict, loadMore } from './lib/dict.js';
+  import { flushReports } from './lib/report.js';
   import { setAudioDict } from './lib/audio.js';
   import { initSync } from './lib/sync.js';
   import Lessons from './ui/Lessons.svelte';
   import Read from './ui/Read.svelte';
+  import Listen from './ui/Listen.svelte';
+  import Write from './ui/Write.svelte';
   import Library from './ui/Library.svelte';
   import Practice from './ui/Practice.svelte';
   import Modes from './ui/Modes.svelte';
+  import { newSeals } from './lib/game.js';
+  import { TEXTS } from './lib/texts.js';
+  import Drill from './ui/Drill.svelte';
+  import GoalBadge from './ui/GoalBadge.svelte';
+  import Progress from './ui/Progress.svelte';
   import Settings from './ui/Settings.svelte';
   import WordCard from './ui/WordCard.svelte';
   import Sheet from './ui/Sheet.svelte';
@@ -18,12 +26,19 @@
 
   let error = $state('');
   loadDict()
-    .then((d) => { app.dict = d; setAudioDict(d); initSync(); })
+    .then((d) => {
+      app.dict = d; setAudioDict(d); initSync(); flushReports();
+      earnSeals(newSeals(snapshot(), Object.keys(TEXTS).length)); // seals already deserved by past progress, silently
+      // Full CC-CEDICT a moment later, without blocking the first screen.
+      setTimeout(() => loadMore(d).then((full) => { app.dict = full; setAudioDict(full); }).catch(() => {}), 800);
+    })
     .catch(() => (error = 'Could not load the dictionary. Check your connection and reload.'));
 
   const TABS = [
     { id: 'lessons', zh: '课', label: 'Lessons' },
     { id: 'read', zh: '读', label: 'Read' },
+    { id: 'listen', zh: '听', label: 'Listen' },
+    { id: 'write', zh: '写', label: 'Write' },
     { id: 'library', zh: '字', label: 'Library' },
   ];
 
@@ -36,16 +51,18 @@
     document.documentElement.dataset.theme = t === 'obsidian' || (t === 'auto' && systemDark) ? 'dark' : 'light';
   });
   $effect(() => document.body.classList.toggle('expert', db.settings.expert));
+  $effect(() => document.documentElement.classList.toggle('no-hx', !db.settings.haptics));
 </script>
 
 <div class="shell">
   <header>
-    <span class="logo accent">Mandarin</span>
+    <span class="logo accent">Mandarin v0.1</span>
     {#if app.account}
       <span class="sync {app.sync}" title={app.sync === 'ok' ? 'Synced' : app.sync === 'wait' ? 'Syncing…' : 'Offline'}>
         <Icon name="cloud" size={20} /><i></i>
       </span>
     {/if}
+    <GoalBadge />
     <button class="icon-btn" aria-label="Settings" onclick={() => (app.settings = true)}><Icon name="settings" size={24} /></button>
   </header>
 
@@ -58,6 +75,10 @@
       <Lessons />
     {:else if app.tab === 'read'}
       <Read />
+    {:else if app.tab === 'listen'}
+      <Listen />
+    {:else if app.tab === 'write'}
+      <Write />
     {:else}
       <Library />
     {/if}
@@ -76,9 +97,13 @@
 {#if app.dict}
   <Sheet open={app.modes} onclose={() => (app.modes = false)} title="Learning modes"><Modes /></Sheet>
   <Sheet open={app.settings} onclose={() => (app.settings = false)} title="Settings"><Settings /></Sheet>
+  <Sheet open={app.progress} onclose={() => (app.progress = false)} title="Progress">{#if app.progress}<Progress />{/if}</Sheet>
   <Sheet open={!!app.word} onclose={() => (app.word = null)}>
     {#if app.word}<WordCard id={app.word} />{/if}
   </Sheet>
+  {#if app.drill}
+    {#key app.drill.key}<Drill config={app.drill} onclose={() => (app.drill = null)} />{/key}
+  {/if}
   {#if app.practice}
     {#key app.practice.key}<Practice config={app.practice} onclose={() => (app.practice = null)} />{/key}
   {/if}
@@ -129,4 +154,5 @@
     padding: 10px 18px; border-radius: var(--pill); background: var(--ink); color: var(--bg);
     font-weight: 600; box-shadow: var(--shadow-lg);
   }
+  .toast.holo { color: var(--on-holo); } /* dark text + hanzi on the iridescent fill (readability) */
 </style>

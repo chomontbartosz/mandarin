@@ -1,4 +1,4 @@
--- Mandarin — MySQL / MariaDB schema (plan §14). Run once in phpMyAdmin or the mysql CLI.
+-- Mandarin — MySQL / MariaDB schema (koncepcja §14). Run once in phpMyAdmin or the mysql CLI.
 
 CREATE TABLE IF NOT EXISTS users (
   id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -30,4 +30,14 @@ CREATE TABLE IF NOT EXISTS attempts (
   k          VARCHAR(200) NOT NULL,
   at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX (k, at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Word reports from "Report a problem" (no account needed). Added in 0.4.0.
+CREATE TABLE IF NOT EXISTS reports (
+  id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  word       VARCHAR(80) NOT NULL,
+  kind       VARCHAR(20) NOT NULL,
+  note       VARCHAR(500) NOT NULL DEFAULT '',
+  created    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (word, kind)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

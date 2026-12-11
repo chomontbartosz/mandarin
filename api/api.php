@@ -1,5 +1,5 @@
 <?php
-// Mandarin API (plan §14): register, login, logout, state GET/PUT. PHP 8 + PDO MySQL.
+// Mandarin API (koncepcja §14): register, login, logout, state GET/PUT, word reports. PHP 8 + PDO MySQL.
 declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -8,6 +8,8 @@ header('X-Content-Type-Options: nosniff');
 const MAX_STATE = 1048576;      // 1 MB
 const MAX_ATTEMPTS = 10;        // failed logins per 15 min, per IP and per email
 const WINDOW_MIN = 15;
+const MAX_REPORTS = 60;         // word reports per hour, per IP
+const REPORT_KINDS = ['audio', 'pinyin', 'meaning', 'other'];
 
 function out(array $data, int $code = 200): never {
   http_response_code($code);
@@ -124,6 +126,27 @@ switch ("$method $a") {
     if (!is_array(json_decode($data, true))) fail('State must be JSON');
     q('INSERT INTO states (user_id, data) VALUES (?, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)', [$uid, $data]);
     out(['ok' => true]);
+
+  case 'POST report':
+    // "Report a problem" on a word (no account needed). Exact duplicates within a day are ignored.
+    $b = body();
+    $word = mb_substr(trim((string)($b['word'] ?? '')), 0, 80);
+    $kind = (string)($b['kind'] ?? '');
+    $note = mb_substr(trim((string)($b['note'] ?? '')), 0, 500);
+    if ($word === '' || !in_array($kind, REPORT_KINDS, true)) fail('Invalid report');
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '?';
+    q('DELETE FROM attempts WHERE at < NOW() - INTERVAL 1 HOUR AND k LIKE ?', ['rp:%']);
+    if (q('SELECT COUNT(*) c FROM attempts WHERE k = ?', ["rp:$ip"])->fetch()['c'] >= MAX_REPORTS) fail('Too many reports. Try again later.', 429);
+    q('INSERT INTO attempts (k) VALUES (?)', ["rp:$ip"]);
+    $dup = q('SELECT id FROM reports WHERE word = ? AND kind = ? AND note = ? AND created > NOW() - INTERVAL 1 DAY', [$word, $kind, $note])->fetch();
+    if (!$dup) q('INSERT INTO reports (word, kind, note) VALUES (?, ?, ?)', [$word, $kind, $note]);
+    out(['ok' => true]);
+
+  case 'GET reports':
+    // For the owner only (config.php → admin_key), e.g. to record missing audio.
+    $key = $cfg['admin_key'] ?? '';
+    if ($key === '' || !hash_equals($key, (string)($_SERVER['HTTP_X_ADMIN_KEY'] ?? ''))) fail('Forbidden', 403);
+    out(['reports' => q('SELECT word, kind, note, created FROM reports ORDER BY created DESC LIMIT 1000')->fetchAll()]);
 
   default:
     fail('Unknown action', 404);

@@ -1,14 +1,34 @@
-// Feel (plan §12): Web Audio sounds, haptics, holo sparkles, finger-following shine.
+// Feel (koncepcja §12): Web Audio sounds, haptics, holo sparkles, finger-following shine.
 import confetti from 'canvas-confetti';
 import { db } from './store.svelte.js';
+import { vibrate } from './haptics.js';
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let ctx;
 function ac() {
   ctx ??= new (window.AudioContext || window.webkitAudioContext)();
-  if (ctx.state === 'suspended') ctx.resume();
+  if (ctx.state !== 'running') ctx.resume();
   return ctx;
+}
+
+/**
+ * Call on every tap (main.js). iOS only lets Web Audio start inside a user gesture and suspends it in
+ * the background; 'playback' makes effects audible with the silent switch on (iOS 17+, Safari only).
+ */
+let primed = false;
+export function primeSfx() {
+  try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch {}
+  try {
+    const c = ac();
+    if (!primed) {
+      const s = c.createBufferSource(); // a silent sample unlocks output on old iOS versions
+      s.buffer = c.createBuffer(1, 1, 22050);
+      s.connect(c.destination);
+      s.start(0);
+      primed = true;
+    }
+  } catch {}
 }
 
 /** One soft sine note. */
@@ -43,9 +63,7 @@ export function sfx(name) {
   try { sounds[name](); } catch {}
 }
 
-export function haptic(pattern) {
-  if (db.settings.haptics && navigator.vibrate) navigator.vibrate(pattern);
-}
+export const haptic = vibrate;
 
 // Sparkle colours come from the theme (--holo-colors in src/theme.css).
 const holoColors = () => getComputedStyle(document.documentElement).getPropertyValue('--holo-colors').split(',').map((c) => c.trim()).filter(Boolean);

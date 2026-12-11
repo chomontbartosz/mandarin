@@ -2,8 +2,10 @@
   import { untrack } from 'svelte';
   import Icon from './Icon.svelte';
   import { fly, fade } from 'svelte/transition';
-  import { db, snapshot, recordAnswer, markSeen } from '../lib/store.svelte.js';
-  import { app, W, toast } from '../lib/app.svelte.js';
+  import { db, snapshot, recordAnswer, markSeen, earnSeals } from '../lib/store.svelte.js';
+  import { newSeals, sessionSeals, SEALS } from '../lib/game.js';
+  import { TEXTS } from '../lib/texts.js';
+  import { app, W, toast, setLast } from '../lib/app.svelte.js';
   import { buildSession, SKILL } from '../lib/quiz.js';
   import { createRun, current, total, done, formFor, answerMode, advance, summary } from '../lib/session.js';
   import { preload } from '../lib/audio.js';
@@ -11,7 +13,7 @@
   import Question from './Question.svelte';
   import WordCard from './WordCard.svelte';
   import Summary from './Summary.svelte';
-  /** Full-screen practice session (plan §6.5, §8). */
+  /** Full-screen practice session (koncepcja §6.5, §8). */
   let { config, onclose } = $props();
 
   const started = Date.now();
@@ -32,6 +34,19 @@
   const formNow = () => { const it = run.items[run.i]; return it?.type === 'q' ? formFor(it, db.progress[it.w], Date.now()) : null; };
   let form = $state(formNow());
 
+  // Remember the result for the home screen once the summary shows.
+  let saved = false;
+  $effect(() => {
+    if (saved || item || !run.items.length) return;
+    saved = true;
+    const r = summary(run);
+    untrack(() => {
+      setLast({ ok: r.ok, n: r.n, unlocks: unlocks.length, mastered: mastered.length, t: Date.now() });
+      const won = earnSeals([...sessionSeals(r, new Date().getHours()), ...newSeals(snapshot(), Object.keys(TEXTS).length)]);
+      won.forEach((id, i) => { const s = SEALS.find((x) => x.id === id); setTimeout(() => { toast(`印 ${s.zh} · ${s.name}`, { holo: true, ms: 3200 }); feel.unlock(); }, 900 + i * 1400); });
+    });
+  });
+
   // Preload the next recording.
   $effect(() => { const next = run.items[run.i + 1]; if (next) preload(W(next.w)); });
 
@@ -45,6 +60,7 @@
       setTimeout(() => { toast(`${sk.zh} ${sk.elName} unlocked`, { holo: true }); feel.unlock(); }, 350);
     }
     if (ev.mastered) { mastered.push(item.w); setTimeout(() => (app.mastery = item.w), 600); }
+    if (ev.goal) setTimeout(() => { toast(`Daily goal reached · ${db.settings.goal ?? 20} XP`, { holo: true }); feel.unlock(); }, ev.unlocked ? 1800 : 400);
   }
 
   function next() {
@@ -103,7 +119,7 @@
   .bar { flex: 1; height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--ink); border-radius: 4px; transition: width 0.4s ease; }
   .count { font-variant-numeric: tabular-nums; font-size: 0.9rem; color: var(--ink-2); min-width: 48px; text-align: right; }
-  .stage { max-width: 560px; margin: 0 auto; padding: 12px 20px 120px; }
+  .stage { max-width: 560px; margin: 0 auto; padding: 12px 20px calc(120px + var(--kb-h, 0px)); }
   .empty { text-align: center; margin-top: 20vh; }
   .big { font-size: 3rem; margin: 0; }
 </style>

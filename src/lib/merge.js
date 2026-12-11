@@ -35,6 +35,8 @@ export function merge(local, remote) {
     seen: maxMap(local.seen, remote.seen),
     lookups: maxMap(local.lookups, remote.lookups),
     texts: byKeyNewer(local.texts, remote.texts),
+    custom: byKeyNewer(local.custom, remote.custom),
+    seals: maxMap(local.seals, remote.seals),
     days,
     settings: newer(local.settings, remote.settings),
   };

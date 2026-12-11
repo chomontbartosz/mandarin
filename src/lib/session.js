@@ -1,4 +1,4 @@
-// Running a practice session (plan §8.5): question forms, retries, keeping N fixed.
+// Running a practice session (koncepcja §8.5): question forms, retries, keeping N fixed.
 import { RETRY_GAP, MODES, SKILL, isWeak } from './quiz.js';
 
 export function createRun(items, mode = 'mix') {

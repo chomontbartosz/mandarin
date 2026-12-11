@@ -4,4 +4,6 @@ return [
   'dsn'  => 'mysql:host=localhost;dbname=mandarin;charset=utf8mb4',
   'user' => 'mandarin_user',
   'pass' => 'change-me',
+  // Optional: a long random string; lets you read word reports (GET ?a=reports with header X-Admin-Key).
+  'admin_key' => '',
 ];

@@ -4,13 +4,20 @@
   import { SKILL } from '../lib/quiz.js';
   import { holoTrack } from '../lib/fx.js';
   import Hanzi from './Hanzi.svelte';
-  /** End of session: score, unlocked elements, mastered words, words to review. */
+  import { db } from '../lib/store.svelte.js';
+  import { XP, dayXP, dayKey } from '../lib/game.js';
+  /** End of session: score, XP, unlocked elements, mastered words, words to review. */
   let { result, unlocks = [], mastered = [], onagain, ondone } = $props();
+  const earned = $derived(result.ok * XP.ok + unlocks.length * XP.unlocks + mastered.length * XP.mastered);
+  const goal = $derived(db.settings.goal ?? 20);
+  const todayXP = $derived(dayXP(db.days[dayKey(Date.now())]));
 </script>
 
 <div class="sum">
   <p class="accent title">{result.ok >= result.n * 0.8 ? 'Well done' : result.ok >= result.n * 0.5 ? 'Good effort' : 'Keep going'}</p>
   <p class="score"><b>{result.ok}</b><span class="muted"> / {result.n}</span></p>
+  <p class="xp"><b>+{earned} XP</b> <span class="muted">· today {todayXP} / {goal}</span></p>
+  <div class="goalbar" class:holo={todayXP >= goal}><i style="width: {Math.min(100, (100 * todayXP) / goal)}%"></i></div>
 
   {#if unlocks.length}
     <h3>Unlocked</h3>
@@ -58,6 +65,10 @@
   .title { font-size: 2.2rem; margin: 20px 0 0; }
   .score { font-size: 3.4rem; margin: 0 0 16px; font-variant-numeric: tabular-nums; }
   .score span { font-size: 1.6rem; }
+  .xp { margin: -8px 0 8px; font-size: 1rem; }
+  .goalbar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; max-width: 220px; margin: 0 auto 20px; }
+  .goalbar i { display: block; height: 100%; background: var(--ink); border-radius: 3px; transition: width 0.8s; }
+  .goalbar.holo i { background: transparent; }
   h3 { margin: 22px 0 10px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2); display: flex; justify-content: center; align-items: center; gap: 8px; }
   .mini { width: 22px; height: 22px; font-size: 0.8rem; }
   .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }

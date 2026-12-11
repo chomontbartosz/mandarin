@@ -1,6 +1,8 @@
-// Pronunciation (plan §10): audio-cmn recording → syllable recording → speechSynthesis.
+// Pronunciation (koncepcja §10): audio-cmn recording → our neural recording → syllable recording → speechSynthesis.
 import { syllablesOf, parse } from './pinyin.js';
 import { db } from './store.svelte.js';
+import { ttsFile } from './dict.js';
+import { primeSfx } from './fx.js';
 
 let dict = null;
 export const setAudioDict = (d) => (dict = d);
@@ -9,7 +11,8 @@ const base = () => `https://cdn.jsdelivr.net/gh/hugolpz/audio-cmn@${dict.audio}/
 /** URL of a native recording for the word, or null (→ speech synthesis). */
 export function audioUrl(word) {
   if (!dict || !word) return null;
-  if (word.a) return base() + 'hsk/cmn-' + encodeURIComponent(word.h) + '.mp3';
+  if (word.a === 1) return base() + 'hsk/cmn-' + encodeURIComponent(word.h) + '.mp3';
+  if (word.a === 2) return import.meta.env.BASE_URL + 'audio/words/' + ttsFile(word.h);
   const syl = syllablesOf(word.p);
   if ([...word.h].length === 1 && syl.length === 1) {
     const { base: b, tone } = parse(syl[0]);
@@ -18,7 +21,8 @@ export function audioUrl(word) {
       if (dict.syllables.has(name)) return base() + 'syllabs/cmn-' + name + '.mp3';
     }
   }
-  return null;
+  // Not pre-recorded: words added later (scripts/audio-extra.txt) may still have a file; if not → system voice.
+  return import.meta.env.BASE_URL + 'audio/words/' + ttsFile(word.h);
 }
 
 let voice;
@@ -34,10 +38,11 @@ function zhVoice() {
 if (typeof speechSynthesis !== 'undefined') speechSynthesis.onvoiceschanged = () => (voice = undefined);
 
 /** Speak any Chinese text with the system voice (fallback only). */
-export function speak(text, { slow = false } = {}) {
-  if (typeof speechSynthesis === 'undefined') return;
+export function speak(text, { slow = false, onend = null } = {}) {
+  if (typeof speechSynthesis === 'undefined') return onend?.();
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
+  if (onend) u.onend = u.onerror = () => onend();
   u.lang = 'zh-CN';
   const v = zhVoice();
   if (v) u.voice = v;
@@ -48,30 +53,40 @@ export function speak(text, { slow = false } = {}) {
 let current = null;
 const preloaded = new Map();
 
+/** Stop whatever is playing; its `onend` is not called. */
+export function stopAudio() {
+  if (current) { current.onended = current.onerror = null; current.pause(); current = null; }
+  if (typeof speechSynthesis !== 'undefined') { speechSynthesis.cancel(); }
+}
+
+/** Start an <audio>; if the file fails, say `text` with the system voice once. `onend` fires when either finishes. */
+function start(a, text, { slow, onend }) {
+  stopAudio();
+  let fellBack = false;
+  const fallback = () => { if (fellBack || current !== a) return; fellBack = true; speak(text, { slow, onend }); };
+  a.onended = () => { if (current === a) { current = null; onend?.(); } };
+  a.onerror = fallback;
+  current = a;
+  a.play().catch(fallback);
+}
+
 /** Play a word: recording if available (slow = 0.75×), otherwise speech synthesis. */
-export function play(word, { slow = false } = {}) {
+export function play(word, { slow = false, onend = null } = {}) {
   if (!word) return;
   const url = audioUrl(word);
-  if (current) current.pause();
-  if (!url) return speak(word.h, { slow });
+  if (!url) { stopAudio(); return speak(word.h, { slow, onend }); }
   const a = preloaded.get(url) ?? new Audio(url);
   preloaded.delete(url);
   a.currentTime = 0;
   a.playbackRate = slow ? 0.75 : 1;
-  a.onerror = () => speak(word.h, { slow });
-  current = a;
-  a.play().catch(() => speak(word.h, { slow }));
+  start(a, word.h, { slow, onend });
 }
 
 /** Play a READ line: pre-generated neural recording (npm run tts), else the system voice. */
-export function playLine(textId, i, text, { slow = false } = {}) {
-  if (current) current.pause();
-  speechSynthesis?.cancel?.();
+export function playLine(textId, i, text, { slow = false, onend = null } = {}) {
   const a = new Audio(`${import.meta.env.BASE_URL}audio/texts/${textId}-${i}.mp3`);
   a.playbackRate = slow ? 0.75 : db.settings.rate;
-  a.onerror = () => speak(text, { slow });
-  current = a;
-  a.play().catch(() => speak(text, { slow }));
+  start(a, text, { slow, onend });
 }
 
 /** Load the next question's recording ahead of time. */
@@ -85,7 +100,7 @@ export function preload(word) {
   if (preloaded.size > 6) preloaded.delete(preloaded.keys().next().value);
 }
 
-/** iOS: audio may only start after a user gesture — unlock on the first tap. */
+/** iOS: audio may only start after a user gesture — unlock speech on the first tap, effects on every tap. */
 export function unlockAudio() {
   const once = () => {
     try {
@@ -94,4 +109,5 @@ export function unlockAudio() {
     window.removeEventListener('pointerdown', once);
   };
   window.addEventListener('pointerdown', once);
+  window.addEventListener('pointerdown', primeSfx, { capture: true, passive: true });
 }
