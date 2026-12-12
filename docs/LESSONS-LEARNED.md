@@ -4,6 +4,52 @@ Każdy błąd znaleziony podczas wdrożenia i testów, z przyczyną, naprawą i 
 
 Format punktu: **Objaw** → **Przyczyna** → **Naprawa** → **Wniosek** (czego unikać).
 
+## 2026-12-12 — 0.4.3: uwagi z testów na iPhonie
+
+1. **Przewijanie ekranu głównego otwierało lekcję lub kartę słowa; „Add lesson” nie reagował na przycisk.**
+   - Przyczyna: niewidoczny przełącznik haptyczny (`input switch`) leżał nad każdym przyciskiem w całej aplikacji. Na iOS dotknięcie, które zaczyna przewijanie, i tak „klikało” przełącznik, a ten przekazywał klik do przycisku. Przycisk `submit` w formularzu dostawał klik z przełącznika, a nie własny, więc formularz się nie wysyłał.
+   - Naprawa: przełączniki tylko w ekranach nauki; klik przekazywany wyłącznie, gdy palec przesunął się o mniej niż 10 px.
+   - Wniosek: każda nakładka nad przyciskami musi być testowana na przewijanej liście i w formularzu. Haptykę dodawać tam, gdzie jest potrzebna, nie globalnie.
+2. **WRITE: „Next character” nie zmieniał znaku.**
+   - Przyczyna: komponent trenera był ten sam dla kolejnych znaków, a jego stan (krok, Hanzi Writer) powstawał tylko raz, przy pierwszym znaku.
+   - Naprawa: `{#key}` wokół trenera, czyli nowy komponent dla każdego znaku.
+   - Wniosek: komponent, który przy montowaniu tworzy zewnętrzny obiekt (Hanzi Writer, canvas), musi być owinięty w `{#key}` zależny od danych.
+3. **15/15 → „Almost flawless”.**
+   - Przyczyna: jeden tekst dla przedziału ≥ 90%, bez osobnego przypadku 100%; teksty rozrzucone po `stats.js`.
+   - Naprawa: `src/lib/messages.js` z osobnym przedziałem 100% i 16 wariantami; test pilnuje, że 15/15 nigdy nie mówi „almost”.
+   - Wniosek: teksty zależne od wyniku testować na krańcach (0%, 100%).
+4. **Zbyt szybkie przejście po poprawnej odpowiedzi i krótka przerwa przed panelem po błędnej.**
+   - Przyczyna: automatyczne przejście po 1,1 s i animacja wjazdu panelu z opóźnionym przewinięciem.
+   - Naprawa: przycisk Next, panel pojawia się od razu (krótkie przenikanie), przewinięcie w następnej klatce.
+   - Wniosek: tempo nauki ustala użytkownik; automatyczne przejście odbiera szansę na przyjrzenie się odpowiedzi.
+5. **Klawiatura systemowa wypychała pytanie poza ekran.**
+   - Przyczyna: pole przewijane zawsze na samą górę ekranu (`scrollIntoView start`) plus zapas 60% wysokości na dole.
+   - Naprawa: przewijanie o tyle, ile trzeba, żeby pole i podpowiedzi zmieściły się nad klawiaturą (`visualViewport`), ponowione, gdy pasek podpowiedzi rośnie.
+   - Wniosek: przy klawiaturze iOS liczyć na `visualViewport`, nie na stałe przesunięcia.
+6. **Podgląd innej opcji po odpowiedzi nie zaznaczał karty** (znalezione w przeglądarce).
+   - Przyczyna: porównanie obiektów słowa (`o.w === peek`) — Svelte opakowuje obiekty w `$state` w proxy, więc to nie ten sam obiekt.
+   - Naprawa: porównanie po `id`.
+   - Wniosek: obiekty ze stanu porównywać po identyfikatorze, nie po referencji.
+7. **Ekran główny nie ładował się po przeniesieniu tekstów** (znalezione w przeglądarce).
+   - Przyczyna: import `NUDGE` z `messages.js` kolidował z lokalną stałą `NUDGE` w `Today.svelte`; testy jednostkowe nie kompilują komponentów.
+   - Naprawa: import pod nazwą `nudgeText`.
+   - Wniosek: po zmianach importów w komponentach zawsze otworzyć ekran w przeglądarce albo uruchomić build.
+
+Sprawdzone: testy, `npm run check`, build, w przeglądarce na ekranie 375×812: ekran główny, Custom session z odznaczaniem typów, Next i podgląd opcji, stopniowy hint w Listening, karta słowa i Report (No audio / Wrong audio). Nie sprawdzone na prawdziwym iPhonie: przewijanie, klawiatura systemowa, rysowanie palcem.
+
+## 2026-12-12 — 0.4.2: aktualizacja nie dotarła na serwer i do telefonu
+
+1. **Po wgraniu `dist/` strona pokazywała starą wersję.**
+   - Przyczyna: FileZilla nadpisywała tylko pliki o innym rozmiarze, a `index.html` i `sw.js` po nowym buildzie mają ten sam rozmiar (zmieniają się tylko hashe o stałej długości) — zostały stare i wskazywały stary kod.
+   - Naprawa: te pliki wgrane ponownie z „zawsze nadpisuj”; w instrukcji wgrywania: „nadpisz, jeśli źródło jest nowsze”.
+   - Wniosek: nigdy nie porównywać plików builda po rozmiarze; pliki bez hasha w nazwie (`index.html`, `sw.js`, `manifest.webmanifest`, `.htaccess`) wgrywać zawsze.
+2. **Zainstalowana PWA na iPhonie nie odświeżała się.**
+   - Przyczyna: iOS wznawia aplikację z pamięci zamiast ją przeładować, więc nowy service worker nie był szukany, a nawet pobrany czekał, aż wszystkie okna aplikacji zostaną zamknięte. Użytkownik nie miał jak tego zobaczyć ani wymusić.
+   - Naprawa: `src/lib/update.js` — sprawdzanie przy każdym powrocie na ekran, kropka i przycisk „Update now”.
+   - Wniosek: aplikacja instalowana na ekranie głównym musi sama mówić, że jest nowa wersja; pokazywać numer wersji w Settings, żeby dało się sprawdzić, co działa na telefonie.
+
+Sprawdzone: testy (76/76), `npm run check`, build (service worker w trybie „prompt” zawiera obsługę `SKIP_WAITING`).
+
 ## 2026-12-11 — 0.4.1: odznaka, tydzień, poprawki ćwiczeń, dokumentacja
 
 1. **Toast „Wood unlocked” na tle holo miał biały tekst.**

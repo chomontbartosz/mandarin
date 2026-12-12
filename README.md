@@ -76,11 +76,12 @@ Każda kategoria ma **dokładnie jedno** miejsce. Nigdzie indziej jej nie ustawi
 | Głosy nagrań (słowa, postacie READ) | `scripts/build-word-audio.js` (`VOICE`), `scripts/build-tts.js` (`VOICES`) | przegląd |
 | Lekcje startowe | `src/lib/starter.js` | testy |
 | Teksty READ | `src/lib/texts.js` | testy |
-| Teksty ekranu głównego | `src/ui/Today.svelte` | przegląd |
+| **Teksty ekranu głównego** (powitanie, zaproszenie, powiadomienia po sesji) | `src/lib/messages.js` (widok: `src/ui/Today.svelte`) | testy |
 | Model danych użytkownika, zapis lokalny | `src/lib/store.svelte.js` | testy |
 | Łączenie danych przy synchronizacji | `src/lib/merge.js` | testy |
 | API i baza | `api/api.php`, `api/schema.sql` | — |
 | PWA, cache offline | `vite.config.js` | — |
+| Aktualizacje aplikacji (wykrycie nowej wersji, przycisk w Settings) | `src/lib/update.js` | — |
 | Nagłówki serwera | `public/.htaccess`, `api/.htaccess` | — |
 | Mapa plików | `docs/STRUKTURA.md` | `readme` |
 

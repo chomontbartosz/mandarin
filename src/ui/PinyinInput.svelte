@@ -65,12 +65,31 @@
     else if (mode === 'word') open = false;
   }
 
-  // System keyboard: bring the field to the top of the screen, so suggestions below it stay above the keyboard.
+  // System keyboard: scroll only as much as needed so the field AND its suggestions sit just above the keyboard
+  // (the visual viewport) — the question above stays in view (the old "field to the top" hid it).
   function lift() {
     if (!matchMedia('(pointer: coarse)').matches) return;
     typing = true;
-    setTimeout(() => wrap?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 320);
+    setTimeout(fit, 350);
   }
+  function fit() {
+    const vv = window.visualViewport;
+    if (!typing || !wrap || !vv) return;
+    const r = wrap.getBoundingClientRect(), top = r.top - vv.offsetTop, bottom = r.bottom - vv.offsetTop;
+    let dy = Math.max(0, bottom - (vv.height - 12));
+    if (top - dy < 12) dy = top - 12;
+    if (Math.abs(dy) < 4) return;
+    let el = wrap.parentElement;
+    while (el && !(el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement;
+    (el ?? document.scrollingElement).scrollBy({ top: dy, behavior: 'smooth' });
+  }
+  $effect(() => {
+    if (!typing) return;
+    any; cands.length; // the suggestion bar grew or shrank → refit
+    const t = setTimeout(fit, 60);
+    window.visualViewport?.addEventListener('resize', fit);
+    return () => { clearTimeout(t); window.visualViewport?.removeEventListener('resize', fit); };
+  });
   $effect(() => {
     if (!autofocus || disabled) return;
     if (own) open = true;
@@ -103,7 +122,7 @@
 <div class="pi" bind:this={wrap}>
   {#if own}
     <button class="field fake" class:empty={!q} class:on={open && !disabled} onclick={() => (open = true)} {disabled} data-nohx>
-      <span>{q || placeholder}</span>{#if open && !disabled}<i class="caret"></i>{/if}
+      {#if !q && open && !disabled}<i class="caret"></i>{/if}<span>{q || placeholder}</span>{#if q && open && !disabled}<i class="caret"></i>{/if}
     </button>
   {:else}
     <input
@@ -136,7 +155,7 @@
   .fake { display: flex; align-items: center; text-align: left; min-height: 52px; }
   .fake.empty span { color: var(--ink-2); }
   .fake.on { box-shadow: inset 0 0 0 1.5px var(--ink); }
-  .caret { width: 2px; height: 1.3em; margin-left: 1px; background: var(--ink); animation: blink 1s steps(1) infinite; }
+  .caret { flex: none; width: 2px; height: 1.3em; margin: 0 1px; background: var(--ink); animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
   .bar { display: flex; flex-direction: column; }
   .idle { margin: 6px 4px; font-size: 0.85rem; color: var(--ink-2); }

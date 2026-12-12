@@ -1,15 +1,15 @@
 <script>
   import { db } from '../lib/store.svelte.js';
-  import { goalStreak, weekDays, weekStats, counters, totalXP, SEALS } from '../lib/game.js';
+  import { goalStreak, weekDays, weekAccuracy, counters, totalXP, SEALS } from '../lib/game.js';
   import { SKILLS } from '../lib/quiz.js';
   import { holoTrack } from '../lib/fx.js';
   import GoalBadge from './GoalBadge.svelte';
   import Icon from './Icon.svelte';
-  /** Progress sheet (koncepcja §12.1): today's goal, streak + freeze, THIS week (resets every Monday), all-time totals, seals 印. */
+  /** Progress sheet (koncepcja §12.1): today's goal, streak, THIS week (resets every Monday), all-time totals, seals 印. */
   const goal = $derived(db.settings.goal ?? 20);
   const st = $derived(goalStreak(db.days, goal));
   const week = $derived(weekDays(db.days, goal));
-  const ws = $derived(weekStats(db));
+  const acc = $derived(weekAccuracy(db.days));
   const c = $derived(counters(db));
   const xp = $derived(totalXP(db.days));
   const fmt = (k) => new Date(k + 'T12:00:00').toLocaleDateString('en', { day: 'numeric', month: 'short' });
@@ -22,7 +22,6 @@
     <div class="streak">
       <p class="n"><Icon name="flame" size={22} /> <b>{st.n}</b> day{st.n === 1 ? '' : 's'}</p>
       <p class="muted small">{st.todayDone ? 'Goal reached today' : 'Reach your goal to extend the streak'}</p>
-      <p class="muted small"><Icon name="snow" size={14} /> {st.freezeLeft ? '1 freeze left this week' : 'Freeze used this week'}</p>
     </div>
   </div>
 
@@ -31,23 +30,17 @@
     <div class="week" role="img" aria-label="Daily XP this week">
       {#each week as d}
         <div class="day" aria-hidden="true">
-          <i class="l{d.level}" class:future={d.future} class:today={d.today} class:frozen={st.frozen.includes(d.key)} title="{fmt(d.key)}: {d.xp} XP"></i>
+          <i class="l{d.level}" class:future={d.future} class:today={d.today} title="{fmt(d.key)}: {d.xp} XP"></i>
           <small class:on={d.today}>{dow(d.key)}</small>
         </div>
       {/each}
-    </div>
-    <div class="nums">
-      <div><b>{ws.xp}</b><small>XP</small></div>
-      <div><b>{ws.seen}</b><small>words seen</small></div>
-      <div><b>{ws.elements}</b><small>elements</small></div>
-      <div><b>{ws.mastered}</b><small>mastered</small></div>
     </div>
   </section>
 
   <section>
     <h3 class="cap">Accuracy this week</h3>
     {#each SKILLS as s}
-      {@const a = ws.acc[s.id]}
+      {@const a = acc[s.id]}
       <div class="acc" style="--c: var(--{s.el}-c)"><span class="el">{s.zh}</span><span class="name">{s.name}</span>
         <span class="bar"><i style="width: {a.pct ?? 0}%"></i></span><span class="pct">{a.pct == null ? '—' : a.pct + '%'}</span></div>
     {/each}
@@ -95,7 +88,6 @@
   .day i.l4 { background: var(--holo); }
   .day i.future { opacity: 0.35; }
   .day i.today { outline: 1px solid var(--ink-2); outline-offset: 2px; }
-  .day i.frozen { box-shadow: inset 0 0 0 1.5px var(--water-c); }
   .day small { font-size: 0.7rem; color: var(--ink-2); }
   .day small.on { color: var(--ink); font-weight: 600; }
   .nums { display: flex; justify-content: space-between; text-align: center; }

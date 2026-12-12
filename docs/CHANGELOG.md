@@ -2,6 +2,41 @@
 
 Nowe wpisy dodajemy **na górze, tuż pod tym opisem**. Każdy wpis: data i tytuł, a w nim *co zmienione → na co → dlaczego → które pliki*. Zasady: `README.md` §4.
 
+## 2026-12-12 — 0.4.3: poprawki z testów na iPhonie, Custom session, 2 nowe prototypy
+
+### Dotyk i formularze
+- Na iPhonie przewijanie ekranu głównego często otwierało lekcję lub kartę słowa, a przycisk „Add lesson” w arkuszu nic nie robił (działał tylko Enter) → niewidoczne przełączniki haptyczne są tylko w ekranach nauki, a tap przekazywany do przycisku tylko wtedy, gdy palec się nie przesunął. Plik: `src/lib/haptics.js`.
+
+### Nauka
+- Po poprawnej odpowiedzi aplikacja sama przechodziła dalej po ok. 1 s → przycisk **Next** (po błędnej dalej Continue). Po odpowiedzi stuknięcie w inną opcję pokazuje, czym ona jest (hanzi, pinyin, znaczenie). Panel wyniku pojawia się od razu, bez przerwy przed nim. Pliki: `src/ui/Feedback.svelte`, `src/ui/Question.svelte`.
+- Hint w „What did you hear?” pokazywał gotowy pinyin → stopniowo: najpierw znaczenie, potem („More”) pinyin litera po literze, bez tonów. Plik: `src/ui/Question.svelte`.
+- Klawiatura systemowa przewijała pole na samą górę (pytanie znikało, Check przy krawędzi ekranu) → przewija tylko tyle, żeby pole i podpowiedzi zmieściły się nad klawiaturą. Plik: `src/ui/PinyinInput.svelte`.
+- Własna klawiatura: kursor przed placeholderem, gdy pole jest puste (był za nim). Placeholdery bez cyfr („Type pinyin, then tap the tone”), bo ta klawiatura nie ma cyfr. Pliki: `src/ui/PinyinInput.svelte`, `src/ui/Question.svelte`, `src/ui/DrillDictation.svelte`.
+
+### Ekran główny i Custom session
+- „PRACTICE NOW” / „LEARNING MODES” → **QUICK START** / **CUSTOM SESSION**. W Custom session Smart Mix rozwija listę 5 rodzajów pytań do odznaczenia (ostatniego nie da się odznaczyć). Wybór jest zapamiętany i używa go też Quick start. Pliki: `src/ui/Lessons.svelte`, `src/ui/Modes.svelte`, `src/App.svelte`, `src/lib/app.svelte.js` (`startPractice({ only })`), `src/lib/quiz.js` (`modeSkills`), `src/lib/session.js`, `src/lib/store.svelte.js` (`mixSkills`), `tests/quiz.test.js`.
+- Boks po sesji przy 15/15 mówił „Almost flawless” → wszystkie teksty ekranu głównego w jednym pliku `src/lib/messages.js`: 16 wariantów w 5 przedziałach wyniku (15/15 = „Flawless”, „Perfect round”…), wariant zmienia się z sesji na sesję. Pliki: `src/lib/messages.js` (nowy), `src/lib/stats.js`, `src/ui/Today.svelte`, `tests/stats.test.js`.
+
+### WRITE i pisanie
+- Trainer: po „Next character” nic się nie zmieniało → widok trenera jest tworzony od nowa dla każdego znaku. Poprawne napisanie z pamięci daje teraz +1 XP i liczy się jako odpowiedź Writing dla słów jednoznakowych (może odblokować 土 Earth). Pliki: `src/ui/Write.svelte`, `src/ui/WriteTrainer.svelte`.
+- Pisanie trudnych znaków było za surowe (3 pomyłki = niezaliczone) → znak zaliczony przy pomyłkach na najwyżej połowie kresek (min. 2), łagodniejsze dopasowanie kreski; pod polem licznik „Slips 1 / 4”. Pliki: `src/lib/quiz.js` (`writeAllowance`), `src/ui/WriteChars.svelte`.
+
+### Usunięte
+- Mrożenie serii („Freeze streak”): opuszczony dzień kończy serię. Progress → „This week” pokazuje tylko 7 dni i celność umiejętności (bez XP, słów, żywiołów, maestrii; te są w „All time”). Pliki: `src/lib/game.js` (`goalStreak`, `weekAccuracy`), `src/ui/Progress.svelte`, `src/lib/icons.js`, `tests/game.test.js`.
+- Karta słowa: bez „Sentences: Tatoeba…” i bez „In: …”. Pliki: `src/ui/WordExtras.svelte`, `src/ui/WordCard.svelte`.
+- Report a problem: „Audio” rozdzielone na **No audio** i **Wrong audio**. Pliki: `src/lib/report.js`, `api/api.php` (trzeba wgrać ponownie).
+
+### Prototypy
+- `prototypes/home-screen.html` i `prototypes/po-lekcji-2.html`: po 5 wariantów ekranu głównego i ekranu po lekcji (od najbliższego obecnemu do najbardziej odmiennego).
+
+- Dokumentacja: koncepcja §6.2, §6.5, §6.6, §6.7.2, §6.8, §8, §12; DECYZJE; README (teksty ekranu głównego); STRUKTURA. Wersja 0.4.3.
+
+## 2026-12-12 — 0.4.2: przycisk aktualizacji aplikacji
+
+- Zainstalowana aplikacja na iPhonie nie pokazywała nowej wersji po wgraniu plików (iOS wznawia PWA z pamięci, a nowy service worker czekał na zamknięcie wszystkich okien) → aplikacja sprawdza aktualizację przy każdym powrocie na ekran i co 30 min; gdy nowa wersja jest pobrana: **czerwona kropka na ikonie ustawień** i u góry Settings „New version available · **Update now**” (instaluje i przeładowuje). Na dole Settings numer wersji. Bez automatycznego przeładowania, bo przerwałoby sesję.
+- Pliki: `src/lib/update.js` (nowy), `vite.config.js` (`registerType: 'prompt'`, własna rejestracja, `__APP_VERSION__`), `src/main.js`, `src/lib/app.svelte.js` (`update`), `src/App.svelte` (kropka), `src/ui/Settings.svelte`, dokumentacja (README, STRUKTURA, koncepcja §6.9, DECYZJE).
+- Wersja 0.4.2.
+
 ## 2026-12-11 — 0.4.1: odznaka celu, tydzień w Progress, poprawki ćwiczeń, porządek w dokumentacji
 
 ### Nagłówek i Progress

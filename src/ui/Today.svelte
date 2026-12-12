@@ -1,7 +1,8 @@
 <script>
   import { db, libraryIds } from '../lib/store.svelte.js';
   import { app, setLast, startPractice } from '../lib/app.svelte.js';
-  import { today, greeting, verdict } from '../lib/stats.js';
+  import { today } from '../lib/stats.js';
+  import { greeting, invite as inviteText, verdict, NUDGE as nudgeText } from '../lib/messages.js';
   import Notice from './Notice.svelte';
   /** Home header: greeting, invitation + progress line, one notice at a time (koncepcja §6.2). */
   const NUDGE = 'mandarin-banner'; // date the account nudge was last dismissed
@@ -10,7 +11,7 @@
   const hello = greeting(new Date().getHours());
   const t = $derived(today(libraryIds(), db, now));
 
-  const invite = $derived(t.due ? `${t.due} word${t.due > 1 ? 's' : ''} waiting for review — tap Practice now.` : t.fresh ? 'Ready to learn? Tap Practice now or add a new lesson.' : 'All caught up — add a new lesson to keep growing.');
+  const invite = $derived(inviteText(t));
   const parts = $derived([
     t.fresh && `${t.fresh} new word${t.fresh > 1 ? 's' : ''} to learn`,
     `${t.learned} already learned`,
@@ -36,7 +37,7 @@
     {#if v.action}<button class="chip on" onclick={() => { setLast(null); startPractice({ mode: v.action }); }}>{MODE[v.action]}</button>{/if}
   </Notice>
 {:else if nudge}
-  <Notice text="Create an account to save your progress across devices." onclose={closeNudge}>
+  <Notice text={nudgeText} onclose={closeNudge}>
     <button class="chip on" onclick={() => (app.settings = true)}>Create account</button>
   </Notice>
 {/if}

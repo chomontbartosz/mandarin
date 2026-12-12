@@ -3,6 +3,7 @@
   import { db, setSetting, exportJSON, importJSON, resetProgress } from '../lib/store.svelte.js';
   import { app, toast } from '../lib/app.svelte.js';
   import { register, login, logout, syncNow } from '../lib/sync.js';
+  import { installUpdate } from '../lib/update.js';
   /** Settings (koncepcja §6.9). */
   let email = $state('');
   let password = $state('');
@@ -35,6 +36,10 @@
 </script>
 
 <div class="set">
+  {#if app.update}
+    <div class="row update"><span><i class="dot" aria-hidden="true"></i>New version available</span>
+      <button class="chip on" disabled={app.update === 'installing'} onclick={installUpdate}>{app.update === 'installing' ? 'Updating…' : 'Update now'}</button></div>
+  {/if}
   <label class="row"><span>Expert mode <small class="muted">hide pinyin</small></span>
     <input type="checkbox" checked={db.settings.expert} onchange={(e) => setSetting('expert', e.currentTarget.checked)} /></label>
 
@@ -88,6 +93,7 @@
     </div>
   {/if}
   <button class="link danger" onclick={reset}>Reset progress</button>
+  <p class="ver muted">Version {__APP_VERSION__}{app.update ? '' : ' · up to date'}</p>
 </div>
 
 <style>
@@ -103,4 +109,7 @@
   .danger { color: var(--err); }
   .about { font-size: 0.85rem; }
   .about p { margin: 0 0 8px; }
+  .update span { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+  .update .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--seal); }
+  .ver { margin: 0; padding: 4px 0 12px; font-size: 0.78rem; }
 </style>

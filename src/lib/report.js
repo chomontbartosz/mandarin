@@ -1,11 +1,12 @@
-// "Report a problem" with a word (koncepcja §6.8): missing audio, wrong pinyin or meaning.
+// "Report a problem" with a word (koncepcja §6.8): missing or wrong audio, wrong pinyin or meaning.
 // Reports are queued on the device and sent to api.php when the server is reachable (no account needed).
 import { call } from './sync.js';
 import { audioUrl } from './audio.js';
 
 const KEY = 'mandarin-reports';
 export const REPORT_KINDS = [
-  { id: 'audio', label: 'No or wrong audio' },
+  { id: 'audio', label: 'No audio' },
+  { id: 'wrongaudio', label: 'Wrong audio' },
   { id: 'pinyin', label: 'Wrong pinyin' },
   { id: 'meaning', label: 'Wrong meaning' },
   { id: 'other', label: 'Something else' },

@@ -5,7 +5,7 @@ import { merge } from './merge.js';
 import { dayXP } from './game.js';
 
 const KEY = 'mandarin';
-const DEFAULT_SETTINGS = { expert: false, sessionLen: 15, theme: 'auto', sfx: true, haptics: true, rate: 0.9, keyboard: 'auto', goal: 20, t: 0 };
+const DEFAULT_SETTINGS = { expert: false, sessionLen: 15, theme: 'auto', sfx: true, haptics: true, rate: 0.9, keyboard: 'auto', goal: 20, mixSkills: null, t: 0 };
 
 export function freshState() {
   return {

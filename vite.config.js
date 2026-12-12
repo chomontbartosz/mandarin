@@ -1,6 +1,9 @@
 import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { VitePWA } from 'vite-plugin-pwa';
+import { readFileSync } from 'node:fs';
+
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 
 const cacheFirst = (urlPattern, cacheName, maxEntries = 500) => ({
   urlPattern,
@@ -9,10 +12,12 @@ const cacheFirst = (urlPattern, cacheName, maxEntries = 500) => ({
 });
 
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(version) }, // shown in Settings
   plugins: [
     svelte(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt', // new version waits until the user taps Update in Settings (src/lib/update.js)
+      injectRegister: false,
       includeAssets: ['icons/*'],
       manifest: {
         name: 'Mandarin',

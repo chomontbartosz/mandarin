@@ -17,6 +17,8 @@ class AppState {
   /** Full-screen mastery moment: word id or null */
   mastery = $state(null);
   sync = $state('off'); // 'ok' | 'wait' | 'off'
+  /** New app version: null | 'ready' (downloaded, waiting) | 'installing' — src/lib/update.js */
+  update = $state(null);
   /** Optional account: { email, token, last } — stored apart from the synced state. */
   account = $state(JSON.parse(localStorage.getItem('mandarin-account') || 'null'));
   /** Result of the last finished session on this device: { ok, n, unlocks, mastered, t } or null. */
@@ -27,10 +29,11 @@ export const app = new AppState();
 /** Word by id: dictionary first, then the user's own phrases (Combine words). */
 export const W = (id) => app.dict?.get(id) ?? db.custom?.[id];
 
-export function startPractice({ words = libraryIds(), mode = 'mix', n = db.settings.sessionLen, title = '' } = {}) {
+/** only = question types for Smart Mix (default: the ones chosen in Custom session, Settings `mixSkills`). */
+export function startPractice({ words = libraryIds(), mode = 'mix', n = db.settings.sessionLen, title = '', only = db.settings.mixSkills } = {}) {
   app.modes = false;
   app.word = null;
-  app.practice = { words, mode, n, title, key: Date.now() };
+  app.practice = { words, mode, n, title, only: mode === 'mix' ? only : null, key: Date.now() };
 }
 
 let toastId = 0;

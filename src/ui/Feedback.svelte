@@ -1,10 +1,10 @@
 <script>
-  import { fly } from 'svelte/transition';
+  import { fade } from 'svelte/transition';
   import AudioButtons from './AudioButtons.svelte';
   import { diffSyllables } from '../lib/pinyin.js';
   import { play } from '../lib/audio.js';
   import Hanzi from './Hanzi.svelte';
-  /** After an answer: 对/错 stamp, full word, audio; auto-continue when correct (koncepcja §6.5). */
+  /** After an answer: 对/错 stamp, full word, audio and a Next / Continue button — never auto-continues (koncepcja §6.5). */
   let { word, result, skill, onnext } = $props();
 
   let left = false;
@@ -13,8 +13,7 @@
 
   $effect(() => {
     play(word);
-    setTimeout(() => el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
-    if (result.correct) { const t = setTimeout(go, 1100); return () => clearTimeout(t); }
+    requestAnimationFrame(() => el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
   });
 
   // The Enter that submitted the answer is still bubbling when this mounts — only later key presses continue.
@@ -24,7 +23,7 @@
 
 <svelte:window onkeydown={key} />
 
-<div class="fb" bind:this={el} class:ok={result.correct} in:fly={{ y: 24, duration: 220 }} onclick={() => result.correct && go()} role="presentation">
+<div class="fb" bind:this={el} class:ok={result.correct} in:fade={{ duration: 120 }}>
   <span class="stamp seal" class:ok={result.correct}>{result.correct ? '对' : '错'}</span>
   <div class="word">
     <span class="h"><Hanzi h={word.h} p={word.p} always /></span>
@@ -43,9 +42,7 @@
     <p class="note">You picked <span class="zh">{result.other.h}</span> ({result.other.p}) — “{result.other.m[0]}”.</p>
   {/if}
 
-  {#if !result.correct}
-    <button class="btn big" onclick={go}>Continue</button>
-  {/if}
+  <button class="btn big" onclick={go}>{result.correct ? 'Next' : 'Continue'}</button>
 </div>
 
 <style>

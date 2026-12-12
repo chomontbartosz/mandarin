@@ -53,9 +53,10 @@ Każdy plik projektu ma tu jeden wiersz (pilnuje tego `npm run check`). Który p
 | Nauka | `quiz.js` · `session.js` · `distractors.js` · `stats.js` | umiejętności i algorytm · przebieg sesji · błędne opcje · % słowa/lekcji, do powtórki |
 | Gamifikacja i ćwiczenia | `game.js` · `drills.js` | XP, cel, seria, tydzień, pieczęcie · generatory Drills |
 | Język | `pinyin.js` · `dict.js` · `extras.js` | tony, sylaby, ocena · słownik i wyszukiwanie · zdania, budowa znaków |
-| Treści | `starter.js` · `texts.js` | lekcje startowe · teksty READ |
+| Treści | `starter.js` · `texts.js` · `messages.js` | lekcje startowe · teksty READ · teksty ekranu głównego i powiadomień |
 | Wejście | `keyboard.js` · `import.js` | wybór i działanie klawiatury · OCR / PDF → słowa |
 | Efekty | `audio.js` · `fx.js` · `haptics.js` | nagrania i głos · dźwięki, iskry, holo · wibracje |
+| Aktualizacje | `update.js` | wykrycie nowej wersji, kropka i przycisk „Update now” w Settings |
 | Dane użytkownika | `store.svelte.js` · `app.svelte.js` · `merge.js` · `sync.js` · `report.js` | stan i zapis · stan UI · łączenie urządzeń · konto i API · kolejka zgłoszeń |
 
 ## Dane i serwer
@@ -84,6 +85,6 @@ Każdy plik projektu ma tu jeden wiersz (pilnuje tego `npm run check`). Który p
 |---|---|
 | `tests/pinyin.test.js` · `quiz.test.js` · `stats.test.js` · `merge.test.js` · `game.test.js` · `drills.test.js` | pinyin · algorytm · postęp · synchronizacja · gamifikacja · ćwiczenia |
 | `tests/meanings.test.js` · `cedict.test.js` · `extras.test.js` · `texts.test.js` · `keyboard.test.js` · `import.test.js` | definicje · CC-CEDICT · karta słowa · teksty · klawiatura · import |
-| `prototypes/01-kolorystyka.html` · `02-iridescent.html` · `03-po-lekcji.html` | warianty kolorów · gradientów holo · ekranu po lekcji (poza aplikacją) |
+| `prototypes/01-kolorystyka.html` · `02-iridescent.html` · `03-po-lekcji.html` · `home-screen.html` · `po-lekcji-2.html` | warianty kolorów · gradientów holo · ekranu po lekcji · ekranu głównego (5) · ekranu po lekcji, runda 2 (5) — poza aplikacją |
 
 Poza repozytorium (`.gitignore`): `node_modules/`, `dist/`, `scripts/.cache/`, `api/config.php`, `.env.deploy`, `*.local.md`.

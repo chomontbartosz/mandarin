@@ -35,8 +35,8 @@
 <Today />
 
 <section class="top">
-  <button class="btn big" onclick={() => startPractice()}>PRACTICE NOW</button>
-  <button class="btn big ghost" onclick={() => (app.modes = true)}>LEARNING MODES</button>
+  <button class="btn big" onclick={() => startPractice()}>QUICK START</button>
+  <button class="btn big ghost" onclick={() => (app.modes = true)}>CUSTOM SESSION</button>
 </section>
 
 <div class="section-head">

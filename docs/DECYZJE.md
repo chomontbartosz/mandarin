@@ -4,6 +4,8 @@ Ustalenia, które obowiązują, z datą i powodem. Nowa decyzja = nowy wiersz **
 
 | Data | Obszar | Decyzja | Dlaczego |
 |---|---|---|---|
+| 2026-12-12 | Nauka | Po poprawnej odpowiedzi przycisk Next zamiast automatycznego przejścia; Smart Mix z wybieranymi rodzajami pytań (Custom session); pisanie zaliczane przy pomyłkach na ≤ połowie kresek; seria bez mrożenia. | Uwagi z testów na iPhonie: za szybkie przechodzenie, za surowe pisanie, mrożenie niepotrzebne. |
+| 2026-12-12 | Aktualizacje | Nowa wersja czeka na „Update now” w Settings (czerwona kropka), sprawdzana przy każdym powrocie do aplikacji. | Zainstalowana PWA na iOS nie przeładowuje się sama; automatyczne przeładowanie przerwałoby sesję. |
 | 2026-12-11 | Gamifikacja | **Progress pokazuje bieżący tydzień** (pon–niedz, od poniedziałku od zera) + sumy „od początku”; cel dzienny w nagłówku jako odznaka-klejnot, bez licznika serii. | Co tydzień nowy start motywuje bardziej niż 12-tygodniowa mapa; nagłówek ma być spokojny. |
 | 2026-12-11 | Dokumentacja | Koncepcja (`koncepcja-projektu.md`) opisuje tylko stan obowiązujący; decyzje tutaj, mapa plików w `STRUKTURA.md`, komendy w `KOMENDY.md`, README = spis treści + SoT. | Krótsze dokumenty, jedno miejsce na każdą informację. |
 | 2026-12-11 | Klawiatura | Własna klawiatura pinyin w zainstalowanej aplikacji, systemowa w przeglądarce (Settings → Keyboard). | iOS nie pozwala niezawodnie trzymać podpowiedzi nad klawiaturą systemową. |

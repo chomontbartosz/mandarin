@@ -1,4 +1,4 @@
-// Gamification (koncepcja §12.1): XP, daily goal, streak with a weekly freeze, this week's view, accuracy, seals 印.
+// Gamification (koncepcja §12.1): XP, daily goal, streak, this week's view, accuracy, seals 印.
 // Pure functions over the synced state; everything is computed from `days` and `progress`, so it works
 // retroactively and merges between devices without conflicts.
 import { SKILLS, isMastered, unlockedCount } from './quiz.js';
@@ -14,28 +14,18 @@ export const dayXP = (d) => (d ? Object.entries(XP).reduce((a, [k, v]) => a + (d
 export const totalXP = (days) => Object.values(days).reduce((a, d) => a + dayXP(d), 0);
 const reached = (d, goal) => !!d && (d.g === 1 || dayXP(d) >= goal);
 
-/** Monday of the week (local) as YYYY-MM-DD: freezes are counted per calendar week. */
+/** Monday of the week (local) as YYYY-MM-DD: the Progress week starts here. */
 const weekOf = (t) => { const d = new Date(t); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(d); };
 
 /**
  * Days in a row with the daily goal reached. Today counts once reached; until then the streak lives on from
- * yesterday. One missed day per calendar week is covered by a freeze (it keeps the streak, adds nothing).
- * → { n, todayDone, frozen: [dates], freezeLeft }
+ * yesterday. A missed day ends it. → { n, todayDone }
  */
 export function goalStreak(days, goal, now = Date.now()) {
-  const first = Object.keys(days).sort()[0];
   const todayDone = reached(days[dayKey(now)], goal);
-  const used = new Set();
-  let n = 0, frozen = [], oldest = null;
-  for (let t = todayDone ? now : now - DAY; first && dayKey(t) >= first; t -= DAY) {
-    const k = dayKey(t);
-    if (reached(days[k], goal)) { n++; oldest = k; continue; }
-    const w = weekOf(t);
-    if (used.has(w)) break;
-    used.add(w); frozen.push(k);
-  }
-  frozen = frozen.filter((k) => oldest && k > oldest); // a freeze counts only when it bridges to an earlier reached day
-  return { n, todayDone, frozen, freezeLeft: !frozen.some((k) => weekOf(new Date(k + 'T12:00:00')) === weekOf(now)) };
+  let n = 0;
+  for (let t = todayDone ? now : now - DAY; reached(days[dayKey(t)], goal); t -= DAY) n++;
+  return { n, todayDone };
 }
 
 /** Start of the current calendar week (Monday 00:00, local) as a timestamp: the Progress week resets here. */
@@ -50,19 +40,14 @@ export function weekDays(days, goal, now = Date.now()) {
   });
 }
 
-/** Numbers of the current week: XP, words seen for the first time, elements unlocked, words mastered, accuracy per skill. */
-export function weekStats({ days, seen }, now = Date.now()) {
-  const from = weekStart(now), keys = Object.keys(days).filter((k) => k >= dayKey(from));
+/** Accuracy per skill in the current week (from the daily per-skill counters): { meaning: { ok, bad, pct }, … } */
+export function weekAccuracy(days, now = Date.now()) {
+  const from = dayKey(weekStart(now)), keys = Object.keys(days).filter((k) => k >= from);
   const sum = (f) => keys.reduce((a, k) => a + (days[k][f] ?? 0), 0);
-  const acc = Object.fromEntries(SKILLS.map((s) => {
+  return Object.fromEntries(SKILLS.map((s) => {
     const ok = sum('ok_' + s.id), bad = sum('bad_' + s.id);
     return [s.id, { ok, bad, pct: ok + bad ? Math.round((100 * ok) / (ok + bad)) : null }];
   }));
-  return {
-    xp: keys.reduce((a, k) => a + dayXP(days[k]), 0),
-    seen: Object.values(seen).filter((t) => t >= from).length,
-    elements: sum('unlocks'), mastered: sum('mastered'), acc,
-  };
 }
 
 /** All-time correct answers per skill: { meaning: { ok, bad, pct }, … } */

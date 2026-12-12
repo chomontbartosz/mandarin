@@ -69,6 +69,14 @@ describe('buildSession', () => {
     const repeats = seq.filter((w, i) => i && w === seq[i - 1]).length;
     expect(repeats).toBe(0);
   });
+  it('Custom session: Smart Mix narrowed to chosen question types', () => {
+    expect(availableSkills({}, 'mix', ['pinyin', 'recall'])).toEqual(['pinyin']);
+    const seen = Object.fromEntries(words.map((w) => [w, 1]));
+    const progress = Object.fromEntries(words.map((w) => [w, { pinyin: { ok: 1 } }]));
+    const qs = buildSession({ words, seen, progress, only: ['pinyin', 'recall'], n: 15, now: NOW, rng: seeded(3) }).filter((x) => x.type === 'q');
+    expect(qs.length).toBe(15);
+    expect(qs.every((x) => x.skill === 'pinyin' || x.skill === 'recall')).toBe(true);
+  });
   it('Fix Mistakes is empty when there is nothing to fix', () => {
     const seen = Object.fromEntries(words.map((w) => [w, 1]));
     expect(buildSession({ words, seen, mode: 'fix', now: NOW })).toEqual([]);

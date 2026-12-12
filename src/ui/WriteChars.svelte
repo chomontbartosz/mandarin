@@ -1,28 +1,31 @@
 <script>
   import { untrack } from 'svelte';
   import HanziWriter from 'hanzi-writer';
-  import { WRITE_MAX_MISTAKES } from '../lib/quiz.js';
+  import { WRITE_HINT_AFTER, writeAllowance } from '../lib/quiz.js';
   /**
    * Draw a word by hand, character by character (Hanzi Writer quiz: stroke order and direction are checked).
    * outline = trace mode (grey character shown). onresult({ correct, mistakes[] }) after the last character.
+   * A character passes with slips on up to half of its strokes (writeAllowance); the counter shows how many are left.
    */
   let { h, outline = false, size = 150, onresult, disabled = false } = $props();
 
   const chars = [...h].filter((c) => /\p{Script=Han}/u.test(c));
   let at = $state(0);
   let mistakes = $state(chars.map(() => 0));
+  let allow = $state(chars.map(() => 2)); // slips allowed per character, set once its stroke data loads
   let boxes = [];
   let writers = [];
   const color = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
   function finish() {
-    onresult?.({ correct: mistakes.every((m) => m <= WRITE_MAX_MISTAKES), mistakes: [...mistakes] });
+    onresult?.({ correct: mistakes.every((m, i) => m <= allow[i]), mistakes: [...mistakes] });
   }
   function quiz(i) {
     at = i;
     if (i >= chars.length) return finish();
+    writers[i].getCharacterData().then((c) => (allow[i] = writeAllowance(c.strokes.length))).catch(() => {});
     writers[i].quiz({
-      showHintAfterMisses: WRITE_MAX_MISTAKES, leniency: 1.15, highlightOnComplete: true,
+      showHintAfterMisses: WRITE_HINT_AFTER, leniency: 1.5, highlightOnComplete: true,
       onMistake: () => mistakes[i]++,
       onComplete: () => setTimeout(() => quiz(i + 1), 250),
     });
@@ -47,7 +50,10 @@
 
 <div class="chars" style="--s: {size}px">
   {#each chars as c, i}
-    <div class="grid" class:cur={i === at && !disabled} class:off={i > at && !disabled} bind:this={boxes[i]} aria-label="Write {i + 1} of {chars.length}"></div>
+    <div class="cell">
+      <div class="grid" class:cur={i === at && !disabled} class:off={i > at && !disabled} bind:this={boxes[i]} aria-label="Write {i + 1} of {chars.length}"></div>
+      {#if !disabled && i <= at}<small class="slips" class:over={mistakes[i] > allow[i]}>{mistakes[i] > allow[i] ? 'Too many slips' : `Slips ${mistakes[i]} / ${allow[i]}`}</small>{/if}
+    </div>
   {/each}
 </div>
 
@@ -65,4 +71,7 @@
   }
   .grid.cur { box-shadow: inset 0 0 0 2px var(--earth-c); }
   .grid.off { opacity: 0.55; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .slips { font-size: 0.72rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .slips.over { color: var(--err); }
 </style>

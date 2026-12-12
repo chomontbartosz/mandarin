@@ -69,7 +69,9 @@ Pola umiejętności: `s` seria 0–3, `u` moment odblokowania, `box` pudełko Le
 ### 6.2 LESSONS (ekran główny)
 1. **Powitanie** zależne od pory dnia + zaproszenie z następnym krokiem („4 words waiting for review — tap Practice now.”) + postęp („22 new words to learn · 8 already learned · 5-day streak”; learned = co najmniej 1 żywioł, seria od 2 dni).
 2. **Jeden boks naraz** (zamykany „×”): wynik ostatniej sesji z rekomendacją zależną od wyniku (≥90% wróć jutro, ≥70% jeszcze jedna runda, ≥50% Fix mistakes, mniej → Recognize) albo — bez konta — zachęta do założenia konta (po zamknięciu wraca następnego dnia).
-3. **PRACTICE NOW** (Smart Mix, wszystkie lekcje) i **LEARNING MODES**.
+3. **QUICK START** (Smart Mix, wszystkie lekcje, wybrane rodzaje pytań) i **CUSTOM SESSION**.
+
+Teksty ekranu głównego (powitanie, zaproszenie, boks po sesji — 16 wariantów w 5 przedziałach wyniku, 15/15 = „Flawless”) są w jednym pliku: `src/lib/messages.js`.
 4. **Karty lekcji** (akordeon): numer, tytuł EN + 中文, procent i pasek postępu, chipy słów z kropkami żywiołów. **Procent lekcji** = średnia słów; słowo: każda z 5 umiejętności daje 1 po odblokowaniu, wcześniej seria/3. Przy 100% pieczęć 精. Rozwinięta: lista słów, Practice this lesson, + Add words, menu (zmień nazwę, usuń).
 5. **+ New lesson** na końcu listy i „+” w nagłówku sekcji.
 
@@ -97,13 +99,13 @@ Postęp jest **globalny dla słowa** — słowo w dwóch lekcjach ma jeden stan.
 ### 6.5 Practice: ekran pytania
 - Góra: pasek postępu, licznik `7 / 15`, zamknięcie (odpowiedzi zostają zapisane).
 - Karta: żywioł + nazwa umiejętności, polecenie, bodziec (hanzi / znaczenie / dźwięk / pole do pisania), odpowiedź (4 opcje albo `PinyinInput`, albo rysowanie).
-- Pomoc: Listen / Slow przy pytaniach ze słuchu, **Hint** (odpowiedź „wspomagana”, §8.5), **I don't know**.
-- Po odpowiedzi: pieczątka 对/错, pełne słowo z wymową, porównanie sylab przy błędzie w pinyinie; po poprawnej przejście po ok. 1 s, po błędnej przycisk Continue. Desktop: 1–4 i Enter.
+- Pomoc: Listen / Slow przy pytaniach ze słuchu, **Hint** (odpowiedź „wspomagana”, §8.5), **I don't know**. W Listening hint jest stopniowy: najpierw znaczenie, potem („More”) pinyin litera po literze, bez tonów.
+- Po odpowiedzi: od razu pieczątka 对/错, pełne słowo z wymową, porównanie sylab przy błędzie w pinyinie i przycisk **Next** (poprawna) / **Continue** (błędna) — bez automatycznego przechodzenia. Tap w inną opcję pokazuje, czym ona jest. Desktop: 1–4 i Enter.
 - **Karta nowego słowa** przed pierwszym pytaniem (hanzi, pinyin, znaczenie, dźwięk, kreski, Got it) — nie liczy się do N.
 - **Podsumowanie:** wynik, odblokowane żywioły (holo), nowe maestrie, lista „To review”, Practice these / Done.
 
-### 6.6 LEARNING MODES (arkusz)
-- **Tryby nauki:** Smart Mix (domyślny, z kolejnością odblokowywania), Recognize (Meaning + Pinyin), Listen, Recall, Write, Fix Mistakes (słabe, zardzewiałe, zaległe).
+### 6.6 CUSTOM SESSION (arkusz)
+- **Tryby nauki:** Smart Mix (domyślny, z kolejnością odblokowywania; po wybraniu rozwija listę 5 rodzajów pytań do odznaczenia — wybór jest zapamiętany i używa go też Quick start), Recognize (Meaning + Pinyin), Listen, Recall, Write, Fix Mistakes (słabe, zardzewiałe, zaległe).
 - **Zakres:** All lessons albo wybrane lekcje. **Długość:** 10 / 15 / 20 / 30.
 
 ### 6.6.1 Drills (ćwiczenia dodatkowe)
@@ -123,15 +125,18 @@ W tym samym arkuszu. **Dają XP, nie zmieniają żywiołów** — algorytm maest
 
 ### 6.7.2 WRITE
 - **Write from memory:** sesja umiejętności Writing (odblokowuje 土 Earth).
-- **Stroke trainer:** każdy znak z biblioteki w 3 krokach: Watch → Trace → From memory (czysto = +1 XP).
+- **Stroke trainer:** każdy znak z biblioteki w 3 krokach: Watch → Trace → From memory (+1 XP; dla słów jednoznakowych liczy się też jako poprawna odpowiedź Writing → 土 Earth, maks. 1 punkt serii dziennie; nieudana próba nie szkodzi).
+- **Tolerancja:** znak jest zaliczony, gdy pomyłki dotyczą najwyżej połowy jego kresek (min. 2); pod polem licznik „Slips 1 / 4”.
 - Pole to **田字格**; rysowanie nie przewija strony.
 
 ### 6.8 LIBRARY
 - Tylko słowa z lekcji. Licznik `30 words · 4 mastered · 6 to review`.
 - Wyszukiwarka (`PinyinInput: word` + angielskie znaczenia). Sortowanie: Weakest first · Strongest first · Lesson · HSK · A–Z. Filtry: All · Mastered · To review · New.
-- **Karta słowa:** hanzi, pinyin, Listen / Slow, znaczenia, HSK, animacja kresek, **5 odznak żywiołów** z pipsami serii i terminem powtórki, lekcje, Practice this word; **Measure word**, **Characters** (budowa znaku), **Examples** (do 3 zdań Tatoeba) — tylko w karcie, nigdy w trakcie nauki; **Report a problem** (audio, pinyin, znaczenie, inne → kolejka na urządzeniu → `api.php`, tabela `reports`; odczyt z kluczem `admin_key`).
+- **Karta słowa:** hanzi, pinyin, Listen / Slow, znaczenia, HSK, animacja kresek, **5 odznak żywiołów** z pipsami serii i terminem powtórki, Practice this word; **Measure word**, **Characters** (budowa znaku), **Examples** (do 3 zdań Tatoeba) — tylko w karcie, nigdy w trakcie nauki; **Report a problem** (brak audio, złe audio, pinyin, znaczenie, inne → kolejka na urządzeniu → `api.php`, tabela `reports`; odczyt z kluczem `admin_key`).
 
 ### 6.9 Settings
+**Aktualizacje:** aplikacja sprawdza nową wersję przy każdym powrocie na ekran i co 30 min; gdy jest gotowa — czerwona kropka na ikonie ustawień i u góry Settings „New version available · Update now” (bez automatycznego przeładowania, które przerwałoby sesję). Na dole numer wersji.
+
 Expert mode, długość sesji, cel dzienny (20/50/100 XP), motyw (Auto / Pearl / Obsidian), dźwięki, wibracje, tempo głosu, klawiatura, konto, kopia zapasowa JSON, About & licenses, reset postępu.
 
 ### 6.10 Komponent `Hanzi` i pinyin
@@ -176,7 +181,7 @@ Para **(słowo, umiejętność)** z własnym stanem (§5.2).
 ### 8.5 Adaptacja w trakcie sesji
 - Błąd: para wraca po kilku pytaniach w formie ułatwionej, zastępując ostatnią pozycję (**N się nie zmienia**); maks. 1 ponowienie.
 - Odpowiedź z pomocą (hint, ponowienie, forma ułatwiona): `ok++`, seria bez zmian.
-- Forma: pełna, gdy słowo nie jest słabe i to nie ponowienie; inaczej wybór z 4. Hint: Pinyin → wymowa, Listening → pinyin, Recall → pierwsza sylaba, Writing → kontur.
+- Forma: pełna, gdy słowo nie jest słabe i to nie ponowienie; inaczej wybór z 4. Hint: Pinyin → wymowa, Listening → znaczenie, potem litery pinyinu, Recall → pierwsza sylaba, Writing → kontur.
 
 ### 8.6 Dystraktory
 - Meaning: znaczenia słów z lekcji, potem z poziomu HSK; bez nakładających się i „zdradzających” opisów.
@@ -235,8 +240,8 @@ Tło jest spokojne, żeby osiągnięcia mocno się wyróżniały.
 Liczona z `days` i `progress` — działa wstecz i łączy się między urządzeniami.
 - **XP:** poprawna odpowiedź, odblokowanie, maestria, zaliczony tekst, ćwiczenia spoza żywiołów (wartości w `XP`).
 - **Cel dzienny** (20 / 50 / 100 XP): **odznaka-klejnot w nagłówku** wypełnia się tuszem od dołu, po osiągnięciu celu staje się holo; w sesji toast „Daily goal reached”. Dzień z celem dostaje `g: 1`.
-- **Seria:** dni z rzędu z celem; dziś liczy się po osiągnięciu celu. **1 mrożenie na tydzień** zakrywa jeden opuszczony dzień.
-- **Progress** (tap w odznakę): duża odznaka, seria i mrożenie; **ten tydzień** (pon–niedz, od poniedziałku zaczyna się od zera): 7 kwadratów aktywności, XP, nowe słowa, żywioły, maestrie, celność każdej umiejętności; **od początku:** XP, słowa nauczone, żywioły, maestrie; kolekcja 12 pieczęci 印.
+- **Seria:** dni z rzędu z celem; dziś liczy się po osiągnięciu celu; opuszczony dzień kończy serię (bez mrożenia).
+- **Progress** (tap w odznakę): duża odznaka i seria; **ten tydzień** (pon–niedz, od poniedziałku od zera): 7 kwadratów aktywności i celność każdej umiejętności; **od początku:** XP, słowa nauczone, żywioły, maestrie; kolekcja 12 pieczęci 印.
 - **Pieczęcie** (lista w `SEALS`): przyznawane na końcu sesji z toastem; zdobyte wstecz — po cichu przy starcie.
 - Bez rankingów i rywalizacji.
 

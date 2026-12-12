@@ -29,7 +29,8 @@
   });
 
   let result = $state(null);   // { correct, pick, given, almost, other }
-  let hint = $state(false);
+  let hint = $state(0);        // hint level (0 = none); any hint makes the answer "assisted"
+  let peek = $state(null);     // after answering: another option tapped to see what it is
   let shaking = $state(false);
 
   const PROMPT = { meaning: 'What does it mean?', pinyin: 'How is it read?', listening: 'What did you hear?', recall: 'Write it in Chinese', writing: 'Draw it — stroke by stroke' };
@@ -40,7 +41,7 @@
   function finish(r) {
     if (result) return;
     result = r;
-    onanswer({ correct: r.correct, hintUsed: hint, dontKnow: !!r.dontKnow });
+    onanswer({ correct: r.correct, hintUsed: hint > 0, dontKnow: !!r.dontKnow });
     if (r.correct) feel.correct();
     else { feel.wrong(); if (!r.dontKnow) { shaking = true; setTimeout(() => (shaking = false), 260); } }
   }
@@ -50,8 +51,16 @@
   const pickHanzi = (w) => finish({ correct: w.h === word.h, other: w.h === word.h ? null : w });
 
   function useHint() {
-    hint = true;
+    hint++;
     if (item.skill === 'pinyin') play(word);
+  }
+  // Listening hint, step by step: the meaning first, then the pinyin letter by letter, without tones.
+  const plain = $derived(syllablesOf(word.p).map((s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')).join(' '));
+  const letters = $derived(plain.replace(/ /g, '').length);
+  function shown(level) {
+    let left = level - 1, out = '';
+    for (const c of plain) { if (c !== ' ' && left-- <= 0) break; out += c; }
+    return out.trimEnd() + ' …';
   }
 
   function key(e) {
@@ -73,7 +82,8 @@
       <div class="big"><Hanzi h={word.h} p={word.p} hide /></div>
     {:else if item.skill === 'listening'}
       <AudioButtons {word} size="lg" />
-      {#if hint}<p class="hint">{word.p}</p>{/if}
+      {#if hint}<p class="hint">{word.m[0]}</p>{/if}
+      {#if hint > 1}<p class="hint letters">{shown(hint)}</p>{/if}
     {:else if item.skill === 'writing'}
       <p class="en sm">{word.m.slice(0, 2).join('; ')}</p>
       <p class="hint">{word.p} <AudioButtons {word} size="sm" /></p>
@@ -84,12 +94,13 @@
   </div>
 
   {#if item.skill === 'writing'}
-    <WriteChars bind:this={writer} h={word.h} outline={hint} disabled={!!result} size={[...word.h].length > 2 ? 110 : 150} onresult={(r) => finish({ correct: r.correct })} />
+    <WriteChars bind:this={writer} h={word.h} outline={hint > 0} disabled={!!result} size={[...word.h].length > 2 ? 110 : 150} onresult={(r) => finish({ correct: r.correct })} />
   {:else if form === 'choice'}
     <div class="options" class:wide={item.skill === 'meaning'}>
       {#each options as o, i (o.key)}
         {@const state = result ? (o.ok ? 'right' : o.key === result.pick ? 'wrong' : 'dim') : ''}
-        <button class="opt {state}" class:zh={item.skill !== 'meaning' && item.skill !== 'pinyin'} disabled={!!result} onclick={() => choose(o)}>
+        <button class="opt {state}" class:zh={item.skill !== 'meaning' && item.skill !== 'pinyin'} class:peek={!!peek && o.w?.id === peek.id} disabled={!!result && !o.w}
+          onclick={() => (result ? (peek = o.w) : choose(o))}>
           {#if o.p !== undefined}
             <Hanzi h={o.label} p={item.easy && item.skill === 'recall' ? o.p : ''} />
           {:else}{o.label}{/if}
@@ -97,8 +108,13 @@
         </button>
       {/each}
     </div>
+    {#if result && peek}
+      <p class="peeked"><b class="zh">{peek.h}</b> {peek.p} · <span class="muted">{peek.m.slice(0, 2).join('; ')}</span></p>
+    {:else if result && options.some((o) => o.w)}
+      <p class="peeked muted">Tap any option to see what it means.</p>
+    {/if}
   {:else if item.skill === 'pinyin'}
-    <PinyinInput mode="pinyin" answer={word} onsubmit={submitPinyin} autofocus disabled={!!result} placeholder="Type pinyin, e.g. hao3" />
+    <PinyinInput mode="pinyin" answer={word} onsubmit={submitPinyin} autofocus disabled={!!result} placeholder="Type pinyin, then tap the tone" />
   {:else}
     <PinyinInput mode="hanzi" answer={word} onpick={pickHanzi} autofocus disabled={!!result} placeholder="Type pinyin, pick the hanzi" />
   {/if}
@@ -108,7 +124,8 @@
       {#if item.skill === 'pinyin' && hint}
         <button class="chip" onclick={useHint}><Icon name="speaker" size={17} /> Listen again</button>
       {:else if item.skill !== 'meaning'}
-        <button class="chip" disabled={hint} onclick={useHint}><Icon name="hint" size={17} /> Hint</button>
+        {@const more = item.skill === 'listening' && hint && hint <= letters - 1}
+        <button class="chip" disabled={hint && !more} onclick={useHint}><Icon name="hint" size={17} /> {more ? 'More' : 'Hint'}</button>
       {/if}
       <button class="chip" onclick={() => { writer?.reveal(); finish({ correct: false, dontKnow: true }); }}>I don't know</button>
     </div>
@@ -147,4 +164,8 @@
   kbd { position: absolute; top: 6px; right: 9px; font: 500 0.65rem var(--font-ui); color: var(--platinum); }
   @media (pointer: coarse) { kbd { display: none; } }
   .helpers { display: flex; justify-content: center; gap: 8px; margin-top: 4px; }
+  .letters { font-family: var(--font-ui); letter-spacing: 0.08em; }
+  .opt.peek { box-shadow: inset 0 0 0 2px var(--ink); opacity: 1; }
+  .peeked { margin: 0; text-align: center; font-size: 0.95rem; }
+  .peeked .zh { font-size: 1.3rem; }
 </style>

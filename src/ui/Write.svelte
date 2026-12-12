@@ -20,7 +20,7 @@
 </script>
 
 {#if open !== null && chars[open]}
-  <WriteTrainer char={chars[open].c} word={chars[open].w} onback={() => (open = null)} onnext={() => (open = (open + 1) % chars.length)} />
+  {#key open}<WriteTrainer char={chars[open].c} word={chars[open].w} onback={() => (open = null)} onnext={() => (open = (open + 1) % chars.length)} />{/key}
 {:else}
   <h2 class="head">Write</h2>
   <p class="muted intro">Draw with your finger. Stroke order and direction are checked.</p>

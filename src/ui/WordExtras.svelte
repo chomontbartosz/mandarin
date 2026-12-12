@@ -47,7 +47,6 @@
         <span class="play"><Icon name="speaker" size={18} /></span>
       </button>
     {/each}
-    <p class="src muted">Sentences: Tatoeba (CC BY 2.0 FR)</p>
   </section>
 {/if}
 
@@ -66,5 +65,4 @@
   .line { font-size: 1.15rem; }
   .en { font-size: 0.85rem; }
   .play { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-2); }
-  .src { font-size: 0.7rem; margin: 0; }
 </style>

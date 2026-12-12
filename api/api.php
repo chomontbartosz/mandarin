@@ -9,7 +9,7 @@ const MAX_STATE = 1048576;      // 1 MB
 const MAX_ATTEMPTS = 10;        // failed logins per 15 min, per IP and per email
 const WINDOW_MIN = 15;
 const MAX_REPORTS = 60;         // word reports per hour, per IP
-const REPORT_KINDS = ['audio', 'pinyin', 'meaning', 'other'];
+const REPORT_KINDS = ['audio', 'wrongaudio', 'pinyin', 'meaning', 'other'];
 
 function out(array $data, int $code = 200): never {
   http_response_code($code);

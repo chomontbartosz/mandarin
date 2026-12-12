@@ -1,8 +1,8 @@
 // Running a practice session (koncepcja §8.5): question forms, retries, keeping N fixed.
-import { RETRY_GAP, MODES, SKILL, isWeak } from './quiz.js';
+import { RETRY_GAP, modeSkills, SKILL, isWeak } from './quiz.js';
 
-export function createRun(items, mode = 'mix') {
-  return { items: items.map((x) => ({ ...x })), i: 0, mode, retried: new Set(), log: [] };
+export function createRun(items, mode = 'mix', only = null) {
+  return { items: items.map((x) => ({ ...x })), i: 0, mode, only, retried: new Set(), log: [] };
 }
 
 export const current = (run) => run.items[run.i] ?? null;
@@ -40,7 +40,7 @@ export function advance(run, result = {}) {
         schedule(run, { type: 'q', w: item.w, skill: item.skill, retry: true, easy: true });
       } else {
         second = true;
-        const ids = MODES[run.mode];
+        const ids = modeSkills(run.mode, run.only);
         const k = ids.indexOf(item.skill);
         if (k > 0) schedule(run, { type: 'q', w: item.w, skill: ids[k - 1], easy: true });
       }

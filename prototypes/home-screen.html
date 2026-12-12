@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prototyp — Ekran główny (5 wariantów)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* Prototype only — values mirror src/ui/theme.css (Pearl). Nothing here is used by the app. */
+  @property --a { syntax: '<angle>'; initial-value: 0deg; inherits: true; }
+  :root {
+    --bg: #F6F5F2; --surface: #fff; --surface-2: #EFEDE8; --ink: #15161A; --ink-2: #6B6E76; --line: #E4E2DD; --seal: #C8372D;
+    --wood: #10B07F; --metal: #7D8799; --water: #3D6EF5; --fire: #EE3F7B; --earth: #E5952A;
+    --holo: conic-gradient(from var(--a), #B8F0E0, #A9C1FF, #C9B8FF, #F6A6D9, #FFB5A7, #FFD8C2, #F4F2EE, #B8F0E0);
+    --serif: 'Instrument Serif', serif; --zh: 'Noto Sans SC', sans-serif; --zh-d: 'Noto Serif SC', serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 15px/1.45 Inter, system-ui, sans-serif; background: #E9E8E4; color: var(--ink); }
+  .page { max-width: 1900px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1.t { font: italic 400 2.6rem/1.1 var(--serif); margin: 0 0 6px; }
+  .lead { max-width: 820px; color: #5A5D65; margin: 0 0 30px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 34px 26px; align-items: start; }
+  .variant h2 { font: 600 1.05rem Inter; margin: 0; } .variant h2 span { color: var(--ink-2); font-weight: 500; }
+  .insp { font-size: 0.82rem; color: #5A5D65; margin: 3px 0 12px; min-height: 5.6em; }
+  .phone { width: 350px; max-width: 100%; height: 740px; border-radius: 46px; padding: 11px; margin: 0 auto; background: #1b1b1f; box-shadow: 0 30px 80px rgba(0,0,0,0.22); }
+  .screen { position: relative; height: 100%; border-radius: 36px; overflow: hidden auto; background: var(--bg); scrollbar-width: none; }
+  .screen::-webkit-scrollbar { display: none; }
+  .in { padding: 46px 18px 110px; }
+
+  /* shared app pieces */
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .logo { font: italic 400 1.55rem var(--serif); }
+  .gem { width: 26px; height: 26px; transform: rotate(45deg); border-radius: 5px; box-shadow: inset 0 0 0 1px var(--ink); position: relative; overflow: hidden; }
+  .gem::after { content: ''; position: absolute; inset: 0; background: var(--holo); clip-path: inset(40% 0 0 0); opacity: .9; animation: spin 6s linear infinite; }
+  .zh { font-family: var(--zh); } .zhd { font-family: var(--zh-d); }
+  .btn { display: block; width: 100%; border: 0; border-radius: 999px; padding: 15px; font: 600 0.9rem Inter; letter-spacing: .06em; background: var(--ink); color: #fff; cursor: pointer; }
+  .btn.ghost { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .muted { color: var(--ink-2); }
+  .bar { height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; } .bar i { display: block; height: 100%; background: var(--ink); border-radius: inherit; }
+  .card { background: var(--surface); border-radius: 20px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.04); }
+
+  /* word chip: pinyin, hanzi, 5 element dots; .m = mastered (holo box + diamond dots) */
+  .chip { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 8px 7px; min-width: 62px; border-radius: 13px; background: var(--surface-2); }
+  .chip .p { font-size: .58rem; color: var(--ink-2); } .chip .h { font: 400 1.25rem var(--zh); line-height: 1.15; }
+  .dots { display: flex; gap: 3px; margin-top: 3px; } .dots i { width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1px #C5C7CC; }
+  .dots i.on { box-shadow: none; } .dots i.on:nth-child(1) { background: var(--wood); } .dots i.on:nth-child(2) { background: var(--metal); }
+  .dots i.on:nth-child(3) { background: var(--water); } .dots i.on:nth-child(4) { background: var(--fire); } .dots i.on:nth-child(5) { background: var(--earth); }
+  .chip.m { background: linear-gradient(135deg, #E2FAF2, #E4EBFF 40%, #F0E6FF 70%, #FFE5F0) padding-box, var(--holo) border-box; border: 1px solid transparent; animation: spin 7s linear infinite; }
+  .chip.m .dots i { border-radius: 1.5px; transform: rotate(45deg) scale(.9); background: linear-gradient(135deg, #fff, #EAF3FF 45%, #F3E8FF); box-shadow: inset 0 0 0 1px #9FB6F2; }
+
+  @keyframes spin { to { --a: 360deg; } }
+  @keyframes up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .an { animation: up .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0s); }
+
+  /* ── V1 Porządek ─────────────────────────────── */
+  .v1 .hello { padding: 18px 18px 16px; }
+  .v1 .hello h3 { font: italic 400 2rem/1 var(--serif); margin: 0 0 8px; }
+  .v1 .hello p { margin: 0; font-size: .9rem; }
+  .v1 .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 14px 0 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .v1 .stats b { display: block; font: 600 1.2rem Inter; } .v1 .stats small { font-size: .7rem; color: var(--ink-2); }
+  .v1 .cta { display: grid; grid-template-columns: 1fr 52px; gap: 8px; }
+  .v1 .cta .ic { padding: 0; display: grid; place-items: center; }
+  .v1 .note { display: flex; gap: 10px; align-items: center; margin: 14px 0 22px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); font-size: .8rem; }
+  .v1 .note b { font-weight: 600; } .v1 .note .x { margin-left: auto; color: var(--ink-2); }
+  .v1 h4 { font: 600 .72rem Inter; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 10px; display: flex; justify-content: space-between; }
+  .v1 .lesson { padding: 14px; margin-bottom: 10px; }
+  .v1 .lh { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .v1 .lh .n { font-size: .7rem; color: var(--ink-2); font-variant-numeric: tabular-nums; } .v1 .lh b { font-weight: 600; }
+  .v1 .lh .pct { margin-left: auto; font-size: .8rem; font-variant-numeric: tabular-nums; }
+  .v1 .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; } .v1 .chip { min-width: 0; }
+  .v1 .more { display: grid; place-items: center; border-radius: 13px; box-shadow: inset 0 0 0 1px var(--line); font-size: .75rem; color: var(--ink-2); }
+
+  /* ── V2 Dziś ─────────────────────────────────── */
+  .v2 .screen { background: #F3F2EE; }
+  .v2 .ring { position: relative; width: 210px; height: 210px; margin: 4px auto 10px; }
+  .v2 .ring svg { transform: rotate(-90deg); } .v2 .ring circle { fill: none; stroke-linecap: round; }
+  .v2 .ring .c { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .v2 .ring .c b { font: 400 2.8rem/1 var(--serif); } .v2 .ring .c small { font-size: .72rem; color: var(--ink-2); }
+  .v2 .legend { display: flex; justify-content: center; gap: 14px; font-size: .72rem; color: var(--ink-2); margin-bottom: 18px; }
+  .v2 .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+  .v2 .next { padding: 16px; margin-bottom: 18px; }
+  .v2 .next small { font: 600 .66rem Inter; letter-spacing: .12em; color: var(--ink-2); }
+  .v2 .next h3 { margin: 4px 0 2px; font: 600 1.15rem Inter; } .v2 .next p { margin: 0 0 14px; font-size: .82rem; }
+  .v2 .row { display: flex; justify-content: space-between; align-items: baseline; margin: 0 2px 10px; }
+  .v2 .row b { font: italic 400 1.4rem var(--serif); } .v2 .row a { font-size: .8rem; color: var(--ink-2); }
+  .v2 .car { display: flex; gap: 10px; overflow-x: auto; margin: 0 -18px; padding: 0 18px 6px; scrollbar-width: none; }
+  .v2 .lc { flex: 0 0 150px; padding: 14px; } .v2 .lc .zhd { font-size: 2.1rem; line-height: 1; }
+  .v2 .lc b { display: block; margin: 8px 0 2px; font-weight: 600; } .v2 .lc small { font-size: .72rem; color: var(--ink-2); }
+  .v2 .lc .bar { margin-top: 10px; }
+  .v2 .streak { display: flex; justify-content: space-between; margin-top: 18px; padding: 14px 16px; }
+  .v2 .streak span { display: grid; place-items: center; gap: 4px; font-size: .66rem; color: var(--ink-2); }
+  .v2 .streak i { width: 22px; height: 22px; border-radius: 7px; background: var(--surface-2); } .v2 .streak i.on { background: var(--ink); } .v2 .streak i.today { box-shadow: inset 0 0 0 1.5px var(--ink); background: transparent; }
+
+  /* ── V3 Ścieżka ──────────────────────────────── */
+  .v3 .screen { background: linear-gradient(#F6F5F2, #EFEDE8); }
+  .v3 .head { text-align: center; margin: 0 0 18px; } .v3 .head h3 { font: italic 400 1.9rem var(--serif); margin: 0; } .v3 .head p { margin: 4px 0 0; font-size: .82rem; }
+  .v3 .path { position: relative; padding-left: 46px; }
+  .v3 .path::before { content: ''; position: absolute; left: 21px; top: 10px; bottom: 30px; width: 2px; background: repeating-linear-gradient(var(--line) 0 6px, transparent 6px 11px); }
+  .v3 .path::after { content: ''; position: absolute; left: 21px; top: 10px; height: 31%; width: 2px; background: var(--ink); }
+  .v3 .stop { position: relative; margin-bottom: 18px; }
+  .v3 .node { position: absolute; left: -46px; top: 0; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font: 600 1.15rem var(--zh-d); }
+  .v3 .node.done { background: var(--ink); color: #fff; box-shadow: none; }
+  .v3 .node.cur { background: var(--seal); color: #fff; box-shadow: 0 0 0 6px rgba(200,55,45,.15); border-radius: 12px; transform: rotate(-6deg); }
+  .v3 .stop .t { display: flex; align-items: baseline; gap: 8px; padding-top: 4px; } .v3 .stop .t b { font-weight: 600; } .v3 .stop .t small { margin-left: auto; font-size: .75rem; color: var(--ink-2); }
+  .v3 .stop .sub { font-size: .75rem; color: var(--ink-2); margin: 2px 0 0; }
+  .v3 .open { margin-top: 10px; padding: 12px; } .v3 .open .chips { display: flex; flex-wrap: wrap; gap: 6px; } .v3 .open .btn { margin-top: 12px; padding: 12px; }
+  .v3 .lock .node { opacity: .55; } .v3 .lock .t, .v3 .lock .sub { opacity: .5; }
+  .v3 .float { position: absolute; left: 18px; right: 18px; bottom: 18px; display: flex; gap: 8px; }
+  .v3 .float .btn { box-shadow: 0 10px 30px rgba(0,0,0,.18); } .v3 .float .ghost { width: 120px; flex: none; }
+
+  /* ── V4 Mozaika ──────────────────────────────── */
+  .v4 .big { font: 400 2.3rem/1.05 var(--serif); margin: 0 0 6px; } .v4 .big em { font-style: italic; }
+  .v4 .sub { font-size: .82rem; margin: 0 0 16px; }
+  .v4 .filters { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+  .v4 .filters span { flex: none; padding: 6px 12px; border-radius: 999px; font-size: .75rem; box-shadow: inset 0 0 0 1px var(--line); }
+  .v4 .filters span.on { background: var(--ink); color: #fff; box-shadow: none; }
+  .v4 .mosaic { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .v4 .tile { position: relative; aspect-ratio: 1; border-radius: 12px; display: grid; place-items: center; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font: 400 1.35rem var(--zh); overflow: hidden; }
+  .v4 .tile .fill { position: absolute; left: 0; right: 0; bottom: 0; display: flex; height: 5px; }
+  .v4 .tile .fill i { flex: 1; } .v4 .tile.due::after { content: ''; position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--seal); }
+  .v4 .tile.m { background: linear-gradient(135deg, #E2FAF2, #E4EBFF 40%, #F0E6FF 70%, #FFE5F0) padding-box, var(--holo) border-box; border: 1px solid transparent; box-shadow: none; animation: spin 7s linear infinite; }
+  .v4 .tile.new { color: #B9BBC0; background: transparent; box-shadow: inset 0 0 0 1px var(--line); border-style: dashed; }
+  .v4 .key { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0 0; font-size: .7rem; color: var(--ink-2); }
+  .v4 .key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  .v4 .dock { position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 12px; border-radius: 26px; background: rgba(255,255,255,.82); backdrop-filter: blur(16px); box-shadow: 0 10px 40px rgba(0,0,0,.12); }
+  .v4 .dock p { margin: 0 4px 10px; font-size: .8rem; display: flex; justify-content: space-between; } .v4 .dock .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .v4 .dock .btn { padding: 13px; }
+
+  /* ── V5 Pięć żywiołów ────────────────────────── */
+  .v5 .screen { background: radial-gradient(120% 70% at 50% 25%, #FFFFFF, #F1EFEA 60%, #E9E6DF); }
+  .v5 .wx { position: relative; width: 300px; height: 300px; margin: -6px auto 0; }
+  .v5 .wx svg { position: absolute; inset: 0; }
+  .v5 .el { position: absolute; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; display: grid; place-content: center; text-align: center; }
+  .v5 .el .orb { position: absolute; inset: calc(50% - var(--s) / 2); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--c) 70%); opacity: .9; box-shadow: 0 6px 24px color-mix(in srgb, var(--c) 45%, transparent); animation: breathe 4s ease-in-out infinite; animation-delay: var(--d); }
+  .v5 .el b { position: relative; font: 600 1.25rem var(--zh-d); color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.2); }
+  .v5 .el small { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; margin-top: 2px; font-size: .66rem; color: var(--ink-2); }
+  .v5 .el.weak .orb { animation: weak 1.6s ease-in-out infinite; }
+  .v5 .core { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 96px; height: 96px; border-radius: 50%; display: grid; place-content: center; text-align: center; background: var(--surface); box-shadow: 0 8px 30px rgba(0,0,0,.08); }
+  .v5 .core b { font: 400 1.9rem/1 var(--serif); } .v5 .core small { font-size: .62rem; color: var(--ink-2); }
+  .v5 .tip { margin: 26px 0 14px; padding: 16px; border-radius: 20px; background: var(--ink); color: #fff; }
+  .v5 .tip small { font: 600 .62rem Inter; letter-spacing: .14em; opacity: .6; }
+  .v5 .tip p { margin: 6px 0 14px; font: 400 1.25rem/1.25 var(--serif); } .v5 .tip p em { color: #FF8DB4; }
+  .v5 .tip .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .v5 .tip .btn { padding: 12px; font-size: .78rem; background: #fff; color: var(--ink); } .v5 .tip .btn.ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+  .v5 .ls { display: flex; flex-direction: column; } .v5 .ls div { display: flex; align-items: center; gap: 10px; padding: 11px 2px; border-bottom: 1px solid var(--line); font-size: .85rem; }
+  .v5 .ls div .zhd { font-size: 1.1rem; min-width: 40px; white-space: nowrap; } .v5 .ls div small { margin-left: auto; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .v5 .ls .pips { display: flex; gap: 2px; } .v5 .ls .pips i { width: 4px; height: 14px; border-radius: 2px; background: var(--c); opacity: var(--o); }
+  @keyframes breathe { 50% { transform: scale(1.06); } }
+  @keyframes weak { 50% { opacity: .55; transform: scale(.92); } }
+  .v5 .sparks span { position: absolute; font: 400 .8rem var(--zh); color: var(--ink-2); opacity: .5; animation: drift 9s linear infinite; }
+  @keyframes drift { from { transform: rotate(0) translateX(138px) rotate(0); } to { transform: rotate(360deg) translateX(138px) rotate(-360deg); } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1 class="t">Ekran główny — 5 wariantów</h1>
+  <p class="lead">Ta sama treść co dziś w aplikacji: powitanie, zaproszenie, postęp (do powtórki · nowe · nauczone), odznaka dziennego celu, boks ostatniej sesji, <b>Quick start</b> / <b>Custom session</b> i lekcje (numer, %, pasek, słowa z kropkami żywiołów; opanowane = holo). Wariant 1 jest najbliżej obecnego ekranu, wariant 5 najdalej. Ekrany można przewijać.</p>
+
+  <div class="grid">
+    <!-- V1 -->
+    <section class="variant v1">
+      <h2>1 · Porządek <span>— obecna treść, lepszy układ</span></h2>
+      <p class="insp">Inspiracja: Things 3, Linear. Powitanie, postęp i akcje w jednej karcie zamiast trzech luźnych linii. „Custom session” jako ikona obok głównego przycisku. Słowa w siatce 4×N zamiast przewijania w bok.</p>
+      <div class="phone"><div class="screen"><div class="in">
+        <div class="top"><span class="logo">Mandarin</span><span class="gem"></span></div>
+        <div class="card hello an">
+          <h3>Good evening</h3>
+          <p>4 words are waiting for review.</p>
+          <div class="stats"><span><b>4</b><small>to review</small></span><span><b>21</b><small>new</small></span><span><b>6</b><small>learned</small></span></div>
+          <div class="cta"><button class="btn">QUICK START</button><button class="btn ghost ic" title="Custom session"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>
+        </div>
+        <div class="note an" style="--d:.1s"><span class="zhd" style="font-size:1.1rem">对</span><span><b>12 / 15 correct.</b> Solid work — 金 Metal unlocked.</span><span class="x">×</span></div>
+        <h4><span>Lessons</span><span>+ Add</span></h4>
+        <div id="v1l"></div>
+      </div></div></div>
+    </section>
+
+    <!-- V2 -->
+    <section class="variant v2">
+      <h2>2 · Dziś <span>— jeden cel na dziś</span></h2>
+      <p class="insp">Inspiracja: Apple Fitness (pierścienie), Oura (wynik dnia). Na górze 3 pierścienie: XP do celu, powtórki i nowe słowa. Karta „Up next” z szacowanym czasem i jednym przyciskiem. Lekcje w poziomej karuzeli. Na dole tydzień zamiast kropek.</p>
+      <div class="phone"><div class="screen"><div class="in">
+        <div class="top"><span class="logo">Good evening</span><span class="gem"></span></div>
+        <div class="ring an">
+          <svg width="210" height="210"><circle cx="105" cy="105" r="96" stroke="#E4E2DD" stroke-width="10"/><circle cx="105" cy="105" r="96" stroke="#15161A" stroke-width="10" stroke-dasharray="603" stroke-dashoffset="241"/>
+            <circle cx="105" cy="105" r="80" stroke="#E4E2DD" stroke-width="10"/><circle cx="105" cy="105" r="80" stroke="#3D6EF5" stroke-width="10" stroke-dasharray="503" stroke-dashoffset="377"/>
+            <circle cx="105" cy="105" r="64" stroke="#E4E2DD" stroke-width="10"/><circle cx="105" cy="105" r="64" stroke="#10B07F" stroke-width="10" stroke-dasharray="402" stroke-dashoffset="268"/></svg>
+          <div class="c"><b>12<span style="font-size:1.2rem">/20</span></b><small>XP today</small></div>
+        </div>
+        <div class="legend"><span><i style="background:#15161A"></i>Goal</span><span><i style="background:#3D6EF5"></i>1 / 4 reviews</span><span><i style="background:#10B07F"></i>1 / 3 new</span></div>
+        <div class="card next an" style="--d:.1s"><small>UP NEXT · ABOUT 4 MIN</small><h3>4 reviews + 3 new words</h3><p class="muted">From Family and Food. You'll hit today's goal.</p><button class="btn">QUICK START</button></div>
+        <div class="row"><b>Lessons</b><a>Custom session →</a></div>
+        <div class="car" id="v2l"></div>
+        <div class="card streak"><span><i class="on"></i>M</span><span><i class="on"></i>T</span><span><i class="on"></i>W</span><span><i class="today"></i>T</span><span><i></i>F</span><span><i></i>S</span><span><i></i>S</span></div>
+      </div></div></div>
+    </section>
+
+    <!-- V3 -->
+    <section class="variant v3">
+      <h2>3 · Ścieżka <span>— lekcje jako droga</span></h2>
+      <p class="insp">Inspiracja: Duolingo (ścieżka), ale w tuszu i z pieczęcią 印 zamiast kreskówki. Widać, gdzie jesteś i co dalej. Aktualna lekcja jest otwarta, reszta zwinięta. Przyciski pływają na dole, zawsze pod kciukiem.</p>
+      <div class="phone"><div class="screen"><div class="in">
+        <div class="top"><span class="logo">Mandarin</span><span class="gem"></span></div>
+        <div class="head an"><h3>Good evening</h3><p class="muted">4 words to review · 21 new · 6 learned</p></div>
+        <div class="path">
+          <div class="stop an" style="--d:.05s"><span class="node done">你</span><div class="t"><b>01 Hello</b><small>41%</small></div><p class="sub">6 of 10 words learned · 1 mastered</p></div>
+          <div class="stop an" style="--d:.1s"><span class="node cur">家</span><div class="t"><b>02 Family</b><small>18%</small></div><p class="sub">You're here · 3 to review</p>
+            <div class="card open"><div class="chips" id="v3l"></div><button class="btn">CONTINUE FAMILY</button></div></div>
+          <div class="stop an" style="--d:.15s"><span class="node">吃</span><div class="t"><b>03 Food</b><small>3%</small></div><p class="sub">8 new words</p></div>
+          <div class="stop lock an" style="--d:.2s"><span class="node">＋</span><div class="t"><b>Next lesson</b></div><p class="sub">Add words from class</p></div>
+        </div>
+      </div>
+      <div class="float"><button class="btn">QUICK START</button><button class="btn ghost">Custom</button></div></div></div>
+    </section>
+
+    <!-- V4 -->
+    <section class="variant v4">
+      <h2>4 · Mozaika <span>— wszystkie słowa naraz</span></h2>
+      <p class="insp">Inspiracja: wykres aktywności GitHuba, kolekcje kart w grach. Ekran główny to Twoja kolekcja: każde słowo to kafelek z paskiem żywiołów u dołu. Opanowane świecą holo, a czerwona kropka oznacza powtórkę. Postęp widać od razu, bez liczenia.</p>
+      <div class="phone"><div class="screen"><div class="in">
+        <div class="top"><span class="logo">Mandarin</span><span class="gem"></span></div>
+        <p class="big an">You know <em>6</em> of 27 words.</p>
+        <p class="sub muted an" style="--d:.05s">Good evening — 4 are asking for a review.</p>
+        <div class="filters"><span class="on">All</span><span>01 Hello</span><span>02 Family</span><span>03 Food</span><span>+ Lesson</span></div>
+        <div class="mosaic" id="v4m"></div>
+        <div class="key"><span><i style="background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)"></i>learning</span><span><i style="background:var(--holo)"></i>mastered</span><span><i style="background:var(--seal);border-radius:50%"></i>review</span><span><i style="box-shadow:inset 0 0 0 1px var(--line)"></i>new</span></div>
+      </div>
+      <div class="dock"><p><span>Last session <b>12 / 15</b></span><span class="muted">12 / 20 XP</span></p><div class="row"><button class="btn">QUICK START</button><button class="btn ghost">CUSTOM</button></div></div></div></div>
+    </section>
+
+    <!-- V5 -->
+    <section class="variant v5">
+      <h2>5 · Pięć żywiołów <span>— najbardziej odmienny</span></h2>
+      <p class="insp">Inspiracja: cykl Wu Xing, Headspace, Endel. Środkiem ekranu jest pięciokąt żywiołów: wielkość kuli to siła umiejętności w tym tygodniu, a najsłabsza pulsuje. Zamiast ogólnego „ucz się” aplikacja mówi, co wzmocnić, i ma do tego przycisk. Wokół krążą Twoje słowa.</p>
+      <div class="phone"><div class="screen"><div class="in" style="padding-top:40px">
+        <div class="top"><span class="logo">Good evening</span><span class="gem"></span></div>
+        <div class="wx an">
+          <svg viewBox="0 0 300 300"><polygon points="150,40 254,116 214,238 86,238 46,116" fill="none" stroke="#DAD7D0" stroke-width="1"/><polygon points="150,40 214,238 46,116 254,116 86,238" fill="none" stroke="#E4E2DD" stroke-width="1" stroke-dasharray="3 5"/></svg>
+          <div class="sparks" style="position:absolute;left:50%;top:50%"><span style="animation-delay:0s">你</span><span style="animation-delay:-2s">好</span><span style="animation-delay:-4s">家</span><span style="animation-delay:-6.5s">茶</span></div>
+          <div class="el" style="left:150px;top:40px;--c:var(--wood);--s:62px;--d:0s"><span class="orb"></span><b>木</b><small>Meaning 86%</small></div>
+          <div class="el" style="left:254px;top:116px;--c:var(--fire);--s:30px;--d:.4s" ><span class="orb" style="animation:weak 1.6s ease-in-out infinite"></span><b>火</b><small>Recall 38%</small></div>
+          <div class="el" style="left:214px;top:238px;--c:var(--earth);--s:40px;--d:.8s"><span class="orb"></span><b>土</b><small>Writing 52%</small></div>
+          <div class="el" style="left:86px;top:238px;--c:var(--metal);--s:56px;--d:1.2s"><span class="orb"></span><b>金</b><small>Pinyin 81%</small></div>
+          <div class="el" style="left:46px;top:116px;--c:var(--water);--s:48px;--d:1.6s"><span class="orb"></span><b>水</b><small>Listening 64%</small></div>
+          <div class="core"><b>12</b><small>of 20 XP<br/>today</small></div>
+        </div>
+        <div class="tip an" style="--d:.15s"><small>TODAY'S FOCUS</small><p>Your <em>Fire</em> is weakest — 6 words you can read but not yet write from memory.</p>
+          <div class="row"><button class="btn">TRAIN 火 FIRE</button><button class="btn ghost">QUICK START</button></div></div>
+        <div class="ls" id="v5l"></div>
+      </div></div></div>
+    </section>
+  </div>
+</div>
+
+<script>
+  // Sample data = the 3 starter lessons; e = elements unlocked [wood, metal, water, fire, earth].
+  const L = [
+    { n: '01', t: 'Hello', zh: '你好', pct: 41, w: [['你', 'nǐ', 31], ['我', 'wǒ', 31], ['他', 'tā', 7], ['她', 'tā', 3], ['好', 'hǎo', 15], ['是', 'shì', 1], ['叫', 'jiào', 1], ['什么', 'shén me', 0], ['名字', 'míng zi', 0], ['谢谢', 'xiè xie', 0]] },
+    { n: '02', t: 'Family', zh: '家', pct: 18, w: [['爸爸', 'bà ba', 3], ['妈妈', 'mā ma', 1], ['女儿', 'nǚ ér', 1], ['儿子', 'ér zi', 1], ['家', 'jiā', 0], ['几', 'jǐ', 0], ['岁', 'suì', 0], ['和', 'hé', 0], ['在', 'zài', 0]] },
+    { n: '03', t: 'Food', zh: '吃', pct: 3, w: [['吃', 'chī', 1], ['菜', 'cài', 0], ['茶', 'chá', 0], ['米饭', 'mǐ fàn', 0], ['喝', 'hē', 0], ['水', 'shuǐ', 0], ['想', 'xiǎng', 0], ['不', 'bù', 0]] },
+  ];
+  const EL = ['wood', 'metal', 'water', 'fire', 'earth'];
+  const bits = (m) => EL.map((_, i) => !!(m & (1 << i)));
+  const chip = ([h, p, m]) => `<span class="chip${m === 31 ? ' m' : ''}"><span class="p">${p}</span><span class="h">${h}</span><span class="dots">${bits(m).map((on) => `<i class="${on ? 'on' : ''}"></i>`).join('')}</span></span>`;
+
+  document.getElementById('v1l').innerHTML = L.map((l, i) => `<div class="card lesson an" style="--d:${0.15 + i * 0.06}s">
+    <div class="lh"><span class="n">${l.n}</span><b>${l.t}</b><span class="zh">${l.zh}</span><span class="pct">${l.pct}%</span></div>
+    <div class="bar"><i style="width:${l.pct}%"></i></div>
+    <div class="chips">${l.w.slice(0, 7).map(chip).join('')}<span class="more">+${l.w.length - 7}</span></div></div>`).join('');
+
+  document.getElementById('v2l').innerHTML = L.map((l) => `<div class="card lc"><span class="zhd">${l.zh}</span><b>${l.t}</b><small>${l.w.filter((w) => w[2]).length} of ${l.w.length} words · ${l.pct}%</small><div class="bar"><i style="width:${l.pct}%"></i></div></div>`).join('');
+
+  document.getElementById('v3l').innerHTML = L[1].w.slice(0, 6).map(chip).join('');
+
+  const due = new Set(['他', '爸爸', '儿子', '好']);
+  document.getElementById('v4m').innerHTML = L.flatMap((l) => l.w).map(([h, , m], i) => {
+    const cls = m === 31 ? 'm' : m ? '' : 'new';
+    const fill = m && m !== 31 ? `<span class="fill">${bits(m).map((on, j) => `<i style="background:${on ? `var(--${EL[j]})` : 'transparent'}"></i>`).join('')}</span>` : '';
+    return `<span class="tile an ${cls}${due.has(h) ? ' due' : ''}" style="--d:${i * 0.02}s;font-size:${h.length > 1 ? '1rem' : ''}">${h}${fill}</span>`;
+  }).join('');
+
+  document.getElementById('v5l').innerHTML = L.map((l) => `<div><span class="zhd">${l.zh}</span><span>${l.n} ${l.t}</span><span class="pips">${EL.map((e, j) => `<i style="--c:var(--${e});--o:${[0.9, 0.7, 0.5, 0.25, 0.35][j] * l.pct / 41 + 0.12}"></i>`).join('')}</span><small>${l.pct}%</small></div>`).join('');
+</script>
+</body>
+</html>

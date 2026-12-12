@@ -19,18 +19,3 @@ export function today(ids, { progress = {}, seen = {} }, now = Date.now()) {
   }
   return { due, fresh, learned };
 }
-
-export const greeting = (hour) => (hour >= 5 && hour < 12 ? 'Good morning' : hour >= 12 && hour < 18 ? 'Good afternoon' : 'Good evening');
-
-/**
- * Message after a session, by score → { title, text, action } (action: a practice mode or null).
- * last: { ok, n, unlocks, mastered }
- */
-export function verdict({ ok, n, unlocks = 0, mastered = 0 }) {
-  const r = n ? ok / n : 0;
-  const won = mastered ? ` ${mastered} word${mastered > 1 ? 's' : ''} mastered.` : unlocks ? ` ${unlocks} element${unlocks > 1 ? 's' : ''} unlocked.` : '';
-  if (r >= 0.9) return { title: 'Excellent', text: `Almost flawless.${won} Come back tomorrow to keep it fresh.`, action: null };
-  if (r >= 0.7) return { title: 'Keep it up', text: `Solid work.${won} One more short round locks it in.`, action: null };
-  if (r >= 0.5) return { title: 'Good effort', text: `Your mistakes are the best next step.${won}`, action: 'fix' };
-  return { title: 'Slow and steady', text: 'Tough round — easier questions will help it stick.', action: 'recognize' };
-}

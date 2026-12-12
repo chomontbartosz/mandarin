@@ -1,5 +1,5 @@
 <script>
-  import { db, lessonsOf } from '../lib/store.svelte.js';
+  import { db } from '../lib/store.svelte.js';
   import AudioButtons from './AudioButtons.svelte';
   import { W, startPractice } from '../lib/app.svelte.js';
   import { isMastered, isRusty } from '../lib/quiz.js';
@@ -39,9 +39,6 @@
     {:else}
       <Elements {wp} badges />
       <WordExtras word={w} />
-      {#if lessonsOf(id).length}
-        <p class="muted small">In: {lessonsOf(id).map((l) => l.title).join(' · ')}</p>
-      {/if}
       <button class="btn big" onclick={() => startPractice({ words: [id], n: 5, title: w.h })}>Practice this word</button>
       <Report word={w} />
     {/if}

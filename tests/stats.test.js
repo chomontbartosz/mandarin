@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { wordScore, lessonScore, today, greeting, verdict } from '../src/lib/stats.js';
+import { wordScore, lessonScore, today } from '../src/lib/stats.js';
+import { greeting, verdict } from '../src/lib/messages.js';
 
 const D = 86400000;
 const NOW = new Date(2026, 11, 11, 20, 0).getTime();
@@ -37,6 +38,8 @@ describe('today', () => {
 describe('after a session', () => {
   it('recommends a next step by score', () => {
     expect(verdict({ ok: 15, n: 15 }).action).toBe(null);
+    for (let t = 0; t < 8000; t += 1000) expect(verdict({ ok: 15, n: 15, t }).text).not.toMatch(/almost|slip or two/i); // 15/15 is flawless
+    expect(new Set([0, 1000, 2000, 3000].map((t) => verdict({ ok: 15, n: 15, t }).title)).size).toBe(4);
     expect(verdict({ ok: 11, n: 15, unlocks: 2 }).text).toContain('2 elements unlocked');
     expect(verdict({ ok: 8, n: 15 }).action).toBe('fix');
     expect(verdict({ ok: 3, n: 15 }).action).toBe('recognize');

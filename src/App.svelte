@@ -63,7 +63,7 @@
       </span>
     {/if}
     <GoalBadge />
-    <button class="icon-btn" aria-label="Settings" onclick={() => (app.settings = true)}><Icon name="settings" size={24} /></button>
+    <button class="icon-btn gear" aria-label={app.update ? 'Settings — update available' : 'Settings'} onclick={() => (app.settings = true)}><Icon name="settings" size={24} />{#if app.update}<i class="dot" aria-hidden="true"></i>{/if}</button>
   </header>
 
   <main>
@@ -95,7 +95,7 @@
 </div>
 
 {#if app.dict}
-  <Sheet open={app.modes} onclose={() => (app.modes = false)} title="Learning modes"><Modes /></Sheet>
+  <Sheet open={app.modes} onclose={() => (app.modes = false)} title="Custom session"><Modes /></Sheet>
   <Sheet open={app.settings} onclose={() => (app.settings = false)} title="Settings"><Settings /></Sheet>
   <Sheet open={app.progress} onclose={() => (app.progress = false)} title="Progress">{#if app.progress}<Progress />{/if}</Sheet>
   <Sheet open={!!app.word} onclose={() => (app.word = null)}>
@@ -154,5 +154,7 @@
     padding: 10px 18px; border-radius: var(--pill); background: var(--ink); color: var(--bg);
     font-weight: 600; box-shadow: var(--shadow-lg);
   }
+  .gear { position: relative; }
+  .gear .dot { position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--seal); box-shadow: 0 0 0 2px var(--bg); }
   .toast.holo { color: var(--on-holo); } /* dark text + hanzi on the iridescent fill (readability) */
 </style>

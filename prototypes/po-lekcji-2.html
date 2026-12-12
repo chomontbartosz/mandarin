@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prototyp — Ekran po lekcji 2 (5 wariantów)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* Prototype only — values mirror src/ui/theme.css (Pearl). Nothing here is used by the app. */
+  @property --a { syntax: '<angle>'; initial-value: 0deg; inherits: true; }
+  @property --p { syntax: '<number>'; initial-value: 0; inherits: true; }
+  :root {
+    --bg: #F6F5F2; --surface: #fff; --surface-2: #EFEDE8; --ink: #15161A; --ink-2: #6B6E76; --line: #E4E2DD; --seal: #C8372D; --ok: #2F7D6A; --err: #B5473A;
+    --wood: #10B07F; --metal: #7D8799; --water: #3D6EF5; --fire: #EE3F7B; --earth: #E5952A;
+    --holo: conic-gradient(from var(--a), #B8F0E0, #A9C1FF, #C9B8FF, #F6A6D9, #FFB5A7, #FFD8C2, #F4F2EE, #B8F0E0);
+    --serif: 'Instrument Serif', serif; --zh: 'Noto Sans SC', sans-serif; --zh-d: 'Noto Serif SC', serif; --mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 15px/1.45 Inter, system-ui, sans-serif; background: #E9E8E4; color: var(--ink); }
+  .page { max-width: 1900px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1.t { font: italic 400 2.6rem/1.1 var(--serif); margin: 0 0 6px; }
+  .lead { max-width: 820px; color: #5A5D65; margin: 0 0 30px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 34px 26px; align-items: start; }
+  .variant h2 { font: 600 1.05rem Inter; margin: 0; } .variant h2 span { color: var(--ink-2); font-weight: 500; }
+  .insp { font-size: 0.82rem; color: #5A5D65; margin: 3px 0 12px; min-height: 5.6em; }
+  .replay { font: 500 0.8rem Inter; border: 0; border-radius: 999px; padding: 8px 16px; background: var(--ink); color: #fff; cursor: pointer; margin: 14px auto 0; display: block; }
+  .phone { width: 350px; max-width: 100%; height: 740px; border-radius: 46px; padding: 11px; margin: 0 auto; background: #1b1b1f; box-shadow: 0 30px 80px rgba(0,0,0,0.22); }
+  .screen { position: relative; height: 100%; border-radius: 36px; overflow: hidden auto; background: var(--bg); scrollbar-width: none; }
+  .screen::-webkit-scrollbar { display: none; }
+  .in { padding: 50px 20px 24px; min-height: 100%; display: flex; flex-direction: column; }
+  .zh { font-family: var(--zh); } .zhd { font-family: var(--zh-d); } .muted { color: var(--ink-2); }
+  .btn { display: block; width: 100%; border: 0; border-radius: 999px; padding: 14px; font: 600 0.85rem Inter; letter-spacing: .05em; background: var(--ink); color: #fff; cursor: pointer; }
+  .btn.ghost { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; padding-top: 16px; }
+  .seal { display: inline-grid; place-items: center; background: var(--seal); color: #fff; font: 700 1rem var(--zh-d); border-radius: 7px; }
+  .holo-box { border: 1px solid transparent; background: linear-gradient(135deg, #E2FAF2, #E4EBFF 40%, #F0E6FF 70%, #FFE5F0) padding-box, var(--holo) border-box; animation: spin 7s linear infinite; }
+  .el-wood { --c: var(--wood); } .el-metal { --c: var(--metal); } .el-water { --c: var(--water); } .el-fire { --c: var(--fire); } .el-earth { --c: var(--earth); }
+  @keyframes spin { to { --a: 360deg; } }
+  @keyframes up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { 0% { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
+  @keyframes stamp { 0% { opacity: 0; transform: scale(2) rotate(-20deg); } 70% { opacity: 1; transform: scale(.92) rotate(-6deg); } 100% { opacity: 1; transform: rotate(-8deg); } }
+  .an { animation: up .55s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0s); }
+  .pp { animation: pop .5s cubic-bezier(.3,1.4,.5,1) both; animation-delay: var(--d, 0s); }
+
+  /* ── V1 Podsumowanie (closest) ───────────────── */
+  .v1 .score { display: flex; align-items: center; gap: 16px; margin: 6px 0 18px; }
+  .v1 .ring { position: relative; width: 96px; height: 96px; flex: none; } .v1 .ring svg { transform: rotate(-90deg); }
+  .v1 .ring circle { fill: none; stroke-width: 7; stroke-linecap: round; }
+  .v1 .ring .arc { stroke: var(--ink); stroke-dasharray: 264; stroke-dashoffset: calc(264 - 264 * var(--p)); animation: fill 1.2s .2s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes fill { from { --p: 0; } }
+  .v1 .ring b { position: absolute; inset: 0; display: grid; place-content: center; font: 400 1.9rem var(--serif); } .v1 .ring b small { font-size: .9rem; color: var(--ink-2); }
+  .v1 .score h3 { font: italic 400 1.9rem/1 var(--serif); margin: 0 0 6px; } .v1 .score p { margin: 0; font-size: .82rem; }
+  .v1 .xp { display: flex; justify-content: space-between; font-size: .78rem; margin-bottom: 6px; } .v1 .xp b { font-weight: 600; }
+  .v1 .bar { height: 5px; border-radius: 5px; background: var(--surface-2); overflow: hidden; margin-bottom: 20px; } .v1 .bar i { display: block; height: 100%; width: 60%; background: var(--ink); border-radius: inherit; }
+  .v1 h4 { font: 600 .68rem Inter; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 8px; }
+  .v1 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .v1 .tile { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 16px; background: color-mix(in srgb, var(--c) 14%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 35%, transparent); }
+  .v1 .tile .e { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; font: 600 1.05rem var(--zh-d); }
+  .v1 .tile small { display: block; font-size: .68rem; color: var(--ink-2); } .v1 .tile b { font-size: .85rem; }
+  .v1 .mast { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; margin-bottom: 16px; }
+  .v1 .mast .zh { font-size: 1.8rem; } .v1 .mast small { display: block; font-size: .7rem; color: var(--ink-2); }
+  .v1 .rev { border-top: 1px solid var(--line); } .v1 .rev div { display: flex; gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .82rem; }
+  .v1 .rev .zh { font-size: 1.2rem; width: 42px; } .v1 .rev span:last-child { margin-left: auto; font-size: .7rem; color: var(--err); }
+
+  /* ── V2 Paragon ──────────────────────────────── */
+  .v2 .screen { background: #E6E3DC; }
+  .v2 .ticket { position: relative; margin: 6px 2px 0; padding: 22px 20px 18px; background: #FFFEFB; font: 400 .8rem/1.5 var(--mono); filter: drop-shadow(0 10px 20px rgba(0,0,0,.08)); animation: print 1.1s cubic-bezier(.2,.8,.2,1) both; clip-path: inset(0 0 0 0); }
+  .v2 .ticket::after { content: ''; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; background: radial-gradient(circle at 6px 0, #FFFEFB 5.5px, transparent 6px) 0 0 / 12px 8px repeat-x; }
+  @keyframes print { from { clip-path: inset(0 0 100% 0); transform: translateY(-30px); } }
+  .v2 .ticket h3 { font: 400 1.6rem/1 var(--serif); font-style: italic; margin: 0 0 2px; text-align: center; } .v2 .ticket .c { text-align: center; color: var(--ink-2); font-size: .7rem; margin: 0 0 12px; }
+  .v2 .ln { display: flex; justify-content: space-between; } .v2 .ln.el span:first-child::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; }
+  .v2 hr { border: 0; border-top: 1px dashed #C9C6BF; margin: 10px 0; }
+  .v2 .tot { font-weight: 500; font-size: .95rem; } .v2 .tot span:last-child { font-family: var(--serif); font-size: 1.5rem; font-style: italic; }
+  .v2 .ticket .seal { position: absolute; right: 18px; top: 74px; width: 54px; height: 54px; font-size: 1.6rem; opacity: .88; animation: stamp .45s 1.1s cubic-bezier(.3,1.4,.5,1) both; }
+  .v2 .barcode { height: 34px; margin: 12px 0 4px; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 11px, transparent 11px 12px); opacity: .85; }
+  .v2 .ticket .foot { text-align: center; font-size: .65rem; color: var(--ink-2); }
+  .v2 .hl { margin: 2px -8px; padding: 2px 8px; border-radius: 6px; }
+
+  /* ── V3 Stories ──────────────────────────────── */
+  .v3 .screen { background: #0F1013; color: #fff; overflow: hidden; }
+  .v3 .bars { position: absolute; top: 44px; left: 16px; right: 16px; display: flex; gap: 4px; z-index: 3; }
+  .v3 .bars i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.25); overflow: hidden; } .v3 .bars i b { display: block; height: 100%; width: 0; background: #fff; }
+  .v3 .bars i.done b { width: 100%; } .v3 .bars i.cur b { animation: bar 3.2s linear forwards; }
+  @keyframes bar { to { width: 100%; } }
+  .v3 .slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 70px 28px 40px; opacity: 0; transition: opacity .45s; }
+  .v3 .slide.on { opacity: 1; }
+  .v3 .s1 { background: radial-gradient(90% 60% at 50% 40%, #23252C, #0F1013); }
+  .v3 .s1 .n { font: 400 9rem/0.9 var(--serif); } .v3 .s1 .n small { font-size: 2.6rem; opacity: .5; }
+  .v3 .s1 p { font-size: 1rem; opacity: .75; margin: 10px 0 0; }
+  .v3 .s2 { background: linear-gradient(160deg, #A9B3C4, #5F6878 50%, #2A2F38); }
+  .v3 .s2 .e { font: 700 7rem/1 var(--zh-d); text-shadow: 0 10px 40px rgba(0,0,0,.25); } .v3 .s2 h3 { font: italic 400 2.2rem var(--serif); margin: 8px 0 4px; } .v3 .s2 p { opacity: .8; margin: 0; }
+  .v3 .s3 { background: #0F1013; }
+  .v3 .s3 .card { width: 210px; padding: 26px 18px; border-radius: 22px; color: var(--ink); box-shadow: 0 20px 60px rgba(201,184,255,.35); transform: rotate(-4deg); }
+  .v3 .s3 .card .zh { font-size: 4rem; line-height: 1.1; } .v3 .s3 .card small { display: block; color: var(--ink-2); }
+  .v3 .s3 h3 { font: italic 400 2rem var(--serif); margin: 26px 0 4px; }
+  .v3 .s4 { background: #F6F5F2; color: var(--ink); justify-content: flex-end; text-align: left; align-items: stretch; }
+  .v3 .s4 h3 { font: italic 400 2rem/1.1 var(--serif); margin: 0 0 14px; }
+  .v3 .s4 .w { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: .85rem; } .v3 .s4 .w .zh { font-size: 1.25rem; width: 44px; }
+  .v3 .tap { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: .66rem; opacity: .5; z-index: 3; }
+
+  /* ── V4 Mapa żywiołów ────────────────────────── */
+  .v4 .wx { position: relative; width: 300px; height: 290px; margin: 0 auto; }
+  .v4 .wx svg { position: absolute; inset: 0; overflow: visible; }
+  .v4 .node { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; display: grid; place-items: center; font: 600 1.3rem var(--zh-d); color: #B9BBC0; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); transition: all .5s; }
+  .v4 .node small { position: absolute; top: 100%; margin-top: 4px; font: 500 .66rem Inter; color: var(--ink-2); white-space: nowrap; }
+  .v4 .node.lit { color: #fff; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 40%, #fff), var(--c) 75%); box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 18%, transparent), 0 8px 26px color-mix(in srgb, var(--c) 45%, transparent); animation: pop .55s cubic-bezier(.3,1.4,.5,1) both; }
+  .v4 .node .plus { position: absolute; top: -6px; right: -8px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; font: 600 .66rem Inter; color: #fff; background: var(--ink); display: grid; place-items: center; }
+  .v4 .core { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -46%); text-align: center; }
+  .v4 .core b { font: 400 3.4rem/1 var(--serif); } .v4 .core small { display: block; font-size: .72rem; color: var(--ink-2); }
+  .v4 .flow { stroke-dasharray: 4 6; animation: flow 1.2s linear infinite; } @keyframes flow { to { stroke-dashoffset: -20; } }
+  .v4 .msg { text-align: center; margin: 4px 0 14px; } .v4 .msg h3 { font: italic 400 1.7rem var(--serif); margin: 0; } .v4 .msg p { margin: 2px 0 0; font-size: .82rem; }
+  .v4 .list div { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: var(--surface); margin-bottom: 6px; font-size: .82rem; }
+  .v4 .list .zh { font-size: 1.15rem; min-width: 38px; } .v4 .list i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); } .v4 .list span:last-child { margin-left: auto; font-size: .7rem; color: var(--ink-2); }
+  .v4 .list .holo-box { background-clip: padding-box, border-box; }
+
+  /* ── V5 Konstelacja ──────────────────────────── */
+  .v5 .screen { background: radial-gradient(120% 80% at 50% 0%, #1D2140, #0B0C16 65%); color: #fff; }
+  .v5 .sky { position: relative; height: 380px; margin: 0 -20px; }
+  .v5 .sky svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .v5 .sky line { stroke: rgba(201,210,255,.55); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .6s ease-out forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .v5 .star { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 2px rgba(190,205,255,.8); animation: pop .4s both, tw 3s ease-in-out infinite; cursor: pointer; }
+  .v5 .star.miss { width: 6px; height: 6px; margin: -3px; background: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); animation: pop .4s both; }
+  .v5 .star.big { width: 22px; height: 22px; margin: -11px; background: var(--holo); box-shadow: 0 0 24px 6px rgba(201,184,255,.65); animation: pop .5s both, spin 5s linear infinite; }
+  .v5 .star.el { box-shadow: 0 0 14px 4px var(--c); background: color-mix(in srgb, var(--c) 40%, #fff); }
+  @keyframes tw { 50% { opacity: .7; } }
+  .v5 .lbl { position: absolute; font: 400 .7rem var(--zh); color: rgba(220,225,255,.7); transform: translate(14px, -22px); pointer-events: none; opacity: 0; animation: up .4s both; }
+  .v5 .cap { text-align: center; } .v5 .cap small { font: 500 .66rem Inter; letter-spacing: .16em; opacity: .55; }
+  .v5 .cap h3 { font: italic 400 2.1rem/1.05 var(--serif); margin: 4px 0 6px; } .v5 .cap p { margin: 0; font-size: .82rem; opacity: .7; }
+  .v5 .info { min-height: 44px; margin: 12px 0 0; text-align: center; font-size: .85rem; } .v5 .info .zh { font-size: 1.3rem; margin-right: 6px; }
+  .v5 .btn { background: #fff; color: #0B0C16; } .v5 .btn.ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1 class="t">Ekran po lekcji — 5 wariantów</h1>
+  <p class="lead">Ta sama treść co dziś: werdykt, wynik (12 / 15), XP i pasek dziennego celu, odblokowane żywioły, opanowane słowo, lista „To review” oraz <b>Practice these</b> / <b>Done</b>. Wariant 1 jest najbliżej obecnego ekranu, wariant 5 najdalej. Animacje uruchomisz ponownie przyciskiem Replay pod telefonem.</p>
+
+  <div class="grid">
+    <!-- V1 -->
+    <section class="variant v1" data-v="1">
+      <h2>1 · Podsumowanie <span>— obecna treść, lepszy układ</span></h2>
+      <p class="insp">Inspiracja: Apple Health, Strava. Wynik jako pierścień z werdyktem obok zamiast samej liczby. Odblokowane żywioły jako kolorowe kafelki, opanowane słowo jako karta holo, lista powtórek z liczbą pomyłek.</p>
+      <div class="phone"><div class="screen"><div class="in">
+        <div class="score an"><div class="ring"><svg width="96" height="96"><circle cx="48" cy="48" r="42" stroke="#E4E2DD"/><circle class="arc" cx="48" cy="48" r="42" style="--p:.8"/></svg><b>12<small>/15</small></b></div>
+          <div><h3>Solid work</h3><p class="muted">One more short round locks it in.</p></div></div>
+        <div class="xp an" style="--d:.1s"><span><b>+18 XP</b></span><span class="muted">today 12 / 20</span></div><div class="bar an" style="--d:.1s"><i></i></div>
+        <h4 class="an" style="--d:.2s">Unlocked</h4>
+        <div class="tiles"><div class="tile el-metal pp" style="--d:.35s"><span class="e">金</span><span><small>老师 · Pinyin</small><b>Metal</b></span></div><div class="tile el-water pp" style="--d:.5s"><span class="e">水</span><span><small>你好 · Listening</small><b>Water</b></span></div></div>
+        <h4 class="an" style="--d:.6s">Mastered</h4>
+        <div class="mast holo-box pp" style="--d:.7s"><span class="zh">你</span><span><b>nǐ · you</b><small>All five elements · 精</small></span><span class="seal" style="width:30px;height:30px;margin-left:auto">精</span></div>
+        <h4 class="an" style="--d:.8s">To review</h4>
+        <div class="rev an" style="--d:.85s"><div><span class="zh">儿子</span><span>son</span><span>2 misses</span></div><div><span class="zh">菜</span><span>dish</span><span>1 miss</span></div><div><span class="zh">茶</span><span>tea</span><span>1 miss</span></div></div>
+        <div class="btns"><button class="btn ghost">Practice these</button><button class="btn">Done</button></div>
+      </div></div></div>
+      <button class="replay">Replay</button>
+    </section>
+
+    <!-- V2 -->
+    <section class="variant v2" data-v="2">
+      <h2>2 · Paragon <span>— sesja jako rachunek</span></h2>
+      <p class="insp">Inspiracja: paragony Stripe i Apple Wallet, Teenage Engineering. Sesja „drukuje się” z góry na dół, każda zdobycz to pozycja na paragonie, a na końcu pieczęć 对. Lekki humor, bardzo czytelnie, pasuje do minimalizmu.</p>
+      <div class="phone"><div class="screen"><div class="in">
+        <div class="ticket">
+          <h3>Session receipt</h3><p class="c">12 DEC · 21:14 · 6 MIN 40 S</p>
+          <span class="seal">对</span>
+          <div class="ln"><span>Questions</span><span>15</span></div>
+          <div class="ln"><span>Correct</span><span>12</span></div>
+          <div class="ln"><span>Missed</span><span>3</span></div>
+          <hr />
+          <div class="ln el el-metal hl" style="background:color-mix(in srgb,var(--metal) 12%,transparent)"><span>金 Metal · 老师</span><span>UNLOCKED</span></div>
+          <div class="ln el el-water hl" style="background:color-mix(in srgb,var(--water) 10%,transparent)"><span>水 Water · 你好</span><span>UNLOCKED</span></div>
+          <div class="ln hl holo-box" style="border-radius:6px"><span>精 你 nǐ</span><span>MASTERED</span></div>
+          <hr />
+          <div class="ln muted"><span>To review</span><span></span></div>
+          <div class="ln"><span>儿子 ér zi · son</span><span>×2</span></div>
+          <div class="ln"><span>菜 cài · dish</span><span>×1</span></div>
+          <div class="ln"><span>茶 chá · tea</span><span>×1</span></div>
+          <hr />
+          <div class="ln tot"><span>XP earned</span><span>+18</span></div>
+          <div class="ln muted"><span>Daily goal</span><span>12 / 20</span></div>
+          <div class="barcode"></div>
+          <p class="foot">KEEP THIS · REVIEW TOMORROW 谢谢</p>
+        </div>
+        <div class="btns"><button class="btn ghost">Practice these</button><button class="btn">Done</button></div>
+      </div></div></div>
+      <button class="replay">Replay</button>
+    </section>
+
+    <!-- V3 -->
+    <section class="variant v3" data-v="3">
+      <h2>3 · Stories <span>— 4 plansze po kolei</span></h2>
+      <p class="insp">Inspiracja: Spotify Wrapped, relacje na Instagramie. Każda zdobycz dostaje cały ekran i chwilę uwagi: wynik → żywioł → maestria → co dalej. Plansze przechodzą same, stuknięcie przyspiesza. Plansza z maestrią pojawia się tylko wtedy, gdy coś opanowano.</p>
+      <div class="phone"><div class="screen">
+        <div class="bars"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+        <div class="slide s1"><div class="n">12<small>/15</small></div><p>Solid work. +18 XP · today 12 / 20</p></div>
+        <div class="slide s2"><div class="e">金</div><h3>Metal unlocked</h3><p>老师 lǎo shī — you can read it now.</p><p style="margin-top:14px;font-size:.8rem;opacity:.6">+ 水 Water for 你好</p></div>
+        <div class="slide s3"><div class="card holo-box"><span class="zh">你</span><small>nǐ · you</small><span class="seal" style="width:34px;height:34px;margin-top:12px">精</span></div><h3>Mastered</h3><p style="opacity:.7;margin:0">All five elements. It's yours.</p></div>
+        <div class="slide s4"><h3>Three to review</h3><div class="w"><span class="zh">儿子</span><span>son</span></div><div class="w"><span class="zh">菜</span><span>dish</span></div><div class="w"><span class="zh">茶</span><span>tea</span></div>
+          <div class="btns" style="margin-top:20px"><button class="btn ghost">Practice these</button><button class="btn">Done</button></div></div>
+        <div class="tap">TAP TO SKIP</div>
+      </div></div>
+      <button class="replay">Replay</button>
+    </section>
+
+    <!-- V4 -->
+    <section class="variant v4" data-v="4">
+      <h2>4 · Mapa żywiołów <span>— zdobycze w cyklu Wu Xing</span></h2>
+      <p class="insp">Inspiracja: drzewka umiejętności w grach (Hades, Destiny), Apple Activity. Pięć żywiołów w pięciokącie: zdobyte w tej sesji zapalają się po kolei z licznikiem „+2”, a energia płynie do środka z wynikiem. Pod spodem słowa pogrupowane według zdobyczy.</p>
+      <div class="phone"><div class="screen"><div class="in" style="padding-top:44px">
+        <div class="wx">
+          <svg viewBox="0 0 300 290"><polygon points="150,34 256,110 216,236 84,236 44,110" fill="none" stroke="#E4E2DD"/><line class="flow" x1="84" y1="236" x2="150" y2="150" stroke="#7D8799"/><line class="flow" x1="44" y1="110" x2="150" y2="150" stroke="#3D6EF5"/><line class="flow" x1="150" y1="34" x2="150" y2="150" stroke="#10B07F"/></svg>
+          <span class="node el-wood" data-lit="300" style="left:150px;top:34px">木<small>Meaning</small><span class="plus" hidden>+3</span></span>
+          <span class="node el-fire" style="left:256px;top:110px">火<small>Recall</small></span>
+          <span class="node el-earth" style="left:216px;top:236px">土<small>Writing</small></span>
+          <span class="node el-metal" data-lit="700" style="left:84px;top:236px">金<small>Pinyin</small><span class="plus" hidden>+1</span></span>
+          <span class="node el-water" data-lit="1100" style="left:44px;top:110px">水<small>Listening</small><span class="plus" hidden>+1</span></span>
+          <div class="core"><b>12</b><small>of 15 · +18 XP</small></div>
+        </div>
+        <div class="msg an" style="--d:1.3s"><h3>Three elements grew</h3><p class="muted">Fire and Earth are waiting — try Recall next.</p></div>
+        <div class="list an" style="--d:1.5s">
+          <div class="holo-box"><span class="zh">你</span><span>mastered · 精</span><span>5 / 5</span></div>
+          <div class="el-metal"><i></i><span class="zh">老师</span><span>Metal unlocked</span><span>2 / 5</span></div>
+          <div class="el-water"><i></i><span class="zh">你好</span><span>Water unlocked</span><span>3 / 5</span></div>
+          <div style="--c:var(--err)"><i></i><span class="zh">儿子</span><span>review · 2 misses</span><span>1 / 5</span></div>
+        </div>
+        <div class="btns"><button class="btn ghost">Practice these</button><button class="btn">Done</button></div>
+      </div></div></div>
+      <button class="replay">Replay</button>
+    </section>
+
+    <!-- V5 -->
+    <section class="variant v5" data-v="5">
+      <h2>5 · Konstelacja <span>— najbardziej odmienny</span></h2>
+      <p class="insp">Inspiracja: Sky: Children of the Light, Apple Journal, mapy nieba. Każda odpowiedź to gwiazda: trafione świecą i łączą się w Twoją konstelację, chybione zostają pustymi kółkami. Żywioły świecą swoim kolorem, a opanowane słowo jest dużą gwiazdą holo. Stuknij gwiazdę, żeby zobaczyć słowo. Każda sesja rysuje inny kształt, który można zachować w kolekcji.</p>
+      <div class="phone"><div class="screen"><div class="in" style="padding-top:42px">
+        <div class="cap an"><small>SESSION 37 · CONSTELLATION</small><h3>The Teacher</h3><p>12 of 15 stars lit · +18 XP</p></div>
+        <div class="sky" id="sky"><svg id="skyl"></svg></div>
+        <div class="info" id="info"><span class="muted">Tap a star</span></div>
+        <div class="btns"><button class="btn ghost">Practice these</button><button class="btn">Done</button></div>
+      </div></div></div>
+      <button class="replay">Replay</button>
+    </section>
+  </div>
+</div>
+
+<script>
+  // Replay = clone the phone, so every CSS animation restarts.
+  const setups = {};
+  document.querySelectorAll('.variant').forEach((v) => {
+    v.querySelector('.replay').onclick = () => { const p = v.querySelector('.phone'); const c = p.cloneNode(true); p.replaceWith(c); setups[v.dataset.v]?.(v); };
+  });
+
+  // V3 stories: auto-advance, tap to skip.
+  let t3;
+  setups[3] = (v) => {
+    clearTimeout(t3);
+    const slides = [...v.querySelectorAll('.slide')], bars = [...v.querySelectorAll('.bars i')];
+    let i = -1;
+    const go = () => {
+      clearTimeout(t3); i = Math.min(i + 1, slides.length - 1);
+      slides.forEach((s, j) => s.classList.toggle('on', j === i));
+      bars.forEach((b, j) => { b.className = j < i ? 'done' : j === i ? 'cur' : ''; });
+      if (i < slides.length - 1) t3 = setTimeout(go, 3200); else bars[i].className = 'done';
+    };
+    v.querySelector('.screen').onclick = (e) => { if (!e.target.closest('.btn')) go(); };
+    go();
+  };
+
+  // V4: light the elements one by one.
+  setups[4] = (v) => v.querySelectorAll('.node[data-lit]').forEach((n) => setTimeout(() => { n.classList.add('lit'); n.querySelector('.plus').hidden = false; }, +n.dataset.lit));
+
+  // V5: 15 stars; hits connect in order, misses stay dim.
+  const S = [
+    [60, 300, 'ok', '你好', 'nǐ hǎo · hello'], [92, 250, 'ok', '我', 'wǒ · I'], [70, 196, 'miss', '儿子', 'ér zi · son'], [128, 210, 'el', '老师', 'lǎo shī · teacher', 'metal'],
+    [164, 160, 'big', '你', 'nǐ · you — mastered'], [150, 96, 'ok', '是', 'shì · to be'], [204, 70, 'ok', '叫', 'jiào · to be called'], [212, 128, 'miss', '菜', 'cài · dish'],
+    [250, 176, 'ok', '名字', 'míng zi · name'], [236, 236, 'el', '你好', 'nǐ hǎo · Water unlocked', 'water'], [288, 268, 'ok', '谢谢', 'xiè xie · thanks'], [196, 290, 'ok', '妈妈', 'mā ma · mum'],
+    [150, 320, 'miss', '茶', 'chá · tea'], [118, 268, 'ok', '爸爸', 'bà ba · dad'], [44, 352, 'ok', '好', 'hǎo · good'],
+  ];
+  setups[5] = (v) => {
+    const sky = v.querySelector('#sky'), svg = v.querySelector('#skyl'), info = v.querySelector('#info');
+    sky.querySelectorAll('.star,.lbl').forEach((n) => n.remove()); svg.innerHTML = '';
+    const ox = (sky.clientWidth - 360) / 2;
+    let prev = null, k = 0;
+    S.forEach(([x, y, kind, h, m, el], i) => {
+      const d = 0.25 + i * 0.16;
+      const s = document.createElement('span');
+      s.className = 'star' + (kind === 'miss' ? ' miss' : kind === 'big' ? ' big' : kind === 'el' ? ' el' : '');
+      if (el) s.style.setProperty('--c', `var(--${el})`);
+      s.style.cssText += `left:${x + ox}px;top:${y}px;animation-delay:${d}s${kind !== 'miss' ? `,${d}s` : ''}`;
+      s.onclick = () => (info.innerHTML = `<span class="zh">${h}</span>${m}${kind === 'miss' ? ' · <span style="opacity:.6">missed</span>' : ''}`);
+      sky.append(s);
+      if (kind !== 'miss') {
+        if (prev) svg.insertAdjacentHTML('beforeend', `<line pathLength="1" x1="${prev[0] + ox}" y1="${prev[1]}" x2="${x + ox}" y2="${y}" style="animation-delay:${d + 0.1}s"/>`);
+        prev = [x, y]; k++;
+      }
+      if (kind === 'big' || kind === 'el') { const l = document.createElement('span'); l.className = 'lbl'; l.textContent = h; l.style.cssText = `left:${x + ox}px;top:${y}px;animation-delay:${d + 0.3}s`; sky.append(l); }
+    });
+  };
+  Object.entries(setups).forEach(([k, f]) => f(document.querySelector(`.variant[data-v="${k}"]`)));
+</script>
+</body>
+</html>

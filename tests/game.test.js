@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dayXP, totalXP, goalStreak, weekDays, weekStats, accuracy, newSeals, sessionSeals } from '../src/lib/game.js';
+import { dayXP, totalXP, goalStreak, weekDays, weekAccuracy, accuracy, newSeals, sessionSeals } from '../src/lib/game.js';
 
 const T = (s) => new Date(s + 'T15:00:00').getTime();
 const d = (ok, extra = {}) => ({ ok, bad: 0, unlocks: 0, mastered: 0, texts: 0, ...extra });
@@ -15,15 +15,10 @@ describe('game', () => {
     days['2026-12-10'] = d(20);
     expect(goalStreak(days, 20, T('2026-12-10'))).toMatchObject({ n: 3, todayDone: true });
   });
-  it('one missed day per week is frozen, a second one ends the streak', () => {
-    // Mon 7 … Fri 11 Dec 2026: Tue missed (frozen), the rest reached.
+  it('a missed day ends the streak', () => {
     const days = { '2026-12-07': d(30), '2026-12-08': d(0), '2026-12-09': d(30), '2026-12-10': d(30), '2026-12-11': d(30) };
-    expect(goalStreak(days, 20, T('2026-12-11'))).toEqual({ n: 4, todayDone: true, frozen: ['2026-12-08'], freezeLeft: false });
-    days['2026-12-10'] = d(0);
-    expect(goalStreak(days, 20, T('2026-12-11'))).toMatchObject({ n: 2, frozen: ['2026-12-10'] }); // Thu frozen, Tue ends it
-  });
-  it('a gap with nothing before it is not frozen', () => {
-    expect(goalStreak({ '2026-12-10': d(1) }, 20, T('2026-12-11'))).toMatchObject({ n: 0, frozen: [], freezeLeft: true });
+    expect(goalStreak(days, 20, T('2026-12-11'))).toEqual({ n: 3, todayDone: true });
+    expect(goalStreak({ '2026-12-10': d(1) }, 20, T('2026-12-11'))).toEqual({ n: 0, todayDone: false });
   });
   it('weekDays: Monday → Sunday of the current week with levels', () => {
     const w = weekDays({ '2026-12-10': d(45) }, 20, T('2026-12-11'));
@@ -33,13 +28,11 @@ describe('game', () => {
     expect(w[4].today).toBe(true);
     expect(w[6].future).toBe(true);
   });
-  it('weekStats: counts only this week (resets on Monday)', () => {
-    const days = { '2026-12-06': { ok: 9, unlocks: 3 }, '2026-12-08': { ok: 4, unlocks: 1, mastered: 1, ok_meaning: 3, bad_meaning: 1 } };
-    const seen = { a: T('2026-12-05'), b: T('2026-12-09') };
-    const s = weekStats({ days, seen }, T('2026-12-11'));
-    expect(s).toMatchObject({ xp: 4 + 5 + 20, seen: 1, elements: 1, mastered: 1 });
-    expect(s.acc.meaning).toEqual({ ok: 3, bad: 1, pct: 75 });
-    expect(s.acc.pinyin.pct).toBe(null);
+  it('weekAccuracy: only this week (resets on Monday)', () => {
+    const days = { '2026-12-06': { ok_meaning: 9 }, '2026-12-08': { ok_meaning: 3, bad_meaning: 1 } };
+    const a = weekAccuracy(days, T('2026-12-11'));
+    expect(a.meaning).toEqual({ ok: 3, bad: 1, pct: 75 });
+    expect(a.pinyin.pct).toBe(null);
   });
   it('accuracy per skill', () => {
     expect(accuracy({ a: { meaning: { ok: 3, bad: 1 } } }).meaning).toEqual({ ok: 3, bad: 1, pct: 75 });

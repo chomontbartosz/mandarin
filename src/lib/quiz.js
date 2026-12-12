@@ -5,7 +5,9 @@ export const NEW_PER_SESSION = 3;
 export const INTERVALS = [1, 3, 7, 14, 30, 60];
 export const RETRY_GAP = 3;
 export const WEAK = 2;
-export const WRITE_MAX_MISTAKES = 3; // Writing: per character, more slips than this = wrong (Hanzi Writer then shows a hint)
+export const WRITE_MISTAKE_SHARE = 0.5; // Writing: a character passes with slips on up to half of its strokes (min. 2) — thumbs are thick
+export const WRITE_HINT_AFTER = 3; // Writing: misses on one stroke before Hanzi Writer flashes that stroke
+export const writeAllowance = (strokes) => Math.max(2, Math.ceil(strokes * WRITE_MISTAKE_SHARE));
 const DAY = 86400000;
 const LAPSE_HALF_LIFE = 14; // days for lapse to fade by half
 
@@ -18,14 +20,10 @@ export const SKILLS = [
   { id: 'writing', el: 'earth', zh: '土', name: 'Writing', elName: 'Earth', typed: false },
 ];
 export const SKILL = Object.fromEntries(SKILLS.map((s, i) => [s.id, { ...s, order: i }]));
-export const MODES = {
-  mix: SKILLS.map((s) => s.id),
-  recognize: ['meaning', 'pinyin'],
-  listen: ['listening'],
-  recall: ['recall'],
-  write: ['writing'],
-  fix: SKILLS.map((s) => s.id),
-};
+const ALL = SKILLS.map((s) => s.id);
+export const MODES = { mix: ALL, recognize: ['meaning', 'pinyin'], listen: ['listening'], recall: ['recall'], write: ['writing'], fix: ALL };
+/** Skills of a mode, narrowed to the question types chosen in Custom session (empty/null = all). */
+export const modeSkills = (mode, only) => (only?.length ? MODES[mode].filter((s) => only.includes(s)) : MODES[mode]);
 
 export const emptySkill = () => ({ s: 0, u: null, box: 0, due: 0, ok: 0, bad: 0, lapse: 0, sess: null, rusty: false, t: 0 });
 
@@ -74,8 +72,8 @@ export function applyAnswer(prev, { correct, assisted = false, full = true, sess
 }
 
 /** Skills of a word available in this mode (Smart Mix gates by order). */
-export function availableSkills(wp, mode) {
-  const ids = MODES[mode];
+export function availableSkills(wp, mode, only) {
+  const ids = modeSkills(mode, only);
   if (mode !== 'mix') return ids;
   const out = [ids[0]];
   for (let i = 1; i < ids.length && (wp?.[ids[i - 1]]?.ok ?? 0) > 0; i++) out.push(ids[i]);
@@ -83,11 +81,11 @@ export function availableSkills(wp, mode) {
 }
 
 /** Candidate pairs with priorities (koncepcja §8.4 table). */
-export function candidates({ words, progress = {}, seen = {}, lookups = {}, mode = 'mix', now }) {
+export function candidates({ words, progress = {}, seen = {}, lookups = {}, mode = 'mix', only, now }) {
   const pool = [], fresh = [];
   for (const w of words) {
     const wp = progress[w];
-    const skills = availableSkills(wp, mode);
+    const skills = availableSkills(wp, mode, only);
     if (!seen[w] && mode !== 'fix') { fresh.push({ w, skill: skills[0], pr: 1.5, bucket: 'D' }); continue; }
     for (const skill of skills) {
       const st = wp?.[skill];
@@ -121,14 +119,14 @@ export function weightedTake(items, n, rng = Math.random) {
  * Build a session: an ordered list of items { type: 'new'|'q', w, skill }.
  * The number of 'q' items is n (or fewer if there is nothing to practise at all).
  */
-export function buildSession({ words, progress = {}, seen = {}, lookups = {}, mode = 'mix', n = 15, now = Date.now(), rng = Math.random }) {
-  const { pool, fresh } = candidates({ words, progress, seen, lookups, mode, now });
+export function buildSession({ words, progress = {}, seen = {}, lookups = {}, mode = 'mix', only, n = 15, now = Date.now(), rng = Math.random }) {
+  const { pool, fresh } = candidates({ words, progress, seen, lookups, mode, only, now });
   const newOnes = weightedTake(fresh, NEW_PER_SESSION, rng);
   const main = pool.filter((x) => x.bucket !== 'E').concat(newOnes);
   let picked = weightedTake(main, n, rng);
   if (picked.length < n) picked = picked.concat(weightedTake(pool.filter((x) => x.bucket === 'E'), n - picked.length, rng));
   // Pool smaller than N: repeat words, cycling through the easier skills (Smart Mix).
-  const ids = MODES[mode];
+  const ids = modeSkills(mode, only);
   const base = [...picked];
   for (let r = 0; picked.length < n && base.length; r++) {
     const x = base[r % base.length];

@@ -21,7 +21,7 @@
   const s0 = snapshot();
   const cfg = untrack(() => ({ ...config })); // a session is built once, from its starting config
   const words = cfg.words.filter((id) => W(id));
-  let run = $state(createRun(buildSession({ words, progress: s0.progress, seen: s0.seen, lookups: s0.lookups, mode: cfg.mode, n: cfg.n, now: started }), cfg.mode));
+  let run = $state(createRun(buildSession({ words, progress: s0.progress, seen: s0.seen, lookups: s0.lookups, mode: cfg.mode, only: cfg.only, n: cfg.n, now: started }), cfg.mode, cfg.only));
 
   let unlocks = $state([]);     // [{ w, skill }]
   let mastered = $state([]);    // word ids

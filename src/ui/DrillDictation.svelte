@@ -22,7 +22,7 @@
     <button class="listen" onclick={() => play(item.word)} aria-label="Listen again"><Icon name="speaker" size={34} /></button>
     <button class="slow" onclick={() => play(item.word, { slow: true })} aria-label="Listen slowly"><Icon name="slow" size={22} /></button>
   </div>
-  <PinyinInput mode="pinyin" answer={item.word} onsubmit={submit} autofocus disabled={!!result} placeholder="Type what you hear (ni3hao3)" />
+  <PinyinInput mode="pinyin" answer={item.word} onsubmit={submit} autofocus disabled={!!result} placeholder="Type what you hear, then tap the tones" />
   {#if result}<Feedback word={item.word} {result} skill="pinyin" onnext={ondone} />{/if}
 </div>
 
