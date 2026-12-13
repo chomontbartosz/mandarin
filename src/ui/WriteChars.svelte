@@ -61,7 +61,7 @@
   .chars { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
   /* 田字格: border, centre cross and diagonals (dashed), like a practice sheet */
   .grid {
-    width: var(--s); height: var(--s); border-radius: 10px; touch-action: none; background:
+    width: var(--s); height: var(--s); border-radius: var(--r-sm); touch-action: none; background:
       repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px) center / 100% 1px no-repeat,
       repeating-linear-gradient(0deg, var(--line) 0 4px, transparent 4px 8px) center / 1px 100% no-repeat,
       linear-gradient(45deg, transparent calc(50% - 0.5px), color-mix(in srgb, var(--line) 60%, transparent) 50%, transparent calc(50% + 0.5px)),

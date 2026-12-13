@@ -1,5 +1,5 @@
 <script>
-  import { MOTION } from '../lib/motion.js';
+  import { MOTION } from '../styles/motion.js';
   import { fade } from 'svelte/transition';
   import AudioButtons from './AudioButtons.svelte';
   import { diffSyllables } from '../lib/pinyin.js';

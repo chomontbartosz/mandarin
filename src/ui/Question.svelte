@@ -1,5 +1,5 @@
 <script>
-  import { MOTION } from '../lib/motion.js';
+  import { MOTION } from '../styles/motion.js';
   import { app, W } from '../lib/app.svelte.js';
   import Icon from './Icon.svelte';
   import AudioButtons from './AudioButtons.svelte';

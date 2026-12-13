@@ -1,0 +1,90 @@
+/* ─────────────────────────────────────────────────────────────
+   COLOURS — the ONLY place with colour values (rule `colours`), incl. shadows.
+   1. Shared by both themes  ·  2. Pearl (light)  ·  3. Obsidian (dark)
+   Blocks 2 and 3 must define exactly the same variables (rule `themes`).
+   ───────────────────────────────────────────────────────────── */
+
+/* 1. Shared by both themes */
+:root {
+  --accent: var(--ink);
+  --on-accent: var(--bg);
+  --warn: #D99A2B;
+  --on-seal: #FFFFFF;
+  --brand: #FF7A1A; /* reserved — not used yet */
+  --scrim: rgba(10, 10, 14, 0.35);
+  --shadow-lg: 0 20px 60px rgba(20, 20, 30, 0.18);
+
+  /* Achievements: these must SHINE against the calm base */
+  /* Element holo (badges, unlock cards) */
+  --wood: linear-gradient(135deg, #B8F0E0, #7FD6B9);
+  --metal: linear-gradient(135deg, #F4F2EE, #C9CCD1 60%, #E6D9FF 80%, #D3F5EC);
+  --water: linear-gradient(135deg, #A9C1FF, #C9B8FF);
+  --fire: linear-gradient(135deg, #FFB5A7, #F6A6D9);
+  --earth: linear-gradient(135deg, #FFD8C2, #F2C27B);
+  --gem-shine: rgba(255, 255, 255, 0.85);
+  /* Full holo + mastery */
+  --holo: conic-gradient(from var(--angle, 0deg) at 50% 50%, #B8F0E0, #A9C1FF, #C9B8FF, #F6A6D9, #FFB5A7, #FFD8C2, #F4F2EE, #B8F0E0);
+  --holo-colors: #B8F0E0, #A9C1FF, #C9B8FF, #F6A6D9, #FFB5A7, #FFD8C2, #FFFFFF; /* sparkles (fx.js) */
+  --iri-strong: conic-gradient(from var(--angle, 0deg), #22D3A6, #4F86FF, #9B6BFF, #FF5DAA, #FF9A4D, #FFD24D, #22D3A6);
+  --diamond: linear-gradient(135deg, #FFFFFF 0%, #FFFFFF 26%, #A9C2FF 50%, #D9B8FF 72%, #FFFFFF 100%);
+  --diamond-edge: #6F86D9;
+  --glow: rgba(155, 107, 255, 0.35);
+  --on-holo: #15161A;
+  --on-holo-2: #3B3D44;
+  --shine: rgba(255, 255, 255, 0.85);
+}
+
+/* 2. Pearl (light) — the default until App.svelte sets data-theme */
+:root:not([data-theme='dark']) {
+  /* Calm base */
+  --bg: #F6F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #EFEDE8;
+  --ink: #15161A;
+  --ink-2: #6B6E76;
+  --line: #E4E2DD;
+  --platinum: #C9CCD1;
+  --ok: #2F7D6A;
+  --ok-soft: #E3F1EC;
+  --err: #B5473A;
+  --err-soft: #F6E6E3;
+  --seal: #C8372D;
+  --shadow: 0 1px 2px rgba(20, 20, 30, 0.04), 0 8px 24px rgba(20, 20, 30, 0.06);
+  /* Element gems (progress dots, pips, bars): saturated, high contrast */
+  --wood-c: #10B07F;
+  --metal-c: #7D8799;
+  --water-c: #3D6EF5;
+  --fire-c: #EE3F7B;
+  --earth-c: #E5952A;
+  --dot-ring: #B3B7BF;
+  /* Mastery fill and rusty frame */
+  --iri-soft: linear-gradient(135deg, #E2FAF2 0%, #E4EBFF 35%, #F0E6FF 65%, #FFE5F0 100%);
+  --pearl-edge: linear-gradient(135deg, #F4F2EE, #C9CCD1);
+  color-scheme: light;
+}
+
+/* 3. Obsidian (dark) */
+:root[data-theme='dark'] {
+  --bg: #0E0F12;
+  --surface: #17181C;
+  --surface-2: #202126;
+  --ink: #EDEBE6;
+  --ink-2: #9A9CA3;
+  --line: #2A2B30;
+  --platinum: #3A3C42;
+  --ok: #5CC79C;
+  --ok-soft: #16302A;
+  --err: #EF6B5F;
+  --err-soft: #3A1E1C;
+  --seal: #E04A3F;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --wood-c: #2FD39F;
+  --metal-c: #A4ADBD;
+  --water-c: #6B93FF;
+  --fire-c: #FF5C93;
+  --earth-c: #F5AD4A;
+  --dot-ring: #4C4F57;
+  --iri-soft: linear-gradient(135deg, #12302A 0%, #172240 35%, #251B3D 65%, #3A1B2D 100%);
+  --pearl-edge: linear-gradient(135deg, #6A6D76, #3A3C42);
+  color-scheme: dark;
+}

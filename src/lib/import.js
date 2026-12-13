@@ -1,94 +1,104 @@
-// Import a lesson's words from a photo / screenshot (OCR) or a PDF (text layer; OCR for scans). Plan §6.3.
+// Import a lesson's words from a photo / screenshot (OCR) or a PDF (text layer; OCR for scanned pages). koncepcja §6.3.
 // ONE file on purpose: to swap the OCR engine or the matching, change only this file. findWords() is pure (tests/import.test.js).
 import { SYLLABLES } from './pinyin.js';
 
-const HAN = /\p{Script=Han}/u;
-const POS = new Set('n v vt vi adj adv prep conj pron m mw num part interj aux phr cl'.split(' '));
-const STOP = new Set('the a an to of and or be is in on at for with as by one sb sth'.split(' '));
+/** OCR engine: PaddleOCR (PP-OCRv6 tiny, ~6 MB, files in public/ocr/), loaded only when a file is imported. */
+const MODEL = ['PP-OCRv6_tiny_det.ort', 'PP-OCRv6_tiny_rec.ort', 'ppocrv6_tiny_dict.txt'];
+/** Only pages with this heading are read (a whole textbook can be imported); text below STOP on such a page is skipped. */
+const PAGE = /key\s+(and\s+supplementary\s+)?vocabulary/i, STOP = /study\s+boost/i;
+const MAX_PAGES = 200, MIN_SIDE = 2000, MAX_SIDE = 2400; // small photos are enlarged: OCR misses small pinyin and hanzi
 
-/* ---------- 1. File → boxes: { han: [{ t, c, b }], latin: [{ t, c, b }] }, b = { x0, y0, x1, y1 } ---------- */
+const HAN = /\p{Script=Han}/u, JOIN = /[…⋯]/g;
+const POS = new Set('n v vt vi vp vo adj adv prep conj pron m mw num part interj aux phr cl'.split(' '));
+const STOPWORDS = new Set('the a an to of and or be is in on at for with as by one sb sth'.split(' '));
 
-/** → a list of box sets (one per OCR pass) for findWords(). */
+/* ---------- 1. File → pages of boxes [{ t: text, c: confidence 0–100, b: { x0, y0, x1, y1 } }] ---------- */
+
 export async function readFile(file, onProgress = () => {}) {
-  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) return [await readPdf(file, onProgress)];
-  // Two sizes: each one gets different characters wrong, together they find far more.
-  const img = await createImageBitmap(file);
-  const out = [];
-  for (const px of [1600, 3200]) out.push(await ocr(toCanvas(img, px), onProgress));
-  return out;
+  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) return readPdf(file, onProgress);
+  onProgress('Reading the photo…');
+  return [await ocr(toCanvas(await createImageBitmap(file)))];
 }
 
-function toCanvas(img, px) {
-  const k = Math.min(4, px / Math.max(img.width, img.height)), c = document.createElement('canvas');
-  [c.width, c.height] = [Math.round(img.width * k), Math.round(img.height * k)];
-  const g = c.getContext('2d');
-  g.fillStyle = 'white'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); // paper for OCR, not UI
+let engine = null;
+async function ocr(canvas) {
+  engine ??= (async () => {
+    const [ort, { default: wasm }] = await Promise.all([import('onnxruntime-web'), import('onnxruntime-web/ort-wasm-simd-threaded.wasm?url')]);
+    ort.env.wasm.wasmPaths = { wasm }; // our own copy (dist/assets), not the CDN the library defaults to
+    const { PaddleOcrService } = await import('ppu-paddle-ocr/web');
+    const at = (f) => `${import.meta.env.BASE_URL}ocr/${f}`;
+    const s = new PaddleOcrService({ model: { detection: at(MODEL[0]), recognition: at(MODEL[1]), charactersDictionary: at(MODEL[2]) } });
+    return s.initialize().then(() => s);
+  })().catch((e) => { engine = null; throw e; });
+  const r = await (await engine).recognize(canvas, { flatten: true });
+  return r.results.filter((x) => x.text.trim()).map(({ text, confidence, box: b }) => ({ t: text, c: confidence * 100, b: { x0: b.x, y0: b.y, x1: b.x + b.width, y1: b.y + b.height } }));
+}
+
+function toCanvas(img, side = Math.max(img.width, img.height), scale = side < MIN_SIDE ? MIN_SIDE / side : Math.min(1, MAX_SIDE / side)) {
+  const c = document.createElement('canvas');
+  [c.width, c.height] = [Math.round(img.width * scale), Math.round(img.height * scale)];
+  const g = Object.assign(c.getContext('2d'), { fillStyle: 'white', imageSmoothingQuality: 'high' }); // paper for OCR, not UI
+  g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
   return c;
 }
 
-/** Two passes: Chinese for hanzi, English for pinyin and translations (each model reads its script far better). */
-async function ocr(canvas, onProgress, base = { han: [], latin: [] }, dy = 0) {
-  const { createWorker } = await import('tesseract.js');
-  for (const [i, lang] of ['chi_sim', 'eng'].entries()) {
-    onProgress(i === 0 ? 'Reading Chinese…' : 'Reading pinyin and English…');
-    const w = await createWorker(lang, 1);
-    const r = await w.recognize(canvas, {}, { blocks: true });
-    await w.terminate();
-    const words = r.data.blocks.flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words))), shift = (b) => ({ ...b, y0: b.y0 + dy, y1: b.y1 + dy });
-    if (lang === 'eng') base.latin.push(...words.map((x) => ({ t: x.text, c: x.confidence, b: shift(x.bbox) })));
-    else base.han.push(...words.flatMap((x) => x.symbols).map((s) => ({ t: s.text, c: s.confidence, b: shift(s.bbox) })));
-  }
-  return base;
-}
-
-/** PDF text is exact: every character becomes a box with confidence 100. Pages without text are OCR-ed. */
+/** PDF text is exact. Pages without text (scans) are OCR-ed — only if no page with text has the vocabulary heading. */
 async function readPdf(file, onProgress) {
   const pdfjs = await import('pdfjs-dist');
   pdfjs.GlobalWorkerOptions.workerSrc = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
   const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
-  const out = { han: [], latin: [] };
-  let top = 0;
-  for (let n = 1; n <= Math.min(doc.numPages, 20); n++) {
-    onProgress(`Reading page ${n} of ${doc.numPages}…`);
-    const page = await doc.getPage(n), view = page.getViewport({ scale: 2 });
-    // NFKC: some PDFs store 子 as the look-alike radical ⼦ (U+2F26).
-    const items = (await page.getTextContent()).items.filter((it) => it.str?.trim()).map((it) => ({ ...it, str: it.str.normalize('NFKC') }));
-    if (!items.some((it) => HAN.test(it.str))) {
-      const c = Object.assign(document.createElement('canvas'), { width: view.width, height: view.height });
-      await page.render({ canvasContext: c.getContext('2d'), viewport: view }).promise;
-      await ocr(c, onProgress, out, top);
-    }
-    for (const it of items) {
-      const [x, y] = view.convertToViewportPoint(it.transform[4], it.transform[5]);
-      const h = Math.hypot(it.transform[2], it.transform[3]) * 2 || 20, w = it.width * 2;
-      const box = (a, b) => ({ x0: x + a, x1: x + b, y0: top + y - h, y1: top + y });
-      if (!HAN.test(it.str)) { out.latin.push(...words(it.str, box, w)); continue; }
-      const chars = [...it.str], step = w / chars.length;
-      chars.forEach((t, i) => (HAN.test(t) ? out.han : out.latin).push({ t, c: 100, b: box(i * step, (i + 1) * step) }));
-    }
-    top += view.height + 40;
+  const n = Math.min(doc.numPages, MAX_PAGES), pages = [];
+  for (let i = 1; i <= n; i++) {
+    onProgress(`Reading page ${i} of ${n}…`);
+    const page = await doc.getPage(i), view = page.getViewport({ scale: 2 });
+    pages.push({ page, view, boxes: (await page.getTextContent()).items.filter((it) => it.str?.trim()).map((it) => {
+      const [x, y] = view.convertToViewportPoint(it.transform[4], it.transform[5]), h = Math.hypot(it.transform[2], it.transform[3]) * 2 || 20;
+      return { t: it.str, c: 100, b: { x0: x, x1: x + it.width * 2, y0: y - h, y1: y } };
+    }) });
   }
-  return out;
+  if (!pages.some((p) => p.boxes.some((b) => PAGE.test(b.t)))) {
+    for (const [i, p] of pages.entries()) if (!p.boxes.some((b) => HAN.test(b.t))) {
+      onProgress(`Reading scanned page ${i + 1} of ${n}…`);
+      const c = Object.assign(document.createElement('canvas'), { width: p.view.width, height: p.view.height });
+      await p.page.render({ canvasContext: c.getContext('2d'), viewport: p.view }).promise;
+      p.boxes = await ocr(c);
+    }
+  }
+  return pages.map((p) => p.boxes);
 }
-const words = (str, box, w) => {
-  let at = 0;
-  return str.split(/(\s+)/).flatMap((t) => { const a = at; at += t.length; return t.trim() ? [{ t, c: 100, b: box((a / str.length) * w, (at / str.length) * w) }] : []; });
-};
 
-/* ---------- 2. Boxes → entries: a run of hanzi + the pinyin above it + the English to its right ---------- */
+/* ---------- 2. Pages → entries: a run of hanzi + the pinyin above it + the English to its right ---------- */
 
-const mid = (b) => (b.y0 + b.y1) / 2;
-const overlaps = (a, b) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0.4 * (a.x1 - a.x0) && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.4 * (a.y1 - a.y0);
-const bare = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-zü]/g, '');
+/** Keep only vocabulary pages (if the file marks them) and drop everything below a "Study boost" heading. */
+export function vocabulary(pages) {
+  const marked = pages.filter((p) => p.some((b) => PAGE.test(b.t)));
+  return (marked.length ? marked : pages).map((p) => {
+    const stop = p.find((b) => STOP.test(b.t));
+    return stop ? p.filter((b) => b.b.y1 <= stop.b.y0 + 0.3 * (stop.b.y1 - stop.b.y0)) : p;
+  });
+}
 
-export function entries({ han, latin }) {
-  // Hanzi "read" inside Latin text (e.g. "v." → 色) are noise.
-  const text = latin.filter((w) => w.c >= 70 && /[a-z]/i.test(w.t));
-  const syms = han.filter((s) => HAN.test(s.t) && [...s.t].length === 1 && !(s.c < 85 && text.some((w) => overlaps(s.b, w.b))));
-  if (!syms.length) return [];
-  const h = [...syms].map((s) => s.b.y1 - s.b.y0).sort((a, b) => a - b)[syms.length >> 1];
+/** A box ("生 日", "adj. happy") → one token per hanzi / word, positions spread evenly over the box. */
+function tokens({ t, c, b }) {
+  const s = t.normalize('NFKC').replace(/\.{3}|⋯/g, '…'), w = (b.x1 - b.x0) / [...s].length; // NFKC turns … into ...
+  return [...s.matchAll(/\p{Script=Han}|[…⋯]|[^\s\p{Script=Han}…⋯]+/gu)].map((m) => {
+    const i = [...s.slice(0, m.index)].length, n = [...m[0]].length;
+    return { t: m[0], c, b: { ...b, x0: b.x0 + i * w, x1: b.x0 + (i + n) * w } };
+  });
+}
+
+const mid = (b) => (b.y0 + b.y1) / 2, cx = (b) => (b.x0 + b.x1) / 2;
+const bare = (t) => t.replace(/ɡ/g, 'g').replace(/ɑ/g, 'a').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-zü]/g, '');
+const isPos = (t) => { const w = t.toLowerCase().replace(/[^a-z]/g, ''); return w.length < 2 || POS.has(w) || (/^ad[jv]/.test(w) && w.length <= 5); };
+const lineOrder = (h) => (x, y) => (Math.abs(mid(x.b) - mid(y.b)) > 0.5 * h ? mid(x.b) - mid(y.b) : x.b.x0 - y.b.x0);
+
+export function entries(boxes) {
+  const all = boxes.flatMap(tokens);
+  const han = all.filter((x) => HAN.test(x.t) || /^[…⋯]$/.test(x.t)), latin = all.filter((x) => /[a-zɡɑ]/i.test(x.t) && !HAN.test(x.t));
+  const real = han.filter((x) => HAN.test(x.t)), h = real.map((s) => s.b.y1 - s.b.y0).sort((a, b) => a - b)[real.length >> 1];
+  if (!real.length) return [];
   const rows = [];
-  for (const s of [...syms].sort((a, b) => mid(a.b) - mid(b.b))) {
+  for (const s of [...han].sort((a, b) => mid(a.b) - mid(b.b))) {
     const row = rows.find((r) => Math.abs(r.y - mid(s.b)) < 0.6 * h);
     if (row) row.s.push(s); else rows.push({ y: mid(s.b), s: [s] });
   }
@@ -100,24 +110,30 @@ export function entries({ han, latin }) {
       if (last && s.b.x0 - last.at(-1).b.x1 < 1.6 * h) last.push(s); else runs.push([s]);
     }
     runs.forEach((run, i) => {
+      while (run.length && !HAN.test(run.at(-1).t)) run.pop();
+      while (run.length && !HAN.test(run[0].t)) run.shift();
+      if (!run.length) return; // a lone "…" 
       const b = { x0: run[0].b.x0, x1: run.at(-1).b.x1, y0: Math.min(...run.map((s) => s.b.y0)), y1: Math.max(...run.map((s) => s.b.y1)) };
       const end = runs[i + 1]?.[0].b.x0 ?? Infinity;
-      const pinyin = latin.filter((w) => w.b.y1 <= b.y0 + 0.3 * h && w.b.y1 > b.y0 - 1.6 * h && (w.b.x0 + w.b.x1) / 2 > b.x0 - 0.5 * h && (w.b.x0 + w.b.x1) / 2 < b.x1 + 0.5 * h)
+      const pinyin = latin.filter((w) => w.b.y1 <= b.y0 + 0.3 * h && w.b.y1 > b.y0 - 1.6 * h && cx(w.b) > b.x0 - 0.5 * h && cx(w.b) < b.x1 + 0.5 * h)
         .sort((x, y) => x.b.x0 - y.b.x0).map((w) => bare(w.t)).filter((t) => SYLLABLES.has(t.replace('ü', 'v')));
-      const gloss = latin.filter((w) => w.b.x0 > b.x1 && w.b.x0 < end && Math.abs(mid(w.b) - mid(b)) < 0.7 * h)
-        .sort((x, y) => x.b.x0 - y.b.x0).map((w) => w.t.replace(/[^\w\s'()-]/g, '')).filter((t) => /[a-z]{2}/i.test(t) && !POS.has(t.toLowerCase().replace(/\W/g, '')));
-      out.push({ h: run.map((s) => s.t).join(''), c: run.map((s) => s.c), pinyin, gloss: gloss.join(' ').trim() });
+      // English: right of the hanzi and before the next column, from the pinyin line to just under the hanzi (2-line glosses too).
+      const gloss = latin.filter((w) => w.b.x0 > b.x1 && w.b.x1 < end && mid(w.b) > b.y0 - 1.2 * h && mid(w.b) < b.y1 + 0.3 * h && !isPos(w.t))
+        .sort(lineOrder(h)).map((w) => w.t.replace(/[^\w\s'()/-]/g, '')).filter((t) => /[a-z]{2}/i.test(t));
+      out.push({ h: run.map((s) => s.t).join(''), c: run.filter((s) => HAN.test(s.t)).map((s) => s.c), pinyin, gloss: gloss.join(' ').trim(), b });
     });
   }
-  return out;
+  // Book order: column by column, top to bottom.
+  const cols = [...out].sort((x, y) => x.b.x0 - y.b.x0).reduce((cs, e) => (cs.length && e.b.x0 - cs.at(-1) < 3 * h ? cs : [...cs, e.b.x0]), []);
+  const col = (e) => cols.findLastIndex((x) => e.b.x0 >= x - 3 * h);
+  return out.sort((x, y) => col(x) - col(y) || x.b.y0 - y.b.y0).map(({ b, ...e }) => e);
 }
 
-/* ---------- 3. Entries → dictionary words (exact match first; OCR mistakes fixed by pinyin + English) ---------- */
+/* ---------- 3. Entries → dictionary words (exact hanzi first; OCR mistakes fixed by pinyin + English) ---------- */
 
 const cache = new WeakMap();
-function lookups(dict) {
+function lookups(dict, byH = new Map(), byChar = new Map()) {
   if (cache.has(dict)) return cache.get(dict);
-  const byH = new Map(), byChar = new Map();
   for (const w of dict.words) {
     (byH.get(w.h) ?? byH.set(w.h, []).get(w.h)).push(w);
     if ([...w.h].length <= 4) for (const ch of new Set(w.h)) (byChar.get(ch) ?? byChar.set(ch, []).get(ch)).push(w);
@@ -126,7 +142,7 @@ function lookups(dict) {
 }
 /** Same length and one letter off, or one letter missing (OCR of small pinyin). */
 const close = (x, y) => (x.length === y.length ? [...x].filter((c, i) => c !== y[i]).length === 1 : Math.abs(x.length - y.length) === 1 && (y.includes(x) || x.includes(y)));
-const terms = (s) => new Set(s.toLowerCase().split(/[^a-z]+/).filter((t) => t.length > 2 && !STOP.has(t)));
+const terms = (s) => new Set(s.toLowerCase().split(/[^a-z]+/).filter((t) => t.length > 2 && !STOPWORDS.has(t)));
 
 function score(w, e) {
   const a = [...w.h], b = [...e.h];
@@ -136,13 +152,12 @@ function score(w, e) {
   const pin = e.pinyin.length ? e.pinyin.reduce((n, x) => n + near(x), 0) / Math.max(syl.length, e.pinyin.length) : 0;
   const g = terms(e.gloss), m = terms(w.m.join(' '));
   const gloss = g.size ? [...g].filter((t) => m.has(t)).length / g.size : 0;
-  const total = 2 * chars + 2 * pin + 2 * gloss - (w.f > 50000 ? 0.3 : 0);
-  return Object.assign(new Number(total), { support: pin > 0 || gloss > 0, both: pin > 0 && gloss > 0 });
+  return Object.assign(new Number(2 * chars + 2 * pin + 2 * gloss - (w.f > 50000 ? 0.3 : 0)), { support: pin > 0 || gloss > 0, pin, gloss });
 }
 
 /** Greedy longest-match split into dictionary words (for phrases like 药单子 = 药 + 单子). */
 export function segment(dict, h) {
-  const { byH } = lookups(dict), cs = [...h], parts = [];
+  const { byH } = lookups(dict), cs = [...h.replace(JOIN, '')], parts = [];
   for (let i = 0; i < cs.length;) {
     let n = Math.min(4, cs.length - i);
     while (n > 1 && !byH.has(cs.slice(i, i + n).join(''))) n--;
@@ -154,46 +169,31 @@ export function segment(dict, h) {
 }
 
 /**
- * Box sets (one per OCR pass) → [{ h, pinyin, gloss, word, alts, sure, phrase }], best guess first per row.
- * word: best dictionary match (null if none); phrase: dictionary parts of a phrase that is not in the dictionary.
+ * Pages of boxes → one result per vocabulary row, in book order: { h, pinyin, gloss, word, alts, sure, phrase }.
+ * word: the dictionary match (null if none); sure: false = shown for a check; phrase: dictionary parts of a phrase.
  */
-export function findWords(dict, passes) {
-  const all = [].concat(passes).flatMap((boxes) => entries(boxes).map((e) => match(dict, e)).filter(Boolean));
-  const out = [], ids = new Map(), glosses = new Set();
-  for (const r of all.sort((a, b) => b.sure - a.sure)) {
-    if (r.word) {
-      const prev = ids.get(r.word.id);
-      if (prev) { prev.sure ||= r.sure; continue; }
-      ids.set(r.word.id, r);
-    } else if (!r.gloss || glosses.has(r.gloss) || all.some((x) => x.word && x.gloss && x.gloss === r.gloss)) continue;
-    if (r.gloss) glosses.add(r.gloss);
-    out.push(r);
-  }
-  // A lone character that is also part of a found word is usually a misread piece of it: leave it unticked.
-  for (const r of out) if (r.word && [...r.word.h].length === 1 && out.some((x) => x.sure && x.word?.h.length > 1 && x.word.h.includes(r.word.h))) r.sure = false;
-  return out;
+export function findWords(dict, pages) {
+  const seen = new Set(), key = (r) => r.word?.id ?? r.h;
+  return vocabulary(pages).flatMap(entries).map((e) => match(dict, e)).filter((r) => r && !seen.has(key(r)) && seen.add(key(r)));
 }
 
 function match(dict, e) {
   const { byH, byChar } = lookups(dict);
-  const exact = byH.get(e.h);
-  const len = [...e.h].length;
-  const avg = e.c.reduce((a, b) => a + b, 0) / len;
-  if (!exact && len > 4 && !e.gloss) return null; // running text: not a vocabulary row
+  const key = e.h.replace(JOIN, ''), len = [...key].length, joined = key !== e.h;
+  const avg = e.c.reduce((a, b) => a + b, 0) / e.c.length;
+  const exact = joined ? null : byH.get(key);
+  if (!exact && (len > 6 || (!e.gloss && !e.pinyin.length))) return null; // running text or noise, not a vocabulary row
   const pool = new Set(exact ?? []);
-  const key = e.pinyin.join('');
-  for (const w of key ? dict.byKey.get(key.replace(/ü/g, 'v')) ?? [] : []) pool.add(w);
-  for (const ch of new Set(e.h)) for (const w of (byChar.get(ch) ?? []).slice(0, 400)) if (Math.abs([...w.h].length - len) <= 1) pool.add(w);
+  for (const w of e.pinyin.length && !joined ? dict.byKey.get(e.pinyin.join('').replace(/ü/g, 'v')) ?? [] : []) pool.add(w);
+  if (!joined) for (const ch of new Set(key)) for (const w of (byChar.get(ch) ?? []).slice(0, 400)) if (Math.abs([...w.h].length - len) <= 1) pool.add(w);
   const ranked = [...pool].map((w) => [w, score(w, e)]).sort((x, y) => y[1] - x[1] || x[0].f - y[0].f);
-  const [best, s] = ranked[0] ?? [null, 0];
-  const own = exact && ranked.find(([w]) => w.h === e.h);
-  // A lone character is trusted only with support: its pinyin or a translation next to it.
-  if (len === 1) return own?.[1].support && avg >= 85 ? pick(own[0], ranked, e, own[1].both) : s >= 3 && s.both ? pick(best, ranked, e, true) : null;
-  if (own && (own[1] >= s - 1 || avg >= 90)) return pick(own[0], ranked, e, avg >= 70);
-  // Clearly read text (PDF, sharp photo) made of dictionary words → a phrase, not a similar-looking word.
-  const parts = avg >= 80 ? segment(dict, e.h) : null;
-  if (s >= 2.4 && !(avg >= 90 && parts?.length > 1 && [...best.h].length !== len)) return pick(best, ranked, e, s >= 3.5);
+  const [best, s] = ranked[0] ?? [null, 0], own = exact && ranked.find(([w]) => w.h === key);
+  // A lone character needs a translation or its pinyin next to it (a stray mark is not a word); ticked when they agree.
+  if (len === 1) return own && (own[1].support || e.gloss) ? pick(own[0], ranked, e, own[1].support && avg >= 80) : null;
+  if (own) return pick(own[0], ranked, e, avg >= 80);
+  const parts = segment(dict, key);
+  if (!joined && s >= 2.4 && !(avg >= 90 && parts?.length > 1)) return pick(best, ranked, e, false);
   return { ...pick(null, ranked, e, false), phrase: parts?.length > 1 ? parts : null };
 }
 const pick = (word, ranked, e, sure) => ({ h: e.h, pinyin: e.pinyin, gloss: e.gloss, word, sure, phrase: null,
-  alts: ranked.map(([w]) => w).filter((w) => w !== word && w.h.length > 1).slice(0, 3) });
+  alts: ranked.filter(([w, s]) => w !== word && w.h.length > 1 && (e.gloss ? s.gloss : s.pin) > 0).map(([w]) => w).slice(0, 3) }); // English (or pinyin) agrees

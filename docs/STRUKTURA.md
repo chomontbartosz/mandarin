@@ -24,18 +24,31 @@ Każdy plik projektu ma tu jeden wiersz (pilnuje tego `npm run check`). Który p
 | `KOMENDY.md` | komendy npm |
 | `pomysly-na-pozniej.md` | backlog |
 | `CHANGELOG.md` | historia zmian (najnowsze na górze) |
-| `LESSONS-LEARNED.md` | dziennik błędów i wniosków (najnowsze na górze) |
+| `LESSONS-LEARNED.md` | wnioski z błędów, jedna lista od najważniejszych |
 | `AUDYT.md` | audyty zgodności z oceną (najnowsze na górze) |
 | `DEPLOY.local.md` | instrukcja wgrania na serwer — **tylko lokalnie**, poza gitem |
 
-## Ekrany, wygląd i ruch — `src/` i `src/ui/`
+## Wygląd — `src/styles/` (spis treści: `index.css`)
+
+| Plik | Rola |
+|---|---|
+| `index.css` | spis treści warstwy wizualnej; importuje pliki w kolejności (importowany raz, w `src/main.js`) |
+| `colours.css` | kolory: wspólne, Pearl, Obsidian; żywioły, holo, cienie |
+| `typography.css` | fonty, nagłówki, klasy tekstu, pinyin nad znakami |
+| `shape.css` | skala promieni zaokrągleń, odstęp bazowy |
+| `motion.css` · `motion.js` | tempo i wszystkie `@keyframes` · odczyt tempa dla przejść Svelte |
+| `base.css` | reset strony i elementów |
+| `components.css` | wspólne klocki: `.card`, `.btn`, `.chip`, `.icon-btn`, `.field`, `.seal`, przełącznik haptyki |
+| `holo.css` | warstwa osiągnięć: `.holo`, `.mastered-box`, rdza |
+| `icons.js` | biblioteka ikon (rysuje `Icon.svelte`) |
+
+## Ekrany — `src/` i `src/ui/`
 
 | Obszar | Pliki | Rola |
 |---|---|---|
 | Szkielet | `src/App.svelte` · `src/main.js` | nagłówek, zakładki, arkusze, toasty · start aplikacji |
-| Wygląd i ruch | `src/theme.css` · `src/motion.css` | kolory, fonty, kształty, holo · wszystkie `@keyframes` |
 | Wspólne klocki | `Icon.svelte` · `AudioButtons.svelte` · `Hanzi.svelte` · `Sheet.svelte` · `Notice.svelte` | ikona z biblioteki · Listen / Slow · hanzi z pinyinem (`ruby`) · arkusz od dołu · zamykany boks |
-| LESSONS | `Lessons.svelte` · `Today.svelte` | lista lekcji (numer, %, pasek, chipy) · powitanie, postęp, boks sesji/konta |
+| LESSONS | `Lessons.svelte` · `LessonCard.svelte` · `LessonReorder.svelte` · `Today.svelte` | ekran główny: aktywna lekcja, zwinięte, „Show all” · jedna lekcja (zwinięta / chipy / szczegóły, przytrzymanie) · tryb zmiany kolejności i wyboru aktywnej · powitanie, postęp, boks sesji/konta |
 | Dodawanie słów | `AddWords.svelte` · `Combine.svelte` · `ImportWords.svelte` | Type / Combine / Import · własna fraza · import ze zdjęcia/PDF |
 | Wpisywanie | `PinyinInput.svelte` · `Suggestions.svelte` · `Keyboard.svelte` | pole QWERTY → pinyin → hanzi · rzędy tonów i kandydatów · własna klawiatura |
 | Nauka | `Practice.svelte` · `Question.svelte` · `Feedback.svelte` · `Summary.svelte` · `Mastery.svelte` · `Modes.svelte` | sesja · pytanie · 对/错 · podsumowanie · moment maestrii · Learning modes |
@@ -47,11 +60,11 @@ Każdy plik projektu ma tu jeden wiersz (pilnuje tego `npm run check`). Który p
 | Postęp | `Elements.svelte` · `GoalBadge.svelte` · `Progress.svelte` | kropki i odznaki żywiołów · odznaka celu w nagłówku · arkusz Progress |
 | Ustawienia | `Settings.svelte` | ustawienia, konto, kopia zapasowa |
 
-## Logika i efekty — `src/lib/` (bez komponentów; czyste funkcje mają testy)
+## Logika i efekty — `src/lib/` (bez komponentów i bez stylów; czyste funkcje mają testy)
 
 | Obszar | Pliki | Rola |
 |---|---|---|
-| Wygląd | `icons.js` · `motion.js` | biblioteka ikon · tempo ruchu (czasy, krzywa) |
+| Lekcje | `lessons.js` · `press.js` | kolejność, aktywna lekcja, podział listy (`LESSON_LIST`) · gest przytrzymania |
 | Nauka | `quiz.js` · `session.js` · `distractors.js` · `stats.js` | umiejętności, tryby i algorytm · przebieg i długości sesji · błędne opcje · % słowa/lekcji/tekstu, do powtórki, siła słowa |
 | Gamifikacja i ćwiczenia | `game.js` · `rewards.js` · `drills.js` | XP, cel, seria, tydzień, pieczęcie · świętowanie (toasty, dźwięk, maestria) · generatory Drills |
 | Język | `pinyin.js` · `dict.js` · `extras.js` | tony, sylaby, ocena · słownik i wyszukiwanie · zdania, budowa znaków |
@@ -67,7 +80,8 @@ Każdy plik projektu ma tu jeden wiersz (pilnuje tego `npm run check`). Który p
 |---|---|
 | `public/data/dict.json` · `dict-more.json` · `extras.json` | słownik HSK · reszta CC-CEDICT · zdania i budowa znaków (generowane, [KOMENDY.md](KOMENDY.md)) |
 | `public/audio/words/` · `public/audio/texts/` | nagrania słów · nagrania zdań READ (generowane) |
-| `public/icons/` · `public/.htaccess` | ikony PWA · HTTPS i cache na serwerze |
+| `public/ocr/` | modele OCR (PaddleOCR PP-OCRv6 tiny) dla importu ze zdjęcia — używa ich tylko `src/lib/import.js` |
+| `public/icons/` · `public/.htaccess` | ikony PWA · HTTPS, cache i typ `.wasm` na serwerze |
 | `api/api.php` · `api/.htaccess` | API: konto, stan, zgłoszenia · ochrona folderu |
 | `api/schema.sql` · `api/update-0.4.0.sql` · `api/config.example.php` | tabele (raz) · aktualizacja bazy do 0.4.0 · wzór konfiguracji |
 
@@ -78,14 +92,15 @@ Każdy plik projektu ma tu jeden wiersz (pilnuje tego `npm run check`). Który p
 | `build-data.js` · `cedict.js` · `meanings.js` | budowa słownika · parser CC-CEDICT · czyszczenie definicji |
 | `build-extras.js` | zdania Tatoeba + budowa znaków Make Me a Hanzi |
 | `build-word-audio.js` · `audio-extra.txt` · `build-tts.js` | nagrania słów · dodatkowe słowa do nagrania · nagrania zdań READ |
-| `check.js` | strażnik reguł (`npm run check`) |
+| `check.js` | strażnik reguł (`npm run check`): uruchamia reguły i bramkę commita |
+| `check/style.js` · `check/code.js` · `check/docs.js` · `check/util.js` | reguły: wygląd · kod i platforma · dokumentacja · wspólne funkcje |
 | `deploy.sh` | opcjonalne wgrywanie przez FTPS (lftp) |
 
 ## Testy i prototypy
 
 | Plik | Rola |
 |---|---|
-| `tests/pinyin.test.js` · `quiz.test.js` · `stats.test.js` · `merge.test.js` · `game.test.js` · `drills.test.js` | pinyin · algorytm · postęp · synchronizacja · gamifikacja · ćwiczenia |
+| `tests/pinyin.test.js` · `quiz.test.js` · `stats.test.js` · `merge.test.js` · `game.test.js` · `drills.test.js` · `lessons.test.js` | pinyin · algorytm · postęp · synchronizacja · gamifikacja · ćwiczenia · kolejność lekcji |
 | `tests/meanings.test.js` · `cedict.test.js` · `extras.test.js` · `texts.test.js` · `keyboard.test.js` · `import.test.js` | definicje · CC-CEDICT · karta słowa · teksty · klawiatura · import |
 | `prototypes/01-kolorystyka.html` · `02-iridescent.html` · `03-po-lekcji.html` · `home-screen.html` · `po-lekcji-2.html` | warianty kolorów · gradientów holo · ekranu po lekcji · ekranu głównego (5) · ekranu po lekcji, runda 2 (5) — poza aplikacją |
 

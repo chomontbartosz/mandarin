@@ -1,5 +1,5 @@
 <script>
-  import { MOTION } from '../lib/motion.js';
+  import { MOTION } from '../styles/motion.js';
   import { onDestroy } from 'svelte';
   import { fly } from 'svelte/transition';
   import { app, W } from '../lib/app.svelte.js';
@@ -112,7 +112,7 @@
 <style>
   .drill { position: fixed; inset: 0; z-index: 40; background: var(--bg); display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 16px); overflow-y: auto; }
   header { display: flex; align-items: center; gap: 12px; max-width: 560px; width: 100%; margin: 0 auto 12px; }
-  .bar { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+  .bar { flex: 1; height: 4px; border-radius: var(--pill); background: var(--line); overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--ink); transition: width var(--t-slow); }
   .count { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 0.9rem; min-width: 3.5em; text-align: right; }
   .label { display: flex; align-items: center; gap: 6px; justify-content: center; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 12px; }

@@ -34,7 +34,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2}'],
-        globIgnores: ['**/pdf*'], // PDF import loads its library only when used
+        globIgnores: ['**/pdf*', '**/ocr-*'], // photo / PDF import loads its libraries only when used (then cached below)
         navigateFallbackDenylist: [/^\/api/],
         runtimeCaching: [
           { urlPattern: /\/data\/(dict|dict-more|extras)\.json$/, handler: 'StaleWhileRevalidate', options: { cacheName: 'dict' } },
@@ -42,6 +42,7 @@ export default defineConfig({
           cacheFirst(/\/audio\/words\/.+\.mp3$/, 'word-audio', 4000),
           cacheFirst(/^https:\/\/cdn\.jsdelivr\.net\/gh\/hugolpz\/audio-cmn\//, 'audio', 4000),
           cacheFirst(/^https:\/\/cdn\.jsdelivr\.net\/npm\/hanzi-writer-data/, 'strokes', 2000),
+          cacheFirst(/\/(ocr\/.+|assets\/(ocr-.+\.js|ort-wasm.+\.wasm|pdf.+))$/, 'import', 20), // OCR models + runtime, PDF reader
           cacheFirst(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, 'fonts', 60),
         ],
       },
@@ -49,5 +50,8 @@ export default defineConfig({
   ],
   // Local API: `npm run api` (PHP built-in server on :8787, serving the api/ folder)
   server: { proxy: { '/api': { target: 'http://localhost:8787', rewrite: (p) => p.replace(/^\/api/, '') } } },
+  // OCR (src/lib/import.js): the wasm-only ONNX runtime (15 MB instead of 30 MB with WebGPU), in its own chunk.
+  resolve: { alias: [{ find: /^onnxruntime-web$/, replacement: 'onnxruntime-web/wasm' }] },
+  build: { rolldownOptions: { output: { chunkFileNames: (c) => (c.moduleIds.some((id) => id.includes('ppu-paddle-ocr')) ? 'assets/ocr-[hash].js' : 'assets/[name]-[hash].js') } } },
   test: { environment: 'node' },
 });

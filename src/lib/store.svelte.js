@@ -3,6 +3,7 @@ import { STARTER_LESSONS } from './starter.js';
 import { applyAnswer, isMastered, emptySkill } from './quiz.js';
 import { merge } from './merge.js';
 import { dayXP, dayKey } from './game.js';
+import { orderLessons } from './lessons.js';
 
 /** localStorage keys of this app — the only place they are spelled out. `state` is synced; the rest stay on the device. */
 export const STORAGE = { state: 'mandarin', account: 'mandarin-account', last: 'mandarin-last', banner: 'mandarin-banner', reports: 'mandarin-reports' };
@@ -10,7 +11,8 @@ export const STORAGE = { state: 'mandarin', account: 'mandarin-account', last: '
 export const OPTIONS = { sessionLen: [10, 15, 20, 30], goal: [20, 50, 100], rate: { min: 0.7, max: 1, step: 0.05 } };
 const DEFAULT_SETTINGS = { expert: false, sessionLen: 15, theme: 'auto', sfx: true, haptics: true, rate: 0.9, keyboard: 'auto', goal: OPTIONS.goal[0], mixSkills: null, t: 0 };
 /** Fills settings missing in older saves or synced states, so views never need their own defaults. */
-const withDefaults = (s) => ({ ...s, settings: { ...DEFAULT_SETTINGS, ...s.settings } });
+const EMPTY_LAYOUT = { order: [], active: null, t: 0 };
+const withDefaults = (s) => ({ ...s, settings: { ...DEFAULT_SETTINGS, ...s.settings }, layout: s.layout ?? { ...EMPTY_LAYOUT } });
 
 export function freshState() {
   return {
@@ -18,6 +20,7 @@ export function freshState() {
     lessons: STARTER_LESSONS.map((l) => ({ ...l, words: [...l.words], t: 0 })),
     progress: {}, seen: {}, lookups: {}, texts: {}, days: {}, custom: {}, seals: {},
     settings: { ...DEFAULT_SETTINGS },
+    layout: { ...EMPTY_LAYOUT }, // lesson order and the active lesson (src/lib/lessons.js)
   };
 }
 
@@ -77,6 +80,12 @@ export function earnSeals(ids) {
 
 // ── Lessons ──────────────────────────────────────────────────
 export const activeLessons = () => db.lessons.filter((l) => !l.del);
+/** Lessons in the order shown on the home screen (src/lib/lessons.js). */
+export const orderedLessons = () => orderLessons(db.lessons, db.layout);
+/** Saves a new order and/or the active lesson (Reorder mode, new lesson). */
+export function saveLayout(order, active) {
+  db.layout = { order: [...order], active, t: now() };
+}
 export const lessonById = (id) => db.lessons.find((l) => l.id === id);
 export const libraryIds = () => [...new Set(activeLessons().flatMap((l) => l.words))];
 export const lessonsOf = (wordId) => activeLessons().filter((l) => l.words.includes(wordId));
@@ -84,6 +93,7 @@ export const lessonsOf = (wordId) => activeLessons().filter((l) => l.words.inclu
 export function addLesson(title, zh = '') {
   const l = { id: uid(), title: title.trim() || 'New lesson', zh: zh.trim(), words: [], text: null, t: now() };
   db.lessons.push(l);
+  saveLayout(db.layout.order, l.id); // a new lesson goes on top and becomes the active one
   return l.id;
 }
 export function updateLesson(id, patch) {

@@ -65,7 +65,7 @@ export function sfx(name) {
 
 export const haptic = vibrate;
 
-// Sparkle colours come from the theme (--holo-colors in src/theme.css).
+// Sparkle colours come from the theme (--holo-colors in src/styles/colours.css).
 const holoColors = () => getComputedStyle(document.documentElement).getPropertyValue('--holo-colors').split(',').map((c) => c.trim()).filter(Boolean);
 
 let stars = null; // ✦ shapes, one per holo colour (text shapes keep their own colour)

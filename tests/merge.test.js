@@ -12,6 +12,12 @@ describe('merge (sync)', () => {
     expect(m.lessons.find((l) => l.id === 'l2').del).toBeUndefined();
     expect(m.lessons.map((l) => l.id).sort()).toEqual(['l1', 'l2', 'l3']);
   });
+  it('keeps the newer lesson order and active lesson; older saves without one keep the other side', () => {
+    const a = { ...base(), layout: { order: ['s1', 's2'], active: 's2', t: 5 } };
+    const b = { ...base(), layout: { order: ['s2', 's1'], active: 's1', t: 9 } };
+    expect(merge(a, b).layout.active).toBe('s1');
+    expect(merge(a, base()).layout.order).toEqual(['s1', 's2']);
+  });
   it('merges progress per word and skill by timestamp', () => {
     const a = { ...base(), progress: { w: { meaning: { s: 2, t: 10 }, pinyin: { s: 1, t: 1 } } } };
     const b = { ...base(), progress: { w: { meaning: { s: 1, t: 5 }, pinyin: { s: 3, t: 20 } }, x: { recall: { s: 1, t: 1 } } } };

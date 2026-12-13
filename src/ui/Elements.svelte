@@ -1,5 +1,5 @@
 <script>
-  import { MOTION } from '../lib/motion.js';
+  import { MOTION } from '../styles/motion.js';
   import { SKILLS, DAY, STREAK_TO_UNLOCK, isMastered, isRusty } from '../lib/quiz.js';
   import { holoTrack } from '../lib/fx.js';
   /** Element dots (chips, rows) or big badges (word card). Plan §12. */
@@ -59,7 +59,7 @@
   .dots i.rusty { background: color-mix(in srgb, var(--c) 30%, var(--surface-2)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 45%, var(--dot-ring)); }
   /* Max level: five diamonds with a travelling glint */
   .dots.diamond i {
-    transform: rotate(45deg) scale(0.9); border-radius: 2px;
+    transform: rotate(45deg) scale(0.9); border-radius: var(--r-tiny);
     background: var(--diamond); box-shadow: inset 0 0 0 1px var(--diamond-edge), 0 1px 3px var(--glow);
     animation: glint 3.2s ease-in-out infinite;
   }

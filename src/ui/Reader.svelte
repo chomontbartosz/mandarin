@@ -1,5 +1,5 @@
 <script>
-  import { MOTION } from '../lib/motion.js';
+  import { MOTION } from '../styles/motion.js';
   import { tick } from 'svelte';
   import Icon from './Icon.svelte';
   import { fade } from 'svelte/transition';
@@ -99,7 +99,7 @@
   .who { color: var(--ink-2); }
   .punct { font-family: var(--font-hanzi); }
   .grp { display: inline-block; white-space: nowrap; }
-  .seg { display: inline-block; border-radius: 6px; }
+  .seg { display: inline-block; border-radius: var(--r-xs); }
   .seg.on { background: var(--surface-2); }
   .seg.lw :global(ruby) { text-decoration: underline dotted var(--platinum) 2px; text-underline-offset: 6px; }
   .seg.master :global(ruby) { text-decoration-color: var(--water-c); text-decoration-style: solid; }
@@ -107,7 +107,7 @@
   .sm { width: 36px; height: 36px; color: var(--ink-2); }
   .en { margin: 2px 0 0; color: var(--ink-2); font-size: 0.95rem; }
   .tip {
-    position: fixed; z-index: 40; max-width: 240px; padding: 8px 12px; border-radius: 12px;
+    position: fixed; z-index: 40; max-width: 240px; padding: 8px 12px; border-radius: var(--r-md);
     background: var(--ink); color: var(--bg); display: flex; flex-direction: column; gap: 2px; box-shadow: var(--shadow-lg);
     font-size: 0.9rem; pointer-events: none;
   }

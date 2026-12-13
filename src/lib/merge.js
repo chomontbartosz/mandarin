@@ -39,6 +39,7 @@ export function merge(local, remote) {
     seals: maxMap(local.seals, remote.seals),
     days,
     settings: newer(local.settings, remote.settings),
+    layout: newer(local.layout, remote.layout),
   };
 }
 

@@ -77,7 +77,7 @@
   .modes { display: flex; flex-direction: column; gap: 8px; }
   .mode { display: flex; gap: 14px; align-items: center; text-align: left; padding: 12px 14px; border-radius: var(--r); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
   .mode.on { box-shadow: inset 0 0 0 2px var(--ink); }
-  .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); }
+  .ic { width: 40px; height: 40px; border-radius: var(--r-md); display: grid; place-items: center; background: var(--surface-2); }
   h3 { margin: 14px 0 2px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .start { margin-top: 16px; }

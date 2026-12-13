@@ -34,7 +34,7 @@
 <style>
   .strokes { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; min-height: 60px; }
   .strokes :global(div) {
-    border-radius: 12px; background:
+    border-radius: var(--r-md); background:
       linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat,
       linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat, var(--surface);
   }

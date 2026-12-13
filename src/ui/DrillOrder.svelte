@@ -41,6 +41,6 @@
   .line.ok { border: 2px solid var(--ok); background: var(--ok-soft); }
   .line.bad { border: 2px solid var(--err); background: var(--err-soft); }
   .pool { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-  .tile { min-height: 52px; padding: 6px 12px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); font-size: 1.3rem; color: var(--ink); }
+  .tile { min-height: 52px; padding: 6px 12px; border-radius: var(--r-md); background: var(--surface); box-shadow: var(--shadow); font-size: 1.3rem; color: var(--ink); }
   .ans { font-size: 1.3rem; margin: 0; color: var(--ok); }
 </style>

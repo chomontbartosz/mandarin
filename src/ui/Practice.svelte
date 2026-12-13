@@ -1,5 +1,5 @@
 <script>
-  import { MOTION } from '../lib/motion.js';
+  import { MOTION } from '../styles/motion.js';
   import { untrack } from 'svelte';
   import Icon from './Icon.svelte';
   import { fly, fade } from 'svelte/transition';
@@ -113,8 +113,8 @@
     padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   }
   header { max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 8px 16px; }
-  .bar { flex: 1; height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
-  .bar i { display: block; height: 100%; background: var(--ink); border-radius: 4px; transition: width var(--t-slow) ease; }
+  .bar { flex: 1; height: 4px; border-radius: var(--pill); background: var(--surface-2); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--ink); border-radius: var(--pill); transition: width var(--t-slow) ease; }
   .count { font-variant-numeric: tabular-nums; font-size: 0.9rem; color: var(--ink-2); min-width: 48px; text-align: right; }
   .stage { max-width: 560px; margin: 0 auto; padding: 12px 20px calc(120px + var(--kb-h, 0px)); }
   .empty { text-align: center; margin-top: 20vh; }

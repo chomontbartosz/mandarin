@@ -98,10 +98,10 @@
   .chips .chip { flex: none; }
   h3 { margin: 20px 0 6px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2); }
   ul { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-  .row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 6px 14px; border-radius: 14px; background: var(--surface); border: 1.5px solid transparent; text-align: left; }
+  .row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 6px 14px; border-radius: var(--r-md); background: var(--surface); border: 1.5px solid transparent; text-align: left; }
   .h { font-size: 1.45rem; min-width: 70px; }
   .mid { flex: 1; display: flex; flex-direction: column; min-width: 0; }
   .m { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.92rem; }
   .tags { display: flex; gap: 4px; }
-  .tags small { font-size: 0.68rem; color: var(--ink-2); background: var(--surface-2); padding: 1px 6px; border-radius: 6px; }
+  .tags small { font-size: 0.68rem; color: var(--ink-2); background: var(--surface-2); padding: 1px 6px; border-radius: var(--r-xs); }
 </style>

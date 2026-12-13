@@ -11,7 +11,7 @@
 - Prosta, **mobile-first** aplikacja (PWA) do nauki chińskiego. UI po angielsku, przy każdym hanzi pinyin.
 - 5 zakładek: **LESSONS 课 · READ 读 · LISTEN 听 · WRITE 写 · LIBRARY 字**.
 - Charakter: spokojna, premium aplikacja w stylu „zen”. Na jej tle **odznaczenia i maestria błyszczą jak holograficzne karty TCG**.
-- Kod: mało plików i zależności, plik ≤ 200 linii, logika (czyste funkcje, testy) oddzielona od UI, wygląd w `theme.css`, ruch w `motion.css` i `src/lib/motion.js`.
+- Kod: mało plików i zależności, plik ≤ 200 linii, logika (czyste funkcje, testy) oddzielona od UI, cały wygląd w `src/styles/` (spis treści: `index.css`).
 
 ## 2. Technologia
 
@@ -31,7 +31,7 @@ Lista bibliotek i liczby zasobów: [README.md → Źródła danych i biblioteki]
 - **Słownik = HSK + CC-CEDICT.** HSK (ok. 12 tys. słów, poziomy HSK 2.0 i 3.0, częstość) ładuje się od razu; reszta CC-CEDICT (ok. 105 tys.) w tle. Klasyfikatory z CC-CEDICT. Budowa: `npm run data` (szczegóły w `scripts/build-data.js`).
 - **Definicje czyszczone automatycznie** (`scripts/meanings.js`): bez wymowy tajwańskiej, znaczeń tylko tajwańskich/hongkońskich, odsyłaczy i nazwisk.
 - **Każde nagrane słowo ma prawdziwy lub neuronowy głos** (§10). Nagrania słów są w repozytorium.
-- **Import ze zdjęcia/PDF bez płatnego AI:** OCR w przeglądarce + tekst z PDF, dopasowanie do słownika. Cała funkcja w jednym pliku (`src/lib/import.js`), łatwa do podmiany.
+- **Import ze zdjęcia/PDF bez płatnego AI:** OCR w przeglądarce (PaddleOCR, pliki na naszym serwerze) + tekst z PDF, dopasowanie do słownika. Cała funkcja w jednym pliku (`src/lib/import.js`), łatwa do podmiany.
 - **Atrybucja:** Settings → About wymienia autorów danych (wymagają tego CC BY-SA i Arphic).
 
 ## 4. Mapa plików
@@ -70,8 +70,9 @@ Pola umiejętności: `s` seria 0–3, `u` moment odblokowania, `box` pudełko Le
 1. **Powitanie** zależne od pory dnia + zaproszenie z następnym krokiem (powtórki albo nowa lekcja) + postęp (nowe słowa, nauczone, seria dni); nauczone = co najmniej 1 żywioł.
 2. **Jeden boks naraz** (zamykany „×”): wynik ostatniej sesji z rekomendacją zależną od wyniku (im słabszy wynik, tym łatwiejszy następny krok: wróć jutro → jeszcze jedna runda → Fix Mistakes → Recognize) albo — bez konta — zachęta do założenia konta (po zamknięciu wraca następnego dnia).
 3. **QUICK START** (Smart Mix, wszystkie lekcje, wybrane rodzaje pytań) i **CUSTOM SESSION**.
-4. **Karty lekcji** (akordeon): numer, tytuł EN + 中文, procent i pasek postępu, chipy słów z kropkami żywiołów. **Procent lekcji** = średnia słów; słowo: umiejętność odblokowana liczy się w pełni, nieodblokowana proporcjonalnie do serii (`wordScore` w `src/lib/stats.js`). Przy 100% pieczęć 精. Rozwinięta: lista słów, Practice this lesson, + Add words, menu (zmień nazwę, usuń).
-5. **+ New lesson** na końcu listy i „+” w nagłówku sekcji.
+4. **Lista lekcji** (`src/lib/lessons.js`): na górze **aktywna lekcja** (czerwona gwiazdka przed tytułem, rozwinięta), pod nią kilka kolejnych zwiniętych (sam tytuł, procent, pasek, strzałka), reszta za „Show all”. Domyślnie aktywna jest najnowsza: nowa lekcja trafia na górę i staje się aktywna. **Przytrzymanie** lekcji (czas: `LESSON_LIST`) albo „Reorder lessons” w menu otwiera tryb zmiany kolejności: lekcje się lekko kołyszą, przeciąganie za uchwyt ≡ zmienia kolejność, gwiazdka wybiera aktywną (tylko jedną), nic się nie zapisuje przed „Save order”. Kolejność i aktywna lekcja synchronizują się między urządzeniami (`db.layout`).
+5. **Karta lekcji** (bez numeru): tytuł EN + 中文, procent i pasek postępu, chipy słów z kropkami żywiołów. **Procent lekcji** = średnia słów; słowo: umiejętność odblokowana liczy się w pełni, nieodblokowana proporcjonalnie do serii (`wordScore` w `src/lib/stats.js`). Przy 100% pieczęć 精. Rozwinięta: lista słów, Practice this lesson, + Add words, menu (zmień nazwę, usuń słowa, zmień kolejność, usuń lekcję).
+6. **+ New lesson** na końcu listy i „+” w nagłówku sekcji.
 
 Teksty ekranu głównego i progi rekomendacji: `src/lib/messages.js` (kilka wariantów na każdy przedział wyniku, żeby się nie powtarzały; przy bezbłędnej sesji nigdy „almost”).
 
@@ -80,7 +81,10 @@ Postęp jest **globalny dla słowa** — słowo w dwóch lekcjach ma jeden stan.
 ### 6.3 New lesson / Add words
 - **Type:** `PinyinInput` w trybie `word`; tap na kandydata dodaje słowo, pole czyści się do dalszego wpisywania.
 - **Combine:** własna fraza ze słów słownika (药 + 单子 → 药单子). Pinyin składa się sam, znaczenie wpisuje użytkownik (`custom`).
-- **Import:** zdjęcie / zrzut ekranu / PDF → lista znalezionych słów do zatwierdzenia. PDF z tekstem czytany dokładnie, obraz przez OCR; pomyłki OCR poprawia dopasowanie znaków + pinyinu + tłumaczenia do słownika. Niepewne: „Read as …”, nieznane: przycisk Combine.
+- **Import:** zdjęcie / zrzut ekranu / PDF → **ekran przeglądu**: „N words found · X to check”, najpierw sekcja **To check** (niepewne i nieznalezione w słowniku), potem **Ready** (zaznaczone) i przycisk „Add N words”. Słowa w kolejności z książki (kolumna po kolumnie).
+  - **Wiersz słownictwa** = hanzi + pinyin nad nim + angielski po prawej, do następnej kolumny (także w 2 liniach). Etykiety części mowy (n., v., adj.…) pomijane. Hanzi decyduje; pinyin i angielski rozstrzygają pomyłki OCR i potwierdzają pojedyncze znaki.
+  - **PDF:** tekst czytany dokładnie; czytane są tylko strony z nagłówkiem „Key Vocabulary” (cały podręcznik może być jednym plikiem), a na nich nic poniżej „Study Boost”. Strony bez tekstu (skan) przechodzą przez OCR.
+  - **Nieznane w słowniku** (天阴, 和…比): Combine z gotowymi częściami, podobne słowa (tylko gdy angielski się zgadza) albo Search (pinyin wpisany w zakładce Type). Lista przeglądu zostaje przy przechodzeniu między zakładkami.
 - Słowo bez nagrania wysyła automatyczne zgłoszenie „audio” (§6.8 Report).
 
 ### 6.4 PinyinInput: QWERTY → pinyin → hanzi
@@ -200,13 +204,13 @@ Para **(słowo, umiejętność)** z własnym stanem (§5.2).
 - Service worker cache'uje odtworzone nagrania (offline).
 - **Dźwięki efektów w Web Audio, bez plików:** poprawna — dwudźwięk; odblokowanie — skala pentatoniczna; maestria — glissando + „tuk” stempla; błąd — cichy niski ton.
 
-## 11. Wygląd (`src/theme.css`)
+## 11. Wygląd (`src/styles/`)
 
 ### 11.1 Baza: stonowany premium zen
 - **Pearl** (jasny): perłowe tło, białe karty, prawie czarny tusz. **Obsidian** (ciemny): obsydian, grafit, perłowy tusz.
 - `--ok` jadeit, `--err` cynober, `--seal` czerwień pieczęci, `--brand` mandarynka (zarezerwowany).
 - Fonty: Inter (UI), Instrument Serif italic (akcenty), Noto Serif SC (duże hanzi), systemowe hanzi w tekście.
-- Ikony: własna liniowa biblioteka (`src/lib/icons.js`), **bez emoji**.
+- Ikony: własna liniowa biblioteka (`src/styles/icons.js`), **bez emoji**.
 
 ### 11.2 Warstwa „holo”
 Tło jest spokojne, żeby osiągnięcia mocno się wyróżniały.
@@ -215,7 +219,7 @@ Tło jest spokojne, żeby osiągnięcia mocno się wyróżniały.
 
 ## 12. Maestria i mikrointerakcje
 
-Kto za co odpowiada: **kiedy i jak świętujemy** (tekst toastu, dźwięk + wibracja, moment maestrii, opóźnienia) — `src/lib/rewards.js`; **dźwięki, iskry, holo** — `src/lib/fx.js`; **wibracje** — `src/lib/haptics.js`; **tempo ruchu** — `src/lib/motion.js`; **animacje (keyframes)** — `src/motion.css`.
+Kto za co odpowiada: **kiedy i jak świętujemy** (tekst toastu, dźwięk + wibracja, moment maestrii, opóźnienia) — `src/lib/rewards.js`; **dźwięki, iskry, holo** — `src/lib/fx.js`; **wibracje** — `src/lib/haptics.js`; **tempo ruchu i animacje** — `src/styles/motion.css`.
 
 | Stan kropki | Wygląd |
 |---|---|

@@ -9,6 +9,14 @@ Każdy audyt to nowy wpis **na górze** (najnowsze pierwsze): znaleziska → wpr
 
 ---
 
+## 2026-12-13 — Audyt 2 (przed 0.5.0)
+
+Krótki audyt przed pierwszym kamieniem milowym, zaraz po przebudowie warstwy wizualnej (0.4.5) i podziale reguł `check`.
+
+**Znalezione:** brak nowych duplikatów (check przechodzi, łącznie z nowymi regułami `themes`, `shape`, `styles`, `platform`). Nowa kategoria z 0.5 (lista lekcji: `LESSON_LIST`, `db.layout`) dostała wiersz w README §3, sekcję w koncepcji §6.2 i decyzję. Wierszy bez strażnika: 5 (API i baza, PWA, nagłówki serwera, zgłoszenia, frazy Combine), „przegląd”: 4.
+
+**Ocena:** zgodność dokumentów 99/100, single source of truth 99/100, logiczny podział 99/100 — brakujący punkt jak w audycie 1: sensu zdań nie sprawdzi skrypt.
+
 ## 2026-12-13 — Audyt 1 (wersja 0.4.3 → 0.4.4)
 
 ### Znalezione: powielone źródła (zasada 2)

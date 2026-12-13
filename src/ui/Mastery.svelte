@@ -1,5 +1,5 @@
 <script>
-  import { MOTION } from '../lib/motion.js';
+  import { MOTION } from '../styles/motion.js';
   import { fade } from 'svelte/transition';
   import { app, W } from '../lib/app.svelte.js';
   import { feel, holoTrack } from '../lib/fx.js';
@@ -44,7 +44,7 @@
   }
   .wrap { position: relative; animation: mastery-rise 0.7s var(--ease-back) both; }
   .card {
-    width: 220px; padding: 26px 16px 20px; border-radius: 22px; color: var(--on-holo);
+    width: 220px; padding: 26px 16px 20px; border-radius: var(--r-lg); color: var(--on-holo);
     display: flex; flex-direction: column; align-items: center; box-shadow: var(--shadow-lg);
   }
   .card :global(rt) { color: var(--on-holo-2); }

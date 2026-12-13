@@ -1,5 +1,5 @@
 <script>
-  import { MOTION } from '../lib/motion.js';
+  import { MOTION } from '../styles/motion.js';
   import { scale } from 'svelte/transition';
   import Icon from './Icon.svelte';
   import { lessonById, addWord } from '../lib/store.svelte.js';
@@ -17,6 +17,7 @@
   let recent = $state([]);
   let tab = $state('type');
   let combo = $state({ start: [], meaning: '', key: 0 });
+  let typed = $state({ q: '', key: 0 });
 
   function pick(w) {
     addWord(lessonId, w.id);
@@ -25,6 +26,7 @@
   }
   const done = (id) => (recent = [id, ...recent].slice(0, 12));
   const oncombine = (start, meaning) => { combo = { start, meaning, key: combo.key + 1 }; tab = 'combine'; };
+  const onsearch = (q) => { typed = { q, key: typed.key + 1 }; tab = 'type'; };
 </script>
 
 <div class="add">
@@ -35,12 +37,12 @@
   </div>
   {#if tab === 'type'}
     <p class="muted hint">Type pinyin like <b>hao</b>, pick a tone, then tap the word. Initials work too: <b>nh</b> → 你好.</p>
-    <PinyinInput mode="word" {added} onpick={pick} autofocus placeholder="hao, nihao, nh…" />
+    {#key typed.key}<PinyinInput mode="word" {added} onpick={pick} autofocus start={typed.q} placeholder="hao, nihao, nh…" />{/key}
   {:else if tab === 'combine'}
     {#key combo.key}<Combine {lessonId} start={combo.start} meaning={combo.meaning} ondone={done} />{/key}
-  {:else}
-    <ImportWords {lessonId} {oncombine} />
   {/if}
+  <!-- Kept alive while you Search / Combine from its review list, so the list is still there when you come back. -->
+  <div hidden={tab !== 'import'}><ImportWords {lessonId} {oncombine} {onsearch} /></div>
   {#if recent.length}
     <div class="recent">
       {#each recent as id (id)}

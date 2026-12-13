@@ -1,6 +1,6 @@
 <script>
-  import { ICONS } from '../lib/icons.js';
-  /** Line icon from the app's icon library (src/lib/icons.js). Inherits the text colour. */
+  import { ICONS } from '../styles/icons.js';
+  /** Line icon from the app's icon library (src/styles/icons.js). Inherits the text colour. */
   let { name, size = 20, stroke = 1.75, label = undefined } = $props();
 </script>
 

@@ -1,0 +1,13 @@
+/* ─────────────────────────────────────────────────────────────
+   SHAPE — the ONLY place with corner radii (rule `shape`) and the base spacing.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --r-tiny: 2px; /* diamond pips */
+  --r-xs: 6px; /* tags, seals, keys, small tiles */
+  --r-sm: 10px; /* fields, drawing pads */
+  --r-md: 12px; /* icon tiles, rows, popovers */
+  --r: 16px; /* cards */
+  --r-lg: 24px; /* sheets, the mastery card */
+  --pill: 999px; /* buttons, chips, progress bars */
+  --gap: 16px;
+}

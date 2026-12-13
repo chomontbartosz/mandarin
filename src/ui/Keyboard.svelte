@@ -38,7 +38,7 @@
   .row { display: flex; gap: 5px; justify-content: center; }
   .row.r2 { padding: 0 5%; }
   .key {
-    flex: 1; height: 44px; max-width: 52px; border-radius: 8px; background: var(--surface); color: var(--ink);
+    flex: 1; height: 44px; max-width: 52px; border-radius: var(--r-xs); background: var(--surface); color: var(--ink);
     font: 500 1.15rem var(--font-ui); box-shadow: 0 1px 0 var(--line); display: grid; place-items: center;
   }
   .key:active { background: var(--line); }

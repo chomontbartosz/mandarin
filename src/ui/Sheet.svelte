@@ -1,5 +1,5 @@
 <script>
-  import { MOTION } from '../lib/motion.js';
+  import { MOTION } from '../styles/motion.js';
   import { fly, fade } from 'svelte/transition';
   import Icon from './Icon.svelte';
   /** Bottom sheet (koncepcja §6.1). */
@@ -27,9 +27,9 @@
   .sheet {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 31; max-width: 560px; margin: 0 auto;
     max-height: 92dvh; display: flex; flex-direction: column;
-    background: var(--bg); border-radius: 24px 24px 0 0; box-shadow: var(--shadow-lg);
+    background: var(--bg); border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: var(--shadow-lg);
   }
-  .grip { width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 8px auto 0; }
+  .grip { width: 40px; height: 4px; border-radius: var(--pill); background: var(--line); margin: 8px auto 0; }
   .head { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 0 20px; }
   .body { overflow-y: auto; padding: 8px 20px calc(24px + env(safe-area-inset-bottom) + var(--kb-h, 0px)); overscroll-behavior: contain; }
 </style>

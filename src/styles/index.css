@@ -1,0 +1,24 @@
+/* ─────────────────────────────────────────────────────────────
+   VISUAL LAYER — table of contents. Imported once, by src/main.js.
+   Every file in src/styles/ is listed here (rule `styles`); no CSS file lives outside this folder.
+
+   Tokens (values)
+     colours.css     palettes Pearl / Obsidian, element colours, holo palette, shadows
+     typography.css  font families, headings, text classes, pinyin over hanzi
+     shape.css       corner radii, base spacing
+     motion.css      tempo (--t-*, --ease-back) and every @keyframes
+   Layers (use the tokens)
+     base.css        page and element reset
+     components.css  shared building blocks (.card, .btn, .chip, .field, .seal …)
+     holo.css        achievement layer (.holo, .mastered-box, rusty mastery)
+   JavaScript side
+     motion.js       tempo for Svelte transitions (read from motion.css)
+     icons.js        icon library (drawn by src/ui/Icon.svelte)
+   ───────────────────────────────────────────────────────────── */
+@import './colours.css';
+@import './typography.css';
+@import './shape.css';
+@import './motion.css';
+@import './base.css';
+@import './components.css';
+@import './holo.css';

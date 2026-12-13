@@ -1,7 +1,7 @@
 {
   "name": "mandarin",
   "private": true,
-  "version": "0.4.4",
+  "version": "0.5.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -20,9 +20,10 @@
     "@floating-ui/dom": "^1.8.0",
     "canvas-confetti": "^1.9.4",
     "hanzi-writer": "^3.7.3",
+    "onnxruntime-web": "^1.31.1",
     "pdfjs-dist": "^6.5.438",
-    "svelte": "^5.60.2",
-    "tesseract.js": "^7.0.0"
+    "ppu-paddle-ocr": "^6.11.0",
+    "svelte": "^5.60.2"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.3",

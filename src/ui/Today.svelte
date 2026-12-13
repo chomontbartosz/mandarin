@@ -1,6 +1,6 @@
 <script>
-  import { db, libraryIds, STORAGE } from '../lib/store.svelte.js';
-  import { app, setLast, startPractice } from '../lib/app.svelte.js';
+  import { db, libraryIds } from '../lib/store.svelte.js';
+  import { app, setLast, startPractice, dismissNudge } from '../lib/app.svelte.js';
   import { today } from '../lib/stats.js';
   import { MODES } from '../lib/quiz.js';
   import { dayKey } from '../lib/game.js';
@@ -21,9 +21,8 @@
   const v = $derived(app.last ? verdict(app.last) : null);
 
   const day = () => dayKey(Date.now());
-  let nudgeOff = $state(localStorage.getItem(STORAGE.banner) === day()); // the account nudge was dismissed today
-  const nudge = $derived(!app.account && !nudgeOff && Object.keys(db.days).length > 0);
-  const closeNudge = () => { nudgeOff = true; localStorage.setItem(STORAGE.banner, day()); };
+  const nudge = $derived(!app.account && app.nudgeDismissed !== day() && Object.keys(db.days).length > 0); // account nudge, once a day
+  const closeNudge = () => dismissNudge(day());
 </script>
 
 <section class="today">

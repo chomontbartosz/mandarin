@@ -6,9 +6,6 @@
 
 Lista i kolejność: [README.md → Roadmap](../README.md). Nagłówki poniżej muszą się z nią zgadzać (pilnuje `npm run check`).
 
-### 0.5 — #1: Decluttering overwhelming list of classes by showcasing an „active class”
-Do uzupełnienia.
-
 ### 0.6 — #2: Rebuilding core screens (home, lesson recap)
 Do uzupełnienia. Prototypy: `prototypes/home-screen.html`, `prototypes/po-lekcji-2.html`.
 
@@ -27,7 +24,7 @@ Do uzupełnienia. Opcje: **sekcja B**.
 ### 0.11 — #7: Re-thinking learning experience and content engagement
 Do uzupełnienia.
 
-### 0.12 — #8: Onboarding
+### 0.12 — #8: Onboarding screen
 Do uzupełnienia.
 
 ---
@@ -36,9 +33,7 @@ Do uzupełnienia.
 
 | Obszar | Pomysł | Uwagi |
 |---|---|---|
-| **Treści** | Teksty do własnych lekcji przez darmowy model językowy | szczegóły: **sekcja B** |
-| | Audio dla słów spoza nagranych (dodanych później) | szczegóły: **sekcja A** |
-| | Nagrania zdań przykładowych (dziś głos systemu) | `edge-tts` dla zdań słów HSK 1–4, ok. 10–15 tys. plików, 100–150 MB |
+| **Treści** | Nagrania zdań przykładowych (dziś głos systemu) | `edge-tts` dla zdań słów HSK 1–4, ok. 10–15 tys. plików, 100–150 MB |
 | | „+ Add to lesson” w dymku READ | nieznane słowo z tekstu do lekcji jednym tapnięciem |
 | | Automatyczna segmentacja dowolnych tekstów | `Intl.Segmenter('zh')` lub najdłuższe dopasowanie, z ręczną korektą |
 | | Słowo dnia z historią znaku | etymologia z Make Me a Hanzi |
@@ -49,6 +44,7 @@ Do uzupełnienia.
 | | Wymowa: rozpoznawanie mowy | Web Speech Recognition działa tylko w Chrome — eksperyment |
 | | Słuchanie przy zablokowanym ekranie | jeden długi plik audio na sesję + Media Session API |
 | **Algorytm** | FSRS zamiast pudełek Leitnera | ts-fsrs; dokładniej przy setkach słów |
+| | Biblioteka z 1 słowem: kilka identycznych pytań pod rząd | znany błąd brzegowy (kolejność „od łatwych” w obrębie słowa) |
 | **Gamifikacja** | Więcej pieczęci (100 dni, 1000 słów, tony bez błędu) | lista w `SEALS` (`src/lib/game.js`) |
 | **Wygląd** | Logo mandarynki i kolor marki | `--brand` już zarezerwowany w `theme.css` |
 | | Motyw premium obsydian + perła + platyna; kolory tonów; font kaligraficzny 楷体 | opcje w Settings |

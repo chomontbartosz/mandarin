@@ -23,6 +23,8 @@ class AppState {
   account = $state(JSON.parse(localStorage.getItem(STORAGE.account) || 'null'));
   /** Result of the last finished session on this device: { ok, n, unlocks, mastered, t } or null. */
   last = $state(JSON.parse(localStorage.getItem(STORAGE.last) || 'null'));
+  /** Day (YYYY-MM-DD) on which the account nudge on the home screen was dismissed. */
+  nudgeDismissed = $state(localStorage.getItem(STORAGE.banner));
 }
 export const app = new AppState();
 
@@ -59,4 +61,9 @@ export function setLast(v) {
   app.last = v;
   if (v) localStorage.setItem(STORAGE.last, JSON.stringify(v));
   else localStorage.removeItem(STORAGE.last);
+}
+
+export function dismissNudge(day) {
+  app.nudgeDismissed = day;
+  localStorage.setItem(STORAGE.banner, day);
 }

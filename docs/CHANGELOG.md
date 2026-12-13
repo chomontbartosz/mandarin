@@ -2,6 +2,58 @@
 
 Nowe wpisy dodajemy **na górze, tuż pod tym opisem**. Każdy wpis: data i tytuł, a w nim *co zmienione → na co → dlaczego → które pliki*. Zasady: `README.md` §4.
 
+## 2026-12-13 — 0.5.2: import ze zdjęć na PaddleOCR, strony „Key Vocabulary” z PDF, ekran przeglądu
+
+- **Silnik OCR: PaddleOCR (PP-OCRv6 tiny) zamiast Tesseract.** Co: `src/lib/import.js` czyta zdjęcie przez `ppu-paddle-ocr` + `onnxruntime-web` (wersja tylko-wasm, 15 MB zamiast 30 MB); modele (6 MB) w `public/ocr/`, runtime w `dist/assets/` — wszystko z naszego serwera, nie z CDN; po pierwszym imporcie działa offline (cache `import`). Tesseract usunięty z projektu. Dlaczego: pomiar na 4 stronach podręcznika — Tesseract 17/26 słów, PaddleOCR 71/71 wierszy (wszystkie hanzi odczytane bezbłędnie, ok. 1 s na stronę). Pliki: `src/lib/import.js`, `public/ocr/*`, `vite.config.js` (alias `onnxruntime-web` → `/wasm`, osobny chunk `ocr-*`, cache), `public/.htaccess` (`.wasm`), `package.json`.
+- **Nowe dopasowanie wierszy.** Co: wiersz = hanzi + pinyin nad nim + angielski po prawej aż do następnej kolumny (także w 2 liniach); etykiety n./v./adj. pomijane; „…” łączy frazę (和…比); kolejność z książki (kolumna po kolumnie); pojedynczy znak z tłumaczeniem lub pinyinem jest zaznaczony, bez nich pomijany; małe zdjęcia są powiększane przed OCR. Dlaczego: angielski z drugiej kolumny wpadał do pierwszej, „n.” zamieniało się w 队. Pliki: `src/lib/import.js`, `tests/import.test.js` (prawdziwy wynik OCR strony jako test).
+- **PDF: tylko strony „Key Vocabulary”, bez „Study Boost”.** Co: cały podręcznik może być jednym plikiem; czytane są strony z nagłówkiem „Key Vocabulary”, a na nich tekst powyżej „Study Boost”. Skan bez tekstu przechodzi przez OCR. Dlaczego: podręcznik ma 163 strony, a słówka tylko na niektórych. Plik: `src/lib/import.js`.
+- **Ekran przeglądu.** Co: „N words found · X to check”, sekcje **To check** (niepewne / spoza słownika: Combine z częściami, podobne słowa tylko gdy angielski się zgadza, Search → pinyin w zakładce Type) i **Ready**, przycisk „Add N words” przyklejony na dole. Lista zostaje przy przechodzeniu do Combine/Search i z powrotem. Dlaczego: żaden wiersz nie może zniknąć bez śladu; poprawka jednym tapnięciem. Pliki: `src/ui/ImportWords.svelte`, `src/ui/AddWords.svelte`, `src/ui/PinyinInput.svelte` (`start`), `src/styles/icons.js` (`search`).
+- Wynik na przykładach: `example.png` 26/26, `example-2.png` 12/12, `example-4.pdf` 17/17 — od razu zaznaczone; `example-3.png` 13/16 od razu + 3 frazy spoza słownika (天阴, 天晴, 和…比) przez Combine. Błędnie zaznaczonych: 0.
+- Dokumenty: `README.md` (źródła danych), `docs/koncepcja-projektu.md` §6.3, `docs/DECYZJE.md`, `docs/STRUKTURA.md`, `docs/LESSONS-LEARNED.md` (23, 25, 28), `docs/pomysly-na-pozniej.md` (punkt „Import” zrobiony), `.claude/launch.json` (podgląd builda).
+
+## 2026-12-13 — 0.5.1: gwiazdka zamiast „Active”, krótsze przytrzymanie, bez numerów
+
+- Aktywna lekcja: czerwona gwiazdka przed tytułem zamiast kropki z napisem „ACTIVE”; w trybie zmiany kolejności gwiazdka (pusta / wypełniona) zamiast kółka. Dlaczego: minimalistyczne i od razu zrozumiałe. Pliki: `src/ui/LessonCard.svelte`, `src/ui/LessonReorder.svelte`, `src/styles/icons.js` (`star`, `star-on`).
+- Przytrzymanie: 0,8 s zamiast 2 s (`LESSON_LIST.holdMs`). Dlaczego: 2 s to za długo; iOS używa ok. 0,5 s. Plik: `src/lib/lessons.js`.
+- Numery lekcji (01, 02…) usunięte z listy i z trybu zmiany kolejności — niepotrzebne. Pliki: `src/ui/Lessons.svelte`, `src/ui/LessonCard.svelte`, `src/ui/LessonReorder.svelte`.
+- Dokumenty: `docs/koncepcja-projektu.md` §6.2, `docs/DECYZJE.md`, `README.md` (bez wzmianki o 0.5 w Roadmapie), `package.json`.
+
+## 2026-12-13 — 0.5.0: aktywna lekcja, zmiana kolejności, czytelna lista lekcji (Roadmap #1)
+
+**Co → na co → dlaczego.** Ekran główny pokazywał wszystkie lekcje jedna pod drugą, każdą z chipami słów; przy 20–50 lekcjach lista była nieczytelna, a bieżąca lekcja ginęła.
+- **Aktywna lekcja:** zawsze na górze, rozwinięta, z czerwonym znacznikiem „● Active”. Domyślnie najnowsza; nowa lekcja trafia na górę i staje się aktywna.
+- **Lista:** pod aktywną 3 lekcje zwinięte (numer, tytuł, procent, pasek, strzałka rozwijania), reszta za „Show all lessons (N more)”. Karta ma 3 poziomy: zwinięta → chipy → szczegóły.
+- **Tryb zmiany kolejności:** przytrzymanie lekcji przez 2 s (podczas trzymania karta lekko się zapada, a wzdłuż dołu rośnie czerwona linia; ruch palca = przewijanie, anuluje) albo „Reorder lessons” w menu. W trybie: nagłówek z instrukcją, lekcje lekko się kołyszą (jak na iOS), uchwyt ≡ do przeciągania (lista sama się przewija przy krawędzi), kółko wybiera aktywną lekcję (tylko jedną), na dole „Cancel” i „Save order” zasłaniające zakładki. Nic się nie zapisuje przed „Save order”.
+- **Dane:** `db.layout = { order, active, t }`, łączone przy synchronizacji (nowsze wygrywa); stare zapisy bez `layout` działają (lekcje w dotychczasowej kolejności, nowe na górze).
+
+**Sprawdzone:** testy 89/89 (nowe: kolejność, aktywna, podział listy, `move`, synchronizacja `layout`), check, build; w przeglądarce 375×812 z 11 lekcjami: aktywna + 3 zwinięte + „Show all (7 more)”, rozwijanie, przytrzymanie (przewinięcie anuluje, 2 s otwiera tryb), przeciąganie myszą (Class 25 z 03 na 06), wybór aktywnej, zapis i widok po zapisie, nowa lekcja na górze jako aktywna, oba motywy. Nie sprawdzone na iPhonie: przytrzymanie i przeciąganie palcem.
+
+**Pliki:** nowe `src/lib/lessons.js`, `src/lib/press.js`, `src/ui/LessonCard.svelte`, `src/ui/LessonReorder.svelte`, `tests/lessons.test.js`; zmienione `src/ui/Lessons.svelte`, `src/lib/store.svelte.js`, `src/lib/merge.js`, `src/styles/motion.css` (`jiggle`), `src/styles/icons.js` (`grip`), `tests/merge.test.js`, `README.md`, `docs/koncepcja-projektu.md`, `docs/DECYZJE.md`, `docs/STRUKTURA.md`, `docs/pomysly-na-pozniej.md`, `docs/AUDYT.md`, `docs/LESSONS-LEARNED.md`, `package.json`.
+
+## 2026-12-13 — 0.4.5: cała warstwa wizualna w `src/styles/`, nowe reguły check
+
+**Co → na co → dlaczego.** Wygląd był rozłożony na 4 pliki w 2 folderach (`src/theme.css`, `src/motion.css`, `src/lib/motion.js`, `src/lib/icons.js`). Teraz jest jeden folder ze spisem treści, który schodzi od obszaru do pojedynczego pliku, tak jak reszta projektu (prośba użytkownika: kategoria → podkategoria → plik).
+- `src/styles/index.css`: spis treści, importuje pliki w kolejności; jedyny import stylów w `src/main.js`.
+- `theme.css` podzielony na `colours.css` (3 bloki: wspólne, Pearl, Obsidian), `typography.css`, `shape.css`, `base.css`, `components.css`, `holo.css`.
+- Tempo ruchu przeniesione do CSS (`motion.css`, `--t-*`); `src/styles/motion.js` tylko je odczytuje dla przejść Svelte, więc CSS i JS nie mogą się rozjechać. `applyMotion()` usunięte.
+- `icons.js` i `motion.js` przeniesione z `src/lib/` do `src/styles/`; `src/lib/` to teraz tylko logika.
+- Promienie zaokrągleń: skala `--r-tiny` … `--r-lg` w `shape.css` zamiast 29 wartości wpisanych w komponentach. Widoczne różnice: wiersze Library 14 → 12 px, kwadraty dni w Progress i klawisze klawiatury 8 → 6 px, karta maestrii 22 → 24 px; paski postępu dostały `--pill` (wygląd bez zmian).
+- Baner „Create an account”: zapis daty zamknięcia przeniesiony z `Today.svelte` do `app.svelte.js` (`dismissNudge`), bo ekrany nie dotykają `localStorage`.
+- `scripts/check.js` podzielony na reguły w `scripts/check/` (`style.js`, `code.js`, `docs.js`, `util.js`). Nowe reguły: `themes` (Pearl i Obsidian ustawiają te same zmienne), `shape` (promienie tylko z `shape.css`), `styles` (CSS tylko w `src/styles/`, każdy plik wpisany w `index.css`), `platform` (wibracje, dźwięki efektów, nagrania, aktualizacje i sieć mają po jednym pliku; ekrany bez `localStorage`).
+- README §3: tabela źródeł prawdy podzielona na obszary (Wygląd, Nauka, Gamifikacja, Treści, Dane użytkownika i serwer, Platforma, Dokumentacja); wierszy bez strażnika jest 5 zamiast 7, „przegląd” 4 zamiast 7, a reguł `check` 23 wiersze zamiast 13.
+
+**Sprawdzone:** check (także celowe naruszenia każdej nowej reguły), testy 80/80, build; w przeglądarce porównanie stylów obliczonych każdego elementu przed i po na 7 ekranach w obu motywach: kolory, fonty, cienie, animacje i czasy przejść identyczne, różnią się tylko opisane promienie.
+
+**Pliki:** `src/styles/*` (nowe i przeniesione), `src/main.js`, `src/lib/app.svelte.js`, `src/lib/fx.js`, 18 komponentów w `src/ui/` (promienie, importy), `src/ui/Today.svelte`, `scripts/check.js`, `scripts/check/*`, `README.md`, `docs/STRUKTURA.md`, `docs/koncepcja-projektu.md`, `docs/DECYZJE.md`, `docs/LESSONS-LEARNED.md`, prototypy (ścieżka w komentarzu), `package.json`.
+
+## 2026-12-13 — dokumentacja: Roadmap z opisami, linki, LESSONS-LEARNED jako lista wniosków
+
+- Roadmap w README: trzecia kolumna „O co chodzi” (jedno zdanie na kamień milowy). `check` porównuje tylko nazwy kamieni z nagłówkami w pomysłach. Pliki: `README.md`, `scripts/check.js`.
+- Pomysły na później: z tabeli usunięte dwa tematy, które są już w Roadmapie (0.9, 0.10); doszedł znany błąd brzegowy (biblioteka z 1 słowem), przeniesiony z LESSONS-LEARNED. Plik: `docs/pomysly-na-pozniej.md`.
+- README → Dokumenty: nazwy plików są linkami; `check` sprawdza, czy linki w dokumentach prowadzą do istniejących plików. Pliki: `README.md`, `scripts/check.js`.
+- DECYZJE: wartości z kodu zastąpione nazwami stałych (`STREAK_TO_UNLOCK`, `WRITE_MISTAKE_SHARE`, `SEALS`), doprecyzowana klawiatura, nowa decyzja o zgłoszeniach. Plik: `docs/DECYZJE.md`.
+- LESSONS-LEARNED: ok. 90 wpisów w porządku dat → 40 zasad w jednej numerowanej liście, od najważniejszych (proces, telefon, nauka, dane, wygląd, Svelte); szczegóły napraw zostają w CHANGELOG. Nowa zasada dopisywania i reguła `logs` (data „Ostatnia aktualizacja”). Pliki: `docs/LESSONS-LEARNED.md`, `README.md` §4, `docs/STRUKTURA.md`, `scripts/check.js`.
+
 ## 2026-12-13 — 0.4.4: audyt zgodności, jedno źródło dla ustawień, trybów, nagród i ruchu, Roadmap
 
 Pełna lista znalezisk i ocena: `docs/AUDYT.md` (Audyt 1).

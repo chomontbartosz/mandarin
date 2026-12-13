@@ -1,5 +1,5 @@
 <script>
-  import { MOTION } from '../lib/motion.js';
+  import { MOTION } from '../styles/motion.js';
   import { slide } from 'svelte/transition';
   import Icon from './Icon.svelte';
   /** Small dismissible card above the home buttons (last session, account nudge). */

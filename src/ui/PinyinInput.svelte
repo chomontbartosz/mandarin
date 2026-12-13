@@ -1,4 +1,5 @@
 <script>
+  import { untrack } from 'svelte';
   import { app } from '../lib/app.svelte.js';
   import { db } from '../lib/store.svelte.js';
   import { search, readings, hanziCandidates } from '../lib/dict.js';
@@ -15,10 +16,10 @@
    */
   let {
     mode = 'word', within = null, added = new Set(), answer = null,
-    onpick = null, onsubmit = null, placeholder = 'Type pinyin…', autofocus = false, disabled = false,
+    onpick = null, onsubmit = null, placeholder = 'Type pinyin…', autofocus = false, disabled = false, start = '',
   } = $props();
 
-  let q = $state('');
+  let q = $state(untrack(() => start)); // start: text to search for (e.g. a row from Import), set once
   let tone = $state(null);   // chosen reading (word / hanzi mode)
   let picked = $state(null); // syllable tapped in "Tone for" (pinyin mode); null = first one without a tone
   let input, wrap;

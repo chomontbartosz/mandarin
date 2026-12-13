@@ -46,6 +46,6 @@
   .tiles { display: flex; flex-direction: column; gap: 8px; }
   .tile { width: 100%; display: flex; gap: 14px; align-items: center; text-align: left; padding: 12px 14px; border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); color: var(--ink); }
   .story { margin-bottom: 8px; }
-  .ic { width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); }
+  .ic { width: 40px; height: 40px; flex: none; border-radius: var(--r-md); display: grid; place-items: center; background: var(--surface-2); }
   h3 { margin: 22px 0 8px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2); }
 </style>

@@ -1,0 +1,32 @@
+/* ─────────────────────────────────────────────────────────────
+   HOLO — the achievement layer (koncepcja §11.2): holo cards, mastered words, rusty mastery.
+   Palette: colours.css (block 1) · movement: motion.css (holo-spin, holo-shine) · finger tracking: src/lib/fx.js
+   ───────────────────────────────────────────────────────────── */
+.holo {
+  position: relative; isolation: isolate; overflow: hidden; color: var(--on-holo);
+  background: var(--holo-bg, var(--holo)) !important; /* wins over component backgrounds */
+  animation: holo-spin 9s linear infinite;
+}
+.holo rt { color: var(--on-holo-2); }
+.holo::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(115deg, transparent 20%, var(--shine) 45%, transparent 60%);
+  background-size: 250% 250%; mix-blend-mode: soft-light; animation: holo-shine 6s ease-in-out infinite;
+}
+.holo::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: 0.55;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), var(--shine), transparent 45%);
+}
+
+/* Mastered word box (chips, rows): soft iridescent fill + crisp iridescent 1.5px frame */
+.mastered-box {
+  border: 1.5px solid transparent; color: var(--on-holo);
+  background: var(--iri-soft) padding-box, var(--iri-strong) border-box !important;
+  box-shadow: 0 4px 14px var(--glow); animation: holo-spin 7s linear infinite;
+}
+.mastered-box rt { color: var(--on-holo-2); }
+:root[data-theme='dark'] .mastered-box, :root[data-theme='dark'] .mastered-box rt { color: var(--ink); }
+/* Rusty mastery: the frame fades to pearl until reviewed */
+.mastered-box.rusty { background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--pearl-edge) border-box !important; box-shadow: none; animation: none; }
+.matte { filter: saturate(0.3); opacity: 0.85; animation: none !important; }
+.matte::before, .matte::after { display: none; }

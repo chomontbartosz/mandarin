@@ -81,7 +81,7 @@
   .cap { margin: 0; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
   .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
   .day { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .day i { width: 100%; aspect-ratio: 1; border-radius: 8px; background: var(--line); }
+  .day i { width: 100%; aspect-ratio: 1; border-radius: var(--r-xs); background: var(--line); }
   .day i.l1 { background: color-mix(in srgb, var(--ink) 22%, var(--line)); }
   .day i.l2 { background: color-mix(in srgb, var(--ink) 45%, var(--line)); }
   .day i.l3 { background: color-mix(in srgb, var(--ink) 72%, var(--line)); }
@@ -96,15 +96,15 @@
   .nums small { font-size: 0.72rem; color: var(--ink-2); }
   .acc { display: grid; grid-template-columns: 22px 78px 1fr 42px; align-items: center; gap: 8px; font-size: 0.9rem; }
   .el { font-family: var(--font-hanzi-display); font-size: 1.1rem; color: var(--c); }
-  .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .bar { height: 6px; border-radius: var(--pill); background: var(--line); overflow: hidden; }
   /* One even fade of the element colour across the filled part (the pastel element gradients wash out at 6px). */
-  .bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 45%, transparent), var(--c)); }
+  .bar i { display: block; height: 100%; border-radius: var(--pill); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 45%, transparent), var(--c)); }
   .pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
   .seals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .seal-card { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 12px 6px; border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); opacity: 0.55; }
   .seal-card.got { opacity: 1; }
   .seal-card b { font-size: 0.8rem; }
   .seal-card small { font-size: 0.68rem; line-height: 1.25; }
-  .stamp-big { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 10px; font-family: var(--font-hanzi-display); font-size: 1.15rem; color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--line); }
+  .stamp-big { display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--r-sm); font-family: var(--font-hanzi-display); font-size: 1.15rem; color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--line); }
   .stamp-big.holo { color: var(--on-holo); box-shadow: none; transform: rotate(-4deg); }
 </style>
