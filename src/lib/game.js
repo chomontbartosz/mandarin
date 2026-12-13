@@ -1,14 +1,14 @@
 // Gamification (koncepcja §12.1): XP, daily goal, streak, this week's view, accuracy, seals 印.
 // Pure functions over the synced state; everything is computed from `days` and `progress`, so it works
 // retroactively and merges between devices without conflicts.
-import { SKILLS, isMastered, unlockedCount } from './quiz.js';
+import { SKILLS, DAY, isMastered, unlockedCount } from './quiz.js';
 
-const DAY = 86400000;
 export const dayKey = (t) => new Date(t).toLocaleDateString('sv'); // YYYY-MM-DD, local time
 
-/** XP per event. `x` = bonus XP from activities outside the skill system (LISTEN, WRITE practice, tone drills). */
+/** XP per event. `x` = bonus XP from activities outside the skill system (Drills, WRITE stroke trainer). */
 export const XP = { ok: 1, unlocks: 5, mastered: 20, texts: 10, x: 1 };
-export const GOALS = [20, 50, 100];
+/** Bonus units (`x`) for writing a character from memory in the WRITE stroke trainer (Drills: `xp` in drills.js). */
+export const TRAINER_XP = 1;
 
 export const dayXP = (d) => (d ? Object.entries(XP).reduce((a, [k, v]) => a + (d[k] ?? 0) * v, 0) : 0);
 export const totalXP = (days) => Object.values(days).reduce((a, d) => a + dayXP(d), 0);
@@ -89,7 +89,7 @@ export const SEALS = [
 export function newSeals(db, textCount, now = Date.now()) {
   const c = counters(db);
   const ctx = {
-    ...c, xp: totalXP(db.days), streak: goalStreak(db.days, db.settings.goal ?? GOALS[0], now),
+    ...c, xp: totalXP(db.days), streak: goalStreak(db.days, db.settings.goal, now),
     textsAll: textCount > 0 && c.texts >= textCount,
     allElements: SKILLS.every((s) => Object.values(db.progress).some((wp) => wp[s.id]?.u)),
   };

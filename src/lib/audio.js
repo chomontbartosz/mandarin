@@ -4,6 +4,9 @@ import { db } from './store.svelte.js';
 import { ttsFile } from './dict.js';
 import { primeSfx } from './fx.js';
 
+/** "Slow" playback (Listen / Slow buttons): rate of recordings and of the system voice. */
+export const SLOW = { recording: 0.75, voice: 0.7 };
+
 let dict = null;
 export const setAudioDict = (d) => (dict = d);
 const base = () => `https://cdn.jsdelivr.net/gh/hugolpz/audio-cmn@${dict.audio}/24k-abr/`;
@@ -46,7 +49,7 @@ export function speak(text, { slow = false, onend = null } = {}) {
   u.lang = 'zh-CN';
   const v = zhVoice();
   if (v) u.voice = v;
-  u.rate = slow ? 0.7 : db.settings.rate;
+  u.rate = slow ? SLOW.voice : db.settings.rate;
   speechSynthesis.speak(u);
 }
 
@@ -70,7 +73,10 @@ function start(a, text, { slow, onend }) {
   a.play().catch(fallback);
 }
 
-/** Play a word: recording if available (slow = 0.75×), otherwise speech synthesis. */
+/** Plays a word a moment after a view appears, so the screen settles first (new question, drill item, word card). */
+export const playSoon = (word) => setTimeout(() => play(word), 250);
+
+/** Play a word: recording if available (slow = SLOW.recording), otherwise speech synthesis. */
 export function play(word, { slow = false, onend = null } = {}) {
   if (!word) return;
   const url = audioUrl(word);
@@ -78,14 +84,14 @@ export function play(word, { slow = false, onend = null } = {}) {
   const a = preloaded.get(url) ?? new Audio(url);
   preloaded.delete(url);
   a.currentTime = 0;
-  a.playbackRate = slow ? 0.75 : 1;
+  a.playbackRate = slow ? SLOW.recording : 1;
   start(a, word.h, { slow, onend });
 }
 
 /** Play a READ line: pre-generated neural recording (npm run tts), else the system voice. */
 export function playLine(textId, i, text, { slow = false, onend = null } = {}) {
   const a = new Audio(`${import.meta.env.BASE_URL}audio/texts/${textId}-${i}.mp3`);
-  a.playbackRate = slow ? 0.75 : db.settings.rate;
+  a.playbackRate = slow ? SLOW.recording : db.settings.rate;
   start(a, text, { slow, onend });
 }
 

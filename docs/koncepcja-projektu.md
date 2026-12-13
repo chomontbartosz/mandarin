@@ -1,7 +1,7 @@
 # Mandarin — koncepcja projektu
 
 > **Co i dlaczego** — cele, ekrany, zasady nauki. Opisuje stan obowiązujący; historia zmian jest w [CHANGELOG.md](CHANGELOG.md), decyzje z datami w [DECYZJE.md](DECYZJE.md).
-> **Dokładne wartości** (kolory, stałe, treści, ikony) są tylko w plikach kodu wskazanych w [README.md](../README.md) — tu ich nie powtarzamy.
+> **Dokładne wartości** (kolory, liczby, opcje, progi, czasy, ikony) i **pełne teksty komunikatów** są tylko w plikach kodu wskazanych w [README.md](../README.md). Tu opisujemy zamysł i podajemy nazwę pliku lub stałej. Nazwy przycisków i ekranów (np. **Next**, **Update now**) służą tylko jako odniesienia.
 > Kod odwołuje się do sekcji tego pliku jako „koncepcja §N” — numeracja jest stała (`npm run check` pilnuje, żeby odwołania prowadziły do istniejących sekcji).
 
 ---
@@ -11,7 +11,7 @@
 - Prosta, **mobile-first** aplikacja (PWA) do nauki chińskiego. UI po angielsku, przy każdym hanzi pinyin.
 - 5 zakładek: **LESSONS 课 · READ 读 · LISTEN 听 · WRITE 写 · LIBRARY 字**.
 - Charakter: spokojna, premium aplikacja w stylu „zen”. Na jej tle **odznaczenia i maestria błyszczą jak holograficzne karty TCG**.
-- Kod: mało plików i zależności, plik ≤ 200 linii, logika (czyste funkcje, testy) oddzielona od UI, wygląd w jednym pliku (`theme.css`).
+- Kod: mało plików i zależności, plik ≤ 200 linii, logika (czyste funkcje, testy) oddzielona od UI, wygląd w `theme.css`, ruch w `motion.css` i `src/lib/motion.js`.
 
 ## 2. Technologia
 
@@ -27,7 +27,7 @@
 
 ## 3. Dane i biblioteki
 
-Lista bibliotek i liczby zasobów: [README.md → Zasoby](../README.md). Zasady:
+Lista bibliotek i liczby zasobów: [README.md → Źródła danych i biblioteki](../README.md). Zasady:
 - **Słownik = HSK + CC-CEDICT.** HSK (ok. 12 tys. słów, poziomy HSK 2.0 i 3.0, częstość) ładuje się od razu; reszta CC-CEDICT (ok. 105 tys.) w tle. Klasyfikatory z CC-CEDICT. Budowa: `npm run data` (szczegóły w `scripts/build-data.js`).
 - **Definicje czyszczone automatycznie** (`scripts/meanings.js`): bez wymowy tajwańskiej, znaczeń tylko tajwańskich/hongkońskich, odsyłaczy i nazwisk.
 - **Każde nagrane słowo ma prawdziwy lub neuronowy głos** (§10). Nagrania słów są w repozytorium.
@@ -67,13 +67,13 @@ Pola umiejętności: `s` seria 0–3, `u` moment odblokowania, `box` pudełko Le
 - Ekrany pomocnicze to **arkusze wysuwane od dołu** (Add words, Learning modes, Settings, karta słowa, Progress).
 
 ### 6.2 LESSONS (ekran główny)
-1. **Powitanie** zależne od pory dnia + zaproszenie z następnym krokiem („4 words waiting for review — tap Practice now.”) + postęp („22 new words to learn · 8 already learned · 5-day streak”; learned = co najmniej 1 żywioł, seria od 2 dni).
-2. **Jeden boks naraz** (zamykany „×”): wynik ostatniej sesji z rekomendacją zależną od wyniku (≥90% wróć jutro, ≥70% jeszcze jedna runda, ≥50% Fix mistakes, mniej → Recognize) albo — bez konta — zachęta do założenia konta (po zamknięciu wraca następnego dnia).
+1. **Powitanie** zależne od pory dnia + zaproszenie z następnym krokiem (powtórki albo nowa lekcja) + postęp (nowe słowa, nauczone, seria dni); nauczone = co najmniej 1 żywioł.
+2. **Jeden boks naraz** (zamykany „×”): wynik ostatniej sesji z rekomendacją zależną od wyniku (im słabszy wynik, tym łatwiejszy następny krok: wróć jutro → jeszcze jedna runda → Fix Mistakes → Recognize) albo — bez konta — zachęta do założenia konta (po zamknięciu wraca następnego dnia).
 3. **QUICK START** (Smart Mix, wszystkie lekcje, wybrane rodzaje pytań) i **CUSTOM SESSION**.
-
-Teksty ekranu głównego (powitanie, zaproszenie, boks po sesji — 16 wariantów w 5 przedziałach wyniku, 15/15 = „Flawless”) są w jednym pliku: `src/lib/messages.js`.
-4. **Karty lekcji** (akordeon): numer, tytuł EN + 中文, procent i pasek postępu, chipy słów z kropkami żywiołów. **Procent lekcji** = średnia słów; słowo: każda z 5 umiejętności daje 1 po odblokowaniu, wcześniej seria/3. Przy 100% pieczęć 精. Rozwinięta: lista słów, Practice this lesson, + Add words, menu (zmień nazwę, usuń).
+4. **Karty lekcji** (akordeon): numer, tytuł EN + 中文, procent i pasek postępu, chipy słów z kropkami żywiołów. **Procent lekcji** = średnia słów; słowo: umiejętność odblokowana liczy się w pełni, nieodblokowana proporcjonalnie do serii (`wordScore` w `src/lib/stats.js`). Przy 100% pieczęć 精. Rozwinięta: lista słów, Practice this lesson, + Add words, menu (zmień nazwę, usuń).
 5. **+ New lesson** na końcu listy i „+” w nagłówku sekcji.
+
+Teksty ekranu głównego i progi rekomendacji: `src/lib/messages.js` (kilka wariantów na każdy przedział wyniku, żeby się nie powtarzały; przy bezbłędnej sesji nigdy „almost”).
 
 Postęp jest **globalny dla słowa** — słowo w dwóch lekcjach ma jeden stan.
 
@@ -90,9 +90,9 @@ Postęp jest **globalny dla słowa** — słowo w dwóch lekcjach ma jeden stan.
 
 | Tryb | Gdzie | Tony | Hanzi |
 |---|---|---|---|
-| `word` | Add words, szukanie w LIBRARY | wymowy ze słownika | hanzi + pinyin + znaczenie, maks. 12; działają inicjały (`nh` → 你好) |
+| `word` | Add words, szukanie w LIBRARY | wymowy ze słownika | hanzi + pinyin + znaczenie (krótka lista); działają inicjały (`nh` → 你好) |
 | `pinyin` | pytanie Pinyin, dyktando | zawsze 5 wariantów (nie zdradza odpowiedzi) | brak |
-| `hanzi` | Listening (wpisywanie), Recall | opcjonalny filtr | bez znaczeń, wg częstości; poprawne hanzi zawsze wśród 8 widocznych |
+| `hanzi` | Listening (wpisywanie), Recall | opcjonalny filtr | bez znaczeń, wg częstości; poprawne hanzi zawsze wśród widocznych |
 
 - **Słowa wielosylabowe:** wpisujesz całe `mifan` i stukasz tylko tony (rząd celuje w pierwszą sylabę bez tonu), pole pokazuje tony na żywo (`mǐ fàn`), ton neutralny jako kropka (`ér ·zi`). Przycisk pokazuje całą odpowiedź („Check ér zi”). Przy sprawdzaniu wpis dzielony ponownie na właściwą liczbę sylab.
 
@@ -106,17 +106,17 @@ Postęp jest **globalny dla słowa** — słowo w dwóch lekcjach ma jeden stan.
 
 ### 6.6 CUSTOM SESSION (arkusz)
 - **Tryby nauki:** Smart Mix (domyślny, z kolejnością odblokowywania; po wybraniu rozwija listę 5 rodzajów pytań do odznaczenia — wybór jest zapamiętany i używa go też Quick start), Recognize (Meaning + Pinyin), Listen, Recall, Write, Fix Mistakes (słabe, zardzewiałe, zaległe).
-- **Zakres:** All lessons albo wybrane lekcje. **Długość:** 10 / 15 / 20 / 30.
+- **Zakres:** All lessons albo wybrane lekcje. **Długość:** do wyboru (opcje i domyślna: `OPTIONS` i `DEFAULT_SETTINGS` w `src/lib/store.svelte.js`).
 
 ### 6.6.1 Drills (ćwiczenia dodatkowe)
 W tym samym arkuszu. **Dają XP, nie zmieniają żywiołów** — algorytm maestrii zostaje czysty.
-- **Match pairs** (5 par hanzi ↔ znaczenie na czas), **Tones** (odsłuch → ton każdej sylaby; karty z konturem tonu na pięciolinii skali Chao), **Fill the gap** (zdanie Tatoeba z luką), **Build the sentence** (kafelki słów w kolejności), **Speed round** (60 s), **Dictation** (słowo ze słuchu → pinyin z tonami).
+- **Match pairs** (pary hanzi ↔ znaczenie na czas), **Tones** (odsłuch → ton każdej sylaby; karty z konturem tonu na pięciolinii skali Chao), **Fill the gap** (zdanie Tatoeba z luką), **Build the sentence** (kafelki słów w kolejności), **Speed round** (runda na czas, `SPEED_SECONDS`), **Dictation** (słowo ze słuchu → pinyin z tonami).
 
 ### 6.7 READ
-- Lista tekstów: tytuł, lekcja, „You know 70% of words” (słowa z Meaning), pieczęć 懂 po zaliczeniu.
+- Lista tekstów: tytuł, lekcja, procent znanych słów (słowa z odblokowanym Meaning; `textKnown` w `src/lib/stats.js`), pieczęć 懂 po zaliczeniu.
 - Czytnik: linie ze słowami w `Hanzi` (pinyin nad znakami), przełączniki Pinyin / Translations, przy linii odsłuch i tłumaczenie, słowa z lekcji podkreślone (holo przy maestrii).
 - Tap na słowo: dymek z pinyinem i znaczeniem; liczy się do `lookups` (wyższy priorytet w Meaning).
-- **Check understanding:** 3 pytania o fabułę; komplet poprawnych odblokowuje tekst (stempel 懂), przy błędzie podpowiedź „See line 3”.
+- **Check understanding:** pytania o fabułę; komplet poprawnych odblokowuje tekst (stempel 懂), przy błędzie podpowiedź, w której linii szukać.
 
 ### 6.7.1 LISTEN
 - **Passive listening:** słowa z biblioteki w pętli, najsłabsze pierwsze (słowo → pauza → wolniej + znaczenie). Bez XP. Na iPhonie działa przy włączonym ekranie.
@@ -125,19 +125,19 @@ W tym samym arkuszu. **Dają XP, nie zmieniają żywiołów** — algorytm maest
 
 ### 6.7.2 WRITE
 - **Write from memory:** sesja umiejętności Writing (odblokowuje 土 Earth).
-- **Stroke trainer:** każdy znak z biblioteki w 3 krokach: Watch → Trace → From memory (+1 XP; dla słów jednoznakowych liczy się też jako poprawna odpowiedź Writing → 土 Earth, maks. 1 punkt serii dziennie; nieudana próba nie szkodzi).
-- **Tolerancja:** znak jest zaliczony, gdy pomyłki dotyczą najwyżej połowy jego kresek (min. 2); pod polem licznik „Slips 1 / 4”.
+- **Stroke trainer:** każdy znak z biblioteki w 3 krokach: Watch → Trace → From memory (bonusowe XP: `TRAINER_XP` w `src/lib/game.js`; dla słów jednoznakowych liczy się też jako poprawna odpowiedź Writing → 土 Earth, maks. 1 punkt serii dziennie; nieudana próba nie szkodzi).
+- **Tolerancja:** znak jest zaliczony, gdy pomyłki dotyczą najwyżej części jego kresek (`WRITE_MISTAKE_SHARE`, `writeAllowance` w `src/lib/quiz.js`) — kciuk jest gruby; pod polem licznik pomyłek.
 - Pole to **田字格**; rysowanie nie przewija strony.
 
 ### 6.8 LIBRARY
-- Tylko słowa z lekcji. Licznik `30 words · 4 mastered · 6 to review`.
+- Tylko słowa z lekcji. Licznik słów, maestrii i słów do powtórki (do powtórki: `needsReview`, kolejność „Weakest/Strongest first”: `wordStrength` — oba w `src/lib/stats.js`).
 - Wyszukiwarka (`PinyinInput: word` + angielskie znaczenia). Sortowanie: Weakest first · Strongest first · Lesson · HSK · A–Z. Filtry: All · Mastered · To review · New.
-- **Karta słowa:** hanzi, pinyin, Listen / Slow, znaczenia, HSK, animacja kresek, **5 odznak żywiołów** z pipsami serii i terminem powtórki, Practice this word; **Measure word**, **Characters** (budowa znaku), **Examples** (do 3 zdań Tatoeba) — tylko w karcie, nigdy w trakcie nauki; **Report a problem** (brak audio, złe audio, pinyin, znaczenie, inne → kolejka na urządzeniu → `api.php`, tabela `reports`; odczyt z kluczem `admin_key`).
+- **Karta słowa:** hanzi, pinyin, Listen / Slow, znaczenia, HSK, animacja kresek, **5 odznak żywiołów** z pipsami serii i terminem powtórki, Practice this word; **Measure word**, **Characters** (budowa znaku), **Examples** (zdania Tatoeba) — tylko w karcie, nigdy w trakcie nauki; **Report a problem** (brak audio, złe audio, pinyin, znaczenie, inne → kolejka na urządzeniu → `api.php`, tabela `reports`; odczyt z kluczem `admin_key`).
 
 ### 6.9 Settings
-**Aktualizacje:** aplikacja sprawdza nową wersję przy każdym powrocie na ekran i co 30 min; gdy jest gotowa — czerwona kropka na ikonie ustawień i u góry Settings „New version available · Update now” (bez automatycznego przeładowania, które przerwałoby sesję). Na dole numer wersji.
+**Aktualizacje:** aplikacja sprawdza nową wersję przy każdym powrocie na ekran i regularnie w tle (`src/lib/update.js`); gdy jest gotowa — czerwona kropka na ikonie ustawień i u góry Settings komunikat z przyciskiem **Update now** (bez automatycznego przeładowania, które przerwałoby sesję). Na dole numer wersji.
 
-Expert mode, długość sesji, cel dzienny (20/50/100 XP), motyw (Auto / Pearl / Obsidian), dźwięki, wibracje, tempo głosu, klawiatura, konto, kopia zapasowa JSON, About & licenses, reset postępu.
+Expert mode, długość sesji i cel dzienny XP (opcje: `OPTIONS`), motyw (Auto / Pearl / Obsidian), dźwięki, wibracje, tempo głosu, klawiatura, konto, kopia zapasowa JSON, About & licenses, reset postępu.
 
 ### 6.10 Komponent `Hanzi` i pinyin
 - `<ruby>你<rt>nǐ</rt>好<rt>hǎo</rt></ruby>` — sylaba nad każdym znakiem.
@@ -167,15 +167,15 @@ Para **(słowo, umiejętność)** z własnym stanem (§5.2).
 
 ### 8.3 Seria i odblokowanie
 - Poprawna odpowiedź w pełnej formie: `ok++`, `lapse *= 0.5`, `s++` — **maks. 1 punkt serii na sesję**.
-- Błąd: `s = 0`, `lapse += 1`, `bad++`; odblokowany element **rdzewieje** (box − 2, powtórka jutro). **Odblokowania nigdy nie tracimy.**
-- `s` = 3 → odblokowanie i celebracja. **Trzeci punkt wymaga pełnej formy** (wpisywania tam, gdzie istnieje).
+- Błąd: `s = 0`, `lapse += 1`, `bad++`; odblokowany element **rdzewieje** (pudełko w dół, szybka powtórka). **Odblokowania nigdy nie tracimy.**
+- `s` = `STREAK_TO_UNLOCK` → odblokowanie i celebracja. **Ostatni punkt wymaga pełnej formy** (wpisywania tam, gdzie istnieje).
 - Powtórka odblokowanego: dobrze → box + 1 i dłuższy interwał, rdza znika; źle → rdza.
 
 ### 8.4 Budowanie sesji (N pytań)
 1. Pula par z zakresu i trybu; w Smart Mix umiejętność *k* dostępna po pierwszym trafieniu *k−1*.
 2. Koszyki: **A** powtórki (zaległe, w tym rdza) · **B** słabe · **C** w nauce (bliżej odblokowania = częściej) · **D** nowe (limit na sesję) · **E** wypełniacz. Bonus dla Meaning słów sprawdzanych w READ.
 3. Losowanie ważone bez zwracania; każda para raz na sesję (poza ponowieniami).
-4. Słabe słowo w 60% przypadków dostaje łatwiejszą umiejętność.
+4. Słabe słowo często dostaje łatwiejszą umiejętność.
 5. Kolejność: nigdy to samo słowo dwa razy pod rząd, od łatwych do trudnych, karta nowego słowa → 1–2 inne pytania → pytanie o nowe słowo, **ostatnie pytanie łatwe**.
 
 ### 8.5 Adaptacja w trakcie sesji
@@ -190,13 +190,13 @@ Para **(słowo, umiejętność)** z własnym stanem (§5.2).
 
 ## 9. Ocena odpowiedzi
 - Normalizacja pinyinu: małe litery, bez spacji, `v`/`u:` → `ü`, cyfry ↔ znaki, ton neutralny = bez znaku / 5 / 0.
-- Pinyin poprawny = zgodny ze słownikiem (tony cytatowe); 一 i 不 także po zmianie tonu. Dobre sylaby ze złym tonem = błąd z komunikatem „Almost — check the tone”.
+- Pinyin poprawny = zgodny ze słownikiem (tony cytatowe); 一 i 不 także po zmianie tonu. Dobre sylaby ze złym tonem = błąd z komunikatem o tonie.
 - Hanzi: zgodność ID słowa; homofon = błąd z pokazaniem jego znaczenia.
 
 ## 10. Audio (`src/lib/audio.js`)
 - **Kolejność źródeł:** nagranie audio-cmn (CDN) → nasze nagranie neuronowe (serwer) → nagranie sylaby (pojedynczy znak) → głos systemu. **Nie sklejamy sylab** (zmiany tonów brzmiałyby źle).
 - Zdania READ: nagrania neuronowe, osobny głos dla postaci. Zdania przykładowe: głos systemu.
-- Wolne tempo: nagrania ×0,75, syntezator 0,7. Domyślne tempo w Settings.
+- Wolne tempo: wolniejsze nagranie i syntezator (`SLOW` w `src/lib/audio.js`). Domyślne tempo w Settings.
 - Service worker cache'uje odtworzone nagrania (offline).
 - **Dźwięki efektów w Web Audio, bez plików:** poprawna — dwudźwięk; odblokowanie — skala pentatoniczna; maestria — glissando + „tuk” stempla; błąd — cichy niski ton.
 
@@ -213,7 +213,9 @@ Tło jest spokojne, żeby osiągnięcia mocno się wyróżniały.
 - **Gradienty żywiołów** (pastelowe, opalizujące) — odznaki. **Klejnoty żywiołów** (kropki, pipsy) — nasycone, ostre. **Maestria** — tęczowy conic-gradient, diamentowe kropki.
 - `.holo`: conic-gradient + przesuwający się błysk + nakładka blend + błysk podążający za palcem (`--mx`/`--my`). Na holo tekst i ikony zawsze ciemne (`--on-holo`).
 
-## 12. Maestria i mikrointerakcje (`src/lib/fx.js`, `src/lib/haptics.js`)
+## 12. Maestria i mikrointerakcje
+
+Kto za co odpowiada: **kiedy i jak świętujemy** (tekst toastu, dźwięk + wibracja, moment maestrii, opóźnienia) — `src/lib/rewards.js`; **dźwięki, iskry, holo** — `src/lib/fx.js`; **wibracje** — `src/lib/haptics.js`; **tempo ruchu** — `src/lib/motion.js`; **animacje (keyframes)** — `src/motion.css`.
 
 | Stan kropki | Wygląd |
 |---|---|
@@ -229,7 +231,7 @@ Tło jest spokojne, żeby osiągnięcia mocno się wyróżniały.
 |---|---|---|
 | Poprawna | błysk holo na opcji, ✓ | dwudźwięk, krótka wibracja |
 | Błąd | drgnięcie, czerwona obwódka, poprawna opcja podświetlona | niski ton |
-| Odblokowanie | odznaka obraca się na stronę holo, iskry, toast „水 Water unlocked” | pentatonika, wibracja |
+| Odblokowanie | odznaka obraca się na stronę holo, iskry, toast z nazwą żywiołu | pentatonika, wibracja |
 | Maestria | pełnoekranowy moment: halo, iskry, karta holo, spada pieczęć 精 | glissando + „tuk”, wibracja |
 | Tekst zaliczony | stempel 懂 | „tuk”, wibracja |
 
@@ -239,14 +241,14 @@ Tło jest spokojne, żeby osiągnięcia mocno się wyróżniały.
 ### 12.1 Gamifikacja (`src/lib/game.js`)
 Liczona z `days` i `progress` — działa wstecz i łączy się między urządzeniami.
 - **XP:** poprawna odpowiedź, odblokowanie, maestria, zaliczony tekst, ćwiczenia spoza żywiołów (wartości w `XP`).
-- **Cel dzienny** (20 / 50 / 100 XP): **odznaka-klejnot w nagłówku** wypełnia się tuszem od dołu, po osiągnięciu celu staje się holo; w sesji toast „Daily goal reached”. Dzień z celem dostaje `g: 1`.
+- **Cel dzienny** (do wyboru w Settings): **odznaka-klejnot w nagłówku** wypełnia się tuszem od dołu, po osiągnięciu celu staje się holo; po osiągnięciu toast — w każdym miejscu, gdzie zdobywa się XP (sesja, Drills, WRITE, READ). Dzień z celem dostaje `g: 1`.
 - **Seria:** dni z rzędu z celem; dziś liczy się po osiągnięciu celu; opuszczony dzień kończy serię (bez mrożenia).
 - **Progress** (tap w odznakę): duża odznaka i seria; **ten tydzień** (pon–niedz, od poniedziałku od zera): 7 kwadratów aktywności i celność każdej umiejętności; **od początku:** XP, słowa nauczone, żywioły, maestrie; kolekcja 12 pieczęci 印.
 - **Pieczęcie** (lista w `SEALS`): przyznawane na końcu sesji z toastem; zdobyte wstecz — po cichu przy starcie.
 - Bez rankingów i rywalizacji.
 
 ## 13. Treści startowe
-- 3 lekcje × 10 słów HSK 1 (`src/lib/starter.js`) i 3 teksty READ (`src/lib/texts.js`).
+- Lekcje startowe ze słowami HSK 1 (`src/lib/starter.js`) i teksty READ (`src/lib/texts.js`).
 - Każdy tekst to krótka historia z **fabułą i zwrotem akcji**: słowa lekcji + kilka nowych z glosą; pytania sprawdzają zrozumienie fabuły.
 - Pinyin wg konwencji podręcznikowej (zaznaczone zmiany tonu 不/一, bez 3-3). Imiona z glosą „(name)”. Każda postać ma własny głos (`scripts/build-tts.js` → `VOICES`).
 
@@ -254,7 +256,7 @@ Liczona z `days` i `progress` — działa wstecz i łączy się między urządze
 - **Bez konta:** pełna aplikacja offline, dane na urządzeniu. **Konto (opcjonalne):** e-mail + hasło; po zalogowaniu dane z urządzenia łączą się z bazą.
 - Baza: `api/schema.sql` (users, sessions — token na urządzenie, states — JSON stanu, reports). API: `api/api.php` (register, login, logout, state GET/PUT, report, reports dla właściciela).
 - **Bezpieczeństwo:** `password_hash`, token 32 bajty (w bazie tylko SHA-256), prepared statements, limit prób logowania, HTTPS, `config.php` zablokowany, limit rozmiaru danych.
-- **Synchronizacja:** przy starcie i logowaniu pull → merge → push; zmiany push z opóźnieniem 5 s i natychmiast przy zamknięciu lub powrocie online.
+- **Synchronizacja:** przy starcie i logowaniu pull → merge → push; zmiany push z krótkim opóźnieniem i natychmiast przy zamknięciu lub powrocie online.
 - **Merge** (znaczniki `t`): lekcje po `id` (nowszy wygrywa, usunięcia jako tombstone), postęp per (słowo, umiejętność), `days` — maksimum każdego pola, ustawienia — nowszy.
 - Kopia JSON w Settings niezależna od konta. Reset hasła e-mailem — na później.
 - **Hosting:** PHP ≥ 8 z `pdo_mysql`, MySQL/MariaDB, SSL, `.htaccess`, FTP (najlepiej FTPS). Instrukcja wgrania: `docs/DEPLOY.local.md` (tylko lokalnie).

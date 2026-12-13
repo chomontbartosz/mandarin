@@ -77,7 +77,7 @@
   .imp .btn :global(svg) { margin-right: 8px; }
   .hint, .err { margin: 0; font-size: 0.85rem; }
   .err { color: var(--err); }
-  .row { padding: 10px 12px; border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); transition: opacity 0.2s; }
+  .row { padding: 10px 12px; border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); transition: opacity var(--t-base); }
   .row.off { opacity: 0.6; }
   .pick { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
   .pick input { width: 20px; height: 20px; accent-color: var(--ink); flex: none; }

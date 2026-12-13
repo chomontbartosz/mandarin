@@ -1,6 +1,38 @@
 # Mandarin — pomysły na później
 
-> Tylko to, czego **jeszcze nie ma**. Wdrożone rzeczy znikają z tej listy (historia: [CHANGELOG.md](CHANGELOG.md)). Kolejność w grupie = sugerowany priorytet. Dwa najważniejsze tematy są rozpisane pod tabelą.
+> Tylko to, czego **jeszcze nie ma**. Wdrożone rzeczy znikają z tej listy (historia: [CHANGELOG.md](CHANGELOG.md)). Kolejność w grupie = sugerowany priorytet. Na górze szczegóły kamieni milowych z README, niżej pozostałe pomysły i dwa rozpisane tematy (A, B).
+
+## Roadmap — szczegóły kamieni milowych
+
+Lista i kolejność: [README.md → Roadmap](../README.md). Nagłówki poniżej muszą się z nią zgadzać (pilnuje `npm run check`).
+
+### 0.5 — #1: Decluttering overwhelming list of classes by showcasing an „active class”
+Do uzupełnienia.
+
+### 0.6 — #2: Rebuilding core screens (home, lesson recap)
+Do uzupełnienia. Prototypy: `prototypes/home-screen.html`, `prototypes/po-lekcji-2.html`.
+
+### 0.7 — #3: Gamification reinventing (including unlockables)
+Do uzupełnienia.
+
+### 0.8 — #4: Solidifying visual identity
+Do uzupełnienia. Prototypy: `prototypes/01-kolorystyka.html`, `prototypes/02-iridescent.html`.
+
+### 0.9 — #5: New functionality: generating high-quality audio for custom added words
+Do uzupełnienia. Opcje: **sekcja A**.
+
+### 0.10 — #6: New functionality: generating high-quality reading stories for custom added lessons
+Do uzupełnienia. Opcje: **sekcja B**.
+
+### 0.11 — #7: Re-thinking learning experience and content engagement
+Do uzupełnienia.
+
+### 0.12 — #8: Onboarding
+Do uzupełnienia.
+
+---
+
+## Pozostałe pomysły
 
 | Obszar | Pomysł | Uwagi |
 |---|---|---|

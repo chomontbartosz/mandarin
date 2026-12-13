@@ -1,10 +1,10 @@
 <script>
-  import { SKILLS, STREAK_TO_UNLOCK, isMastered, isRusty } from '../lib/quiz.js';
+  import { MOTION } from '../lib/motion.js';
+  import { SKILLS, DAY, STREAK_TO_UNLOCK, isMastered, isRusty } from '../lib/quiz.js';
   import { holoTrack } from '../lib/fx.js';
   /** Element dots (chips, rows) or big badges (word card). Plan §12. */
   let { wp = {}, badges = false } = $props();
 
-  const DAY = 86400000;
   const due = (st) => {
     if (!st?.u) return '';
     if (st.rusty) return 'review now';
@@ -23,7 +23,7 @@
       <div class="badge" style="--holo-bg: var(--{sk.el}); --c: var(--{sk.el}-c)">
         <div class="disc zh-display" class:holo={st?.u} class:matte={st?.rusty} use:holoTrack>{sk.zh}</div>
         <div class="pips">
-          {#each [0, 1, 2] as i}<i class:on={st?.u || (st?.s ?? 0) > i}></i>{/each}
+          {#each { length: STREAK_TO_UNLOCK } as _, i}<i class:on={st?.u || (st?.s ?? 0) > i}></i>{/each}
         </div>
         <small><b>{sk.name}</b><br /><span class="muted">{st?.u ? due(st) : `${st?.s ?? 0}/3`}</span></small>
       </div>
@@ -36,7 +36,7 @@
       <i
         class:gem={st?.u}
         class:rusty={st?.rusty}
-        style:animation-delay="{i * 0.12}s"
+        style:animation-delay="{i * MOTION.stagger}ms"
         style="--holo-bg: var(--{sk.el}); --c: var(--{sk.el}-c); --deg: {fill(st)}deg"
         title="{sk.elName} · {sk.name}"
       ></i>

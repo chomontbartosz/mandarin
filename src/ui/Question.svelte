@@ -1,4 +1,5 @@
 <script>
+  import { MOTION } from '../lib/motion.js';
   import { app, W } from '../lib/app.svelte.js';
   import Icon from './Icon.svelte';
   import AudioButtons from './AudioButtons.svelte';
@@ -6,7 +7,7 @@
   import { SKILL } from '../lib/quiz.js';
   import { checkPinyin, syllablesOf } from '../lib/pinyin.js';
   import { meaningOptions, hanziOptions, pinyinOptions } from '../lib/distractors.js';
-  import { play } from '../lib/audio.js';
+  import { play, playSoon } from '../lib/audio.js';
   import { feel } from '../lib/fx.js';
   import Hanzi from './Hanzi.svelte';
   import PinyinInput from './PinyinInput.svelte';
@@ -36,14 +37,14 @@
   const PROMPT = { meaning: 'What does it mean?', pinyin: 'How is it read?', listening: 'What did you hear?', recall: 'Write it in Chinese', writing: 'Draw it — stroke by stroke' };
   let writer = $state();
 
-  $effect(() => { if (item.skill === 'listening' || item.skill === 'writing') setTimeout(() => play(word), 200); });
+  $effect(() => { if (item.skill === 'listening' || item.skill === 'writing') playSoon(word); });
 
   function finish(r) {
     if (result) return;
     result = r;
     onanswer({ correct: r.correct, hintUsed: hint > 0, dontKnow: !!r.dontKnow });
     if (r.correct) feel.correct();
-    else { feel.wrong(); if (!r.dontKnow) { shaking = true; setTimeout(() => (shaking = false), 260); } }
+    else { feel.wrong(); if (!r.dontKnow) { shaking = true; setTimeout(() => (shaking = false), MOTION.base); } }
   }
 
   const choose = (o) => finish({ correct: o.ok, pick: o.key, other: o.ok ? null : o.w });
@@ -149,18 +150,17 @@
   .options.wide { grid-template-columns: 1fr; }
   .opt {
     position: relative; min-height: 64px; padding: 10px 14px; border-radius: var(--r); background: var(--surface);
-    box-shadow: var(--shadow); font-size: 1rem; transition: background 0.3s, box-shadow 0.3s, opacity 0.3s;
+    box-shadow: var(--shadow); font-size: 1rem; transition: background var(--t-slow), box-shadow var(--t-slow), opacity var(--t-slow);
   }
   .opt.zh { font-size: 1.9rem; font-family: var(--font-hanzi); }
   .opt.right { background: var(--ok-soft); box-shadow: inset 0 0 0 2px var(--ok); }
   .opt.right::after {
     content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
     background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--water-c) 35%, transparent) 45%, color-mix(in srgb, var(--wood-c) 35%, transparent) 55%, transparent 70%);
-    background-size: 250% 100%; animation: sweep 0.5s ease-out forwards;
+    background-size: 250% 100%; animation: answer-sweep 0.5s ease-out forwards;
   }
   .opt.wrong { box-shadow: inset 0 0 0 2px var(--err); background: var(--err-soft); }
   .opt.dim { opacity: 0.45; }
-  @keyframes sweep { from { background-position: 120% 0; } to { background-position: -20% 0; opacity: 0; } }
   kbd { position: absolute; top: 6px; right: 9px; font: 500 0.65rem var(--font-ui); color: var(--platinum); }
   @media (pointer: coarse) { kbd { display: none; } }
   .helpers { display: flex; justify-content: center; gap: 8px; margin-top: 4px; }

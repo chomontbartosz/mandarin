@@ -132,7 +132,6 @@
   main { flex: 1; padding: 8px 16px calc(96px + env(safe-area-inset-bottom)); }
   .center { text-align: center; margin-top: 30vh; }
   .loading { font-size: 3rem; animation: breathe 1.6s ease-in-out infinite; }
-  @keyframes breathe { 50% { opacity: 0.3; } }
   nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; justify-content: center; gap: 8px;
     padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
@@ -141,7 +140,7 @@
   }
   nav button {
     flex: 1; max-width: 150px; display: flex; flex-direction: column; align-items: center; padding: 6px 0;
-    border-radius: var(--r); color: var(--ink-2); transition: color 0.2s, background 0.2s;
+    border-radius: var(--r); color: var(--ink-2); transition: color var(--t-base), background var(--t-base);
   }
   nav button span { font-size: 1.45rem; line-height: 1.2; }
   nav button small { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; }

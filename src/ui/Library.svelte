@@ -2,7 +2,8 @@
   import { db, libraryIds, lessonsOf, activeLessons } from '../lib/store.svelte.js';
   import { app, W } from '../lib/app.svelte.js';
   import { search, readings } from '../lib/dict.js';
-  import { SKILLS, isMastered, isRusty, isDue, isWeak, unlockedCount, lapseNow } from '../lib/quiz.js';
+  import { isMastered, isRusty } from '../lib/quiz.js';
+  import { needsReview, wordStrength } from '../lib/stats.js';
   import Hanzi from './Hanzi.svelte';
   import Elements from './Elements.svelte';
   /** LIBRARY: words from your lessons, search, sort, filter (koncepcja §6.8). */
@@ -14,7 +15,7 @@
   const now = Date.now();
   const ids = $derived(libraryIds().filter((id) => W(id)));
   const within = $derived(new Set(ids));
-  const review = (id) => { const wp = db.progress[id]; return isWeak(wp, now) || SKILLS.some((s) => isDue(wp?.[s.id], now)); };
+  const review = (id) => needsReview(db.progress[id], now);
   const isNew = (id) => !db.seen[id];
 
   const stats = $derived({
@@ -23,11 +24,7 @@
     review: ids.filter(review).length,
   });
 
-  /** Lower = weaker. */
-  const strength = (id) => {
-    const wp = db.progress[id];
-    return unlockedCount(wp) + SKILLS.reduce((a, s) => a + (wp?.[s.id]?.s ?? 0) / 12 - lapseNow(wp?.[s.id], now) / 4, 0) - (isRusty(wp) ? 1 : 0);
-  };
+  const strength = (id) => wordStrength(db.progress[id], now); // lower = weaker
 
   const list = $derived.by(() => {
     let out = q.trim() ? search(app.dict, q, { within, english: true, tone, limit: 9999 }).map((w) => w.id) : [...ids];

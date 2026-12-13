@@ -1,11 +1,12 @@
 <script>
-  import { db, libraryIds } from '../lib/store.svelte.js';
+  import { db, libraryIds, STORAGE } from '../lib/store.svelte.js';
   import { app, setLast, startPractice } from '../lib/app.svelte.js';
   import { today } from '../lib/stats.js';
+  import { MODES } from '../lib/quiz.js';
+  import { dayKey } from '../lib/game.js';
   import { greeting, invite as inviteText, verdict, NUDGE as nudgeText } from '../lib/messages.js';
   import Notice from './Notice.svelte';
   /** Home header: greeting, invitation + progress line, one notice at a time (koncepcja §6.2). */
-  const NUDGE = 'mandarin-banner'; // date the account nudge was last dismissed
 
   const now = Date.now();
   const hello = greeting(new Date().getHours());
@@ -18,12 +19,11 @@
   ].filter(Boolean));
 
   const v = $derived(app.last ? verdict(app.last) : null);
-  const MODE = { fix: 'Fix mistakes', recognize: 'Recognize' };
 
-  const day = () => new Date().toLocaleDateString('sv');
-  let nudgeOff = $state(localStorage.getItem(NUDGE) === day());
+  const day = () => dayKey(Date.now());
+  let nudgeOff = $state(localStorage.getItem(STORAGE.banner) === day()); // the account nudge was dismissed today
   const nudge = $derived(!app.account && !nudgeOff && Object.keys(db.days).length > 0);
-  const closeNudge = () => { nudgeOff = true; localStorage.setItem(NUDGE, day()); };
+  const closeNudge = () => { nudgeOff = true; localStorage.setItem(STORAGE.banner, day()); };
 </script>
 
 <section class="today">
@@ -34,7 +34,7 @@
 
 {#if app.last && v}
   <Notice eyebrow="Last session" title="{v.title} · {app.last.ok} / {app.last.n} correct" text={v.text} onclose={() => setLast(null)}>
-    {#if v.action}<button class="chip on" onclick={() => { setLast(null); startPractice({ mode: v.action }); }}>{MODE[v.action]}</button>{/if}
+    {#if v.action}<button class="chip on" onclick={() => { setLast(null); startPractice({ mode: v.action }); }}>{MODES[v.action].name}</button>{/if}
   </Notice>
 {:else if nudge}
   <Notice text={nudgeText} onclose={closeNudge}>

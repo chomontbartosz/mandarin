@@ -2,6 +2,7 @@
   import { db, libraryIds, lessonById } from '../lib/store.svelte.js';
   import { W } from '../lib/app.svelte.js';
   import { TEXTS } from '../lib/texts.js';
+  import { textKnown } from '../lib/stats.js';
   import { holoTrack } from '../lib/fx.js';
   import Reader from './Reader.svelte';
   /** READ: list of texts with "you know X%" and the 懂 seal (koncepcja §6.7). */
@@ -10,11 +11,7 @@
   /** hanzi → library word id (for highlighting and "known" stats). */
   const byHanzi = $derived(new Map(libraryIds().map((id) => [W(id)?.h, id])));
 
-  function known(t) {
-    const hs = [...new Set(t.lines.flatMap((l) => l.seg.filter((s) => s.length > 1).map((s) => s[0])))];
-    const k = hs.filter((h) => db.progress[byHanzi.get(h)]?.meaning?.u).length;
-    return Math.round((k / hs.length) * 100);
-  }
+  const known = (t) => textKnown(t, (h) => !!db.progress[byHanzi.get(h)]?.meaning?.u);
 </script>
 
 {#if open}

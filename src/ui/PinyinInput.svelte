@@ -155,8 +155,7 @@
   .fake { display: flex; align-items: center; text-align: left; min-height: 52px; }
   .fake.empty span { color: var(--ink-2); }
   .fake.on { box-shadow: inset 0 0 0 1.5px var(--ink); }
-  .caret { flex: none; width: 2px; height: 1.3em; margin: 0 1px; background: var(--ink); animation: blink 1s steps(1) infinite; }
-  @keyframes blink { 50% { opacity: 0; } }
+  .caret { flex: none; width: 2px; height: 1.3em; margin: 0 1px; background: var(--ink); animation: caret-blink 1s steps(1) infinite; }
   .bar { display: flex; flex-direction: column; }
   .idle { margin: 6px 4px; font-size: 0.85rem; color: var(--ink-2); }
 </style>

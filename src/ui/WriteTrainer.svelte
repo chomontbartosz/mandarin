@@ -1,7 +1,8 @@
 <script>
   import { addXP, recordAnswer, libraryIds } from '../lib/store.svelte.js';
-  import { toast, W } from '../lib/app.svelte.js';
-  import { dayKey } from '../lib/game.js';
+  import { W } from '../lib/app.svelte.js';
+  import { dayKey, XP, TRAINER_XP } from '../lib/game.js';
+  import { celebrate, goalReached } from '../lib/rewards.js';
   import { SKILL } from '../lib/quiz.js';
   import { play } from '../lib/audio.js';
   import { feel } from '../lib/fx.js';
@@ -9,8 +10,8 @@
   import Strokes from './Strokes.svelte';
   import WriteChars from './WriteChars.svelte';
   /**
-   * Stroke trainer for one character: watch → trace → from memory (+1 XP). Writing it from memory also counts
-   * as a correct Writing answer for one-character words of the library (土 Earth; max. 1 streak point per day, like a session).
+   * Stroke trainer for one character: watch → trace → from memory (bonus XP). Writing it from memory also counts
+   * as a correct Writing answer for one-character words of the library (the writing element; max. 1 streak point per day, like a session).
    */
   let { char, word, onback, onnext } = $props();
 
@@ -18,16 +19,15 @@
   let step = $state(0), result = $state(null), round = $state(0);
 
   const words = libraryIds().filter((id) => W(id)?.h === char); // one-character words = this character
+  const earned = TRAINER_XP * XP.x + words.length * XP.ok;
+  const el = `${SKILL.writing.zh} ${SKILL.writing.elName}`;
   function done(r) {
     result = r;
     if (step === 2 && r.correct) { // practice ground: only successes count, a failed try does not rust the element
-      for (const id of words) {
-        const ev = recordAnswer(id, 'writing', { correct: true, sess: 'trainer-' + dayKey(Date.now()) });
-        if (ev.unlocked) toast(`${SKILL.writing.zh} ${SKILL.writing.elName} unlocked · ${char}`, { holo: true });
-      }
-    }
-    if (step === 2 && r.correct) { feel.correct(); if (addXP(1)) toast('Daily goal reached', { holo: true }); }
-    else if (!r.correct) feel.wrong();
+      feel.correct();
+      for (const id of words) celebrate(recordAnswer(id, 'writing', { correct: true, sess: 'trainer-' + dayKey(Date.now()) }), id, 'writing', char);
+      if (addXP(TRAINER_XP)) goalReached();
+    } else if (!r.correct) feel.wrong();
   }
   const go = (s) => { step = s; result = null; round++; };
 </script>
@@ -57,7 +57,7 @@
   {#if step === 0}
     <button class="btn big" onclick={() => go(1)}>Trace it</button>
   {:else if result}
-    <p class="res" class:ok={result.correct}>{result.correct ? (step === 2 ? `Written! +1 XP${words.length ? ` · counts for ${SKILL.writing.zh} Earth` : ''}` : 'Good.') : 'Too many slips — try again.'}</p>
+    <p class="res" class:ok={result.correct}>{result.correct ? (step === 2 ? `Written! +${earned} XP${words.length ? ` · counts for ${el}` : ''}` : 'Good.') : 'Too many slips — try again.'}</p>
     <div class="row">
       <button class="btn ghost" onclick={() => go(step)}>Again</button>
       {#if step === 1}<button class="btn" onclick={() => go(2)}>From memory</button>

@@ -4,7 +4,7 @@
   import { SKILL } from '../lib/quiz.js';
   import Icon from './Icon.svelte';
   import WriteTrainer from './WriteTrainer.svelte';
-  /** WRITE tab (koncepcja §6.7.2): write from memory (土 Earth element) + stroke trainer for every character. */
+  /** WRITE tab (koncepcja §6.7.2): write from memory (the writing element, SKILL.writing) + stroke trainer for every character. */
   let open = $state(null); // index into chars
 
   // Unique characters of the library, in library order, each with the first word that contains it.
@@ -26,8 +26,8 @@
   <p class="muted intro">Draw with your finger. Stroke order and direction are checked.</p>
 
   <button class="tile main" onclick={() => startPractice({ words: libraryIds(), mode: 'write', n: db.settings.sessionLen })}>
-    <span class="ic zh-display" style="--c: var(--earth-c)">{SKILL.writing.zh}</span>
-    <span><b>Write from memory</b><br /><small class="muted">Hear it, see the meaning, draw it · unlocks 土 Earth</small><br />
+    <span class="ic zh-display" style="--c: var(--{SKILL.writing.el}-c)">{SKILL.writing.zh}</span>
+    <span><b>Write from memory</b><br /><small class="muted">Hear it, see the meaning, draw it · unlocks {SKILL.writing.zh} {SKILL.writing.elName}</small><br />
       <small class="muted">{earth} / {libraryIds().length} words with Earth</small></span>
   </button>
 

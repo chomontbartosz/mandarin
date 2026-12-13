@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { wordScore, lessonScore, today } from '../src/lib/stats.js';
+import { wordScore, lessonScore, today, needsReview, wordStrength, textKnown } from '../src/lib/stats.js';
 import { greeting, verdict } from '../src/lib/messages.js';
 
-const D = 86400000;
+import { DAY as D } from '../src/lib/quiz.js';
 const NOW = new Date(2026, 11, 11, 20, 0).getTime();
 const key = (t) => new Date(t).toLocaleDateString('sv');
 
@@ -43,5 +43,25 @@ describe('after a session', () => {
     expect(verdict({ ok: 11, n: 15, unlocks: 2 }).text).toContain('2 elements unlocked');
     expect(verdict({ ok: 8, n: 15 }).action).toBe('fix');
     expect(verdict({ ok: 3, n: 15 }).action).toBe('recognize');
+  });
+});
+
+describe('LIBRARY and READ numbers', () => {
+  const NOW = 1_800_000_000_000;
+  it('marks due or freshly missed words for review', () => {
+    expect(needsReview({ meaning: { u: 1, due: NOW - 1 } }, NOW)).toBe(true);
+    expect(needsReview({ meaning: { u: 1, due: NOW + D } }, NOW)).toBe(false);
+    expect(needsReview({ meaning: { lapse: 3, t: NOW } }, NOW)).toBe(true);
+    expect(needsReview(undefined, NOW)).toBe(false);
+  });
+  it('orders words from weakest to strongest', () => {
+    const weak = { meaning: { s: 1 } }, strong = { meaning: { u: 1, s: 3 }, pinyin: { u: 1, s: 3 } };
+    expect(wordStrength(strong, NOW)).toBeGreaterThan(wordStrength(weak, NOW));
+    expect(wordStrength({ meaning: { u: 1, rusty: true } }, NOW)).toBeLessThan(wordStrength({ meaning: { u: 1 } }, NOW));
+  });
+  it('counts the share of known words in a text', () => {
+    const text = { lines: [{ seg: [['你好', 'nǐ hǎo'], ['。'], ['朋友', 'péng you']] }, { seg: [['你好', 'nǐ hǎo']] }] };
+    expect(textKnown(text, (h) => h === '你好')).toBe(50);
+    expect(textKnown({ lines: [] }, () => true)).toBe(0);
   });
 });

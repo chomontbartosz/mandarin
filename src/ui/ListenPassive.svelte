@@ -59,7 +59,7 @@
   .stage { text-align: center; padding: 28px 0 12px; }
   .count { margin: 0; font-variant-numeric: tabular-nums; }
   .h { font-size: clamp(3.2rem, 18vw, 5rem); margin: 18px 0 8px; }
-  .m { min-height: 1.5em; margin: 0; color: var(--ink-2); opacity: 0; transition: opacity 0.4s; }
+  .m { min-height: 1.5em; margin: 0; color: var(--ink-2); opacity: 0; transition: opacity var(--t-slow); }
   .m.on { opacity: 1; }
   .controls { display: flex; justify-content: center; align-items: center; gap: 18px; }
   .play { width: 72px; height: 72px; border-radius: 50%; background: var(--ink); color: var(--bg); box-shadow: var(--shadow); display: grid; place-items: center; }

@@ -1,4 +1,5 @@
 <script>
+  import { MOTION } from '../lib/motion.js';
   import { fly, fade } from 'svelte/transition';
   import Icon from './Icon.svelte';
   /** Bottom sheet (koncepcja §6.1). */
@@ -10,8 +11,8 @@
 <svelte:window onkeydown={key} />
 
 {#if open}
-  <div class="backdrop" transition:fade={{ duration: 180 }} onclick={onclose} aria-hidden="true"></div>
-  <div class="sheet" role="dialog" aria-modal="true" aria-label={title} transition:fly={{ y: 500, duration: 280, opacity: 1 }}>
+  <div class="backdrop" transition:fade={{ duration: MOTION.fast }} onclick={onclose} aria-hidden="true"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label={title} transition:fly={{ y: 500, duration: MOTION.base, opacity: 1 }}>
     <div class="grip"></div>
     <div class="head">
       {#if title}<h2>{title}</h2>{:else}<span></span>{/if}

@@ -8,7 +8,7 @@ export const WEAK = 2;
 export const WRITE_MISTAKE_SHARE = 0.5; // Writing: a character passes with slips on up to half of its strokes (min. 2) — thumbs are thick
 export const WRITE_HINT_AFTER = 3; // Writing: misses on one stroke before Hanzi Writer flashes that stroke
 export const writeAllowance = (strokes) => Math.max(2, Math.ceil(strokes * WRITE_MISTAKE_SHARE));
-const DAY = 86400000;
+export const DAY = 86400000; // ms
 const LAPSE_HALF_LIFE = 14; // days for lapse to fade by half
 
 /** Single source of truth for skills (koncepcja §7). `typed` = has a full typing form. */
@@ -21,9 +21,17 @@ export const SKILLS = [
 ];
 export const SKILL = Object.fromEntries(SKILLS.map((s, i) => [s.id, { ...s, order: i }]));
 const ALL = SKILLS.map((s) => s.id);
-export const MODES = { mix: ALL, recognize: ['meaning', 'pinyin'], listen: ['listening'], recall: ['recall'], write: ['writing'], fix: ALL };
+/** Learning modes (koncepcja §6.6): skills practised + label (icon = id). Order = order in Custom session. */
+export const MODES = {
+  mix: { skills: ALL, name: 'Smart Mix', desc: 'All skills, unlocked in order' },
+  recognize: { skills: ['meaning', 'pinyin'], name: 'Recognize', desc: 'Meaning + Pinyin' },
+  listen: { skills: ['listening'], name: 'Listen', desc: 'Hear it, find the hanzi' },
+  recall: { skills: ['recall'], name: 'Recall', desc: 'From English to hanzi' },
+  write: { skills: ['writing'], name: 'Write', desc: 'Draw the hanzi from memory' },
+  fix: { skills: ALL, name: 'Fix Mistakes', desc: 'Weak, rusty and due words only' },
+};
 /** Skills of a mode, narrowed to the question types chosen in Custom session (empty/null = all). */
-export const modeSkills = (mode, only) => (only?.length ? MODES[mode].filter((s) => only.includes(s)) : MODES[mode]);
+export const modeSkills = (mode, only) => (only?.length ? MODES[mode].skills.filter((s) => only.includes(s)) : MODES[mode].skills);
 
 export const emptySkill = () => ({ s: 0, u: null, box: 0, due: 0, ok: 0, bad: 0, lapse: 0, sess: null, rusty: false, t: 0 });
 
@@ -36,10 +44,7 @@ export const isMastered = (wp) => unlockedCount(wp) === SKILLS.length;
 export const isRusty = (wp) => SKILLS.some((s) => wp?.[s.id]?.rusty);
 export const isDue = (st, now) => !!st?.u && (st.rusty || st.due <= now);
 
-/**
- * Apply one answer to a (word, skill) state. Pure: returns a new state and events.
- * opts: { correct, assisted, full, sess, now }
- */
+/** Apply one answer to a (word, skill) state. Pure: returns a new state and events. opts: { correct, assisted, full, sess, now } */
 export function applyAnswer(prev, { correct, assisted = false, full = true, sess, now }) {
   const st = { ...emptySkill(), ...prev };
   st.lapse = lapseNow(prev, now);
@@ -62,9 +67,7 @@ export function applyAnswer(prev, { correct, assisted = false, full = true, sess
       }
     } else if (st.sess !== sess && !(st.s === STREAK_TO_UNLOCK - 1 && !full)) {
       st.s++; st.sess = sess; ev.streak = true;
-      if (st.s >= STREAK_TO_UNLOCK) {
-        st.u = now; st.box = 0; st.due = now + INTERVALS[0] * DAY; ev.unlocked = true;
-      }
+      if (st.s >= STREAK_TO_UNLOCK) { st.u = now; st.box = 0; st.due = now + INTERVALS[0] * DAY; ev.unlocked = true; }
     }
   }
   st.t = now;

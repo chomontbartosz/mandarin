@@ -1,4 +1,5 @@
 <script>
+  import { MOTION } from '../lib/motion.js';
   import { fade } from 'svelte/transition';
   import AudioButtons from './AudioButtons.svelte';
   import { diffSyllables } from '../lib/pinyin.js';
@@ -23,8 +24,8 @@
 
 <svelte:window onkeydown={key} />
 
-<div class="fb" bind:this={el} class:ok={result.correct} in:fade={{ duration: 120 }}>
-  <span class="stamp seal" class:ok={result.correct}>{result.correct ? '对' : '错'}</span>
+<div class="fb" bind:this={el} class:ok={result.correct} in:fade={{ duration: MOTION.fast }}>
+  <span class="stamp seal stamp-in" class:ok={result.correct}>{result.correct ? '对' : '错'}</span>
   <div class="word">
     <span class="h"><Hanzi h={word.h} p={word.p} always /></span>
     <AudioButtons {word} size="sm" />
@@ -50,10 +51,8 @@
   .fb.ok { background: var(--ok-soft); }
   .stamp {
     position: absolute; top: -14px; right: 14px; width: 44px; height: 44px; font-size: 1.5rem;
-    transform: rotate(-8deg); animation: stamp 0.35s var(--ease-back);
   }
   .stamp.ok { background: var(--ok); }
-  @keyframes stamp { from { transform: scale(1.8) rotate(-8deg); opacity: 0; } }
   .word { display: flex; align-items: center; gap: 8px; }
   .h { font-size: 2rem; }
   .m { margin: 0; color: var(--ink-2); }

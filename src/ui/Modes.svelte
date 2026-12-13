@@ -1,26 +1,19 @@
 <script>
-  import { db, activeLessons, libraryIds, setSetting } from '../lib/store.svelte.js';
-  import { SKILLS } from '../lib/quiz.js';
+  import { db, OPTIONS, activeLessons, libraryIds, setSetting } from '../lib/store.svelte.js';
+  import { SKILLS, MODES, modeSkills } from '../lib/quiz.js';
   import Icon from './Icon.svelte';
-  import { app, startPractice } from '../lib/app.svelte.js';
+  import { startPractice, startDrill } from '../lib/app.svelte.js';
   import { DRILLS } from '../lib/drills.js';
   /** Custom session sheet (koncepcja §6.6): mode (Smart Mix with chosen question types), drills, lessons, length. */
-  const MODES = [
-    { id: 'mix', icon: 'mix', name: 'Smart Mix', desc: 'All skills, unlocked in order' },
-    { id: 'recognize', icon: 'recognize', name: 'Recognize', desc: 'Meaning + Pinyin' },
-    { id: 'listen', icon: 'listen', name: 'Listen', desc: 'Hear it, find the hanzi' },
-    { id: 'recall', icon: 'recall', name: 'Recall', desc: 'From English to hanzi' },
-    { id: 'write', icon: 'write', name: 'Write', desc: 'Draw the hanzi from memory' },
-    { id: 'fix', icon: 'fix', name: 'Fix Mistakes', desc: 'Weak, rusty and due words only' },
-  ];
+  const LIST = Object.entries(MODES).map(([id, m]) => ({ id, icon: id, ...m }));
   let mode = $state('mix');
   let picked = $state(new Set()); // empty = all lessons
   let n = $state(db.settings.sessionLen);
   // Smart Mix question types; remembered (Settings `mixSkills`, null = all) and used by Quick start too.
-  const types = $derived(db.settings.mixSkills ?? SKILLS.map((s) => s.id));
+  const types = $derived(modeSkills('mix', db.settings.mixSkills));
   function toggleType(id) {
-    const next = types.includes(id) ? types.filter((x) => x !== id) : SKILLS.map((s) => s.id).filter((x) => x === id || types.includes(x));
-    if (next.length) setSetting('mixSkills', next.length === SKILLS.length ? null : next);
+    const next = types.includes(id) ? types.filter((x) => x !== id) : MODES.mix.skills.filter((x) => x === id || types.includes(x));
+    if (next.length) setSetting('mixSkills', next.length === MODES.mix.skills.length ? null : next);
   }
 
   function toggle(id) {
@@ -30,13 +23,13 @@
   }
   function start() {
     const words = picked.size ? [...new Set(activeLessons().filter((l) => picked.has(l.id)).flatMap((l) => l.words))] : libraryIds();
-    if (DRILLS.some((d) => d.id === mode)) { app.modes = false; app.drill = { type: mode, words, n, key: Date.now() }; }
+    if (DRILLS.some((d) => d.id === mode)) startDrill(mode, { words, n });
     else startPractice({ words, mode, n });
   }
 </script>
 
 <div class="modes">
-  {#each MODES as m}
+  {#each LIST as m}
     <button class="mode" class:on={mode === m.id} onclick={() => (mode = m.id)} aria-expanded={m.id === 'mix' ? mode === 'mix' : undefined}>
       <span class="ic"><Icon name={m.icon} size={24} /></span>
       <span><b>{m.name}</b><br /><small class="muted">{m.id === 'mix' && types.length < SKILLS.length ? `${types.length} of ${SKILLS.length} question types` : m.desc}</small></span>
@@ -72,7 +65,7 @@
 
   {#if mode !== 'speed'}<h3>Length</h3>
   <div class="chips">
-    {#each [10, 15, 20, 30] as x}
+    {#each OPTIONS.sessionLen as x}
       <button class="chip" class:on={n === x} onclick={() => (n = x)}>{x}</button>
     {/each}
   </div>{/if}

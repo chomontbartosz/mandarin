@@ -1,5 +1,5 @@
 <script>
-  import { play } from '../lib/audio.js';
+  import { play, playSoon } from '../lib/audio.js';
   import { checkPinyin } from '../lib/pinyin.js';
   import Icon from './Icon.svelte';
   import PinyinInput from './PinyinInput.svelte';
@@ -8,7 +8,7 @@
   let { item, onresult, ondone } = $props();
 
   let result = $state(null);
-  $effect(() => { setTimeout(() => play(item.word), 250); });
+  $effect(() => { playSoon(item.word); });
 
   function submit(sylls) {
     const c = checkPinyin(sylls, item.word);

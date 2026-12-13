@@ -48,11 +48,10 @@
   .time { text-align: center; margin: 0 0 10px; font-variant-numeric: tabular-nums; }
   .cols { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; max-width: 560px; margin: 0 auto; width: 100%; }
   .col { display: flex; flex-direction: column; gap: 10px; }
-  .card { min-height: 64px; padding: 8px 10px; border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); color: var(--ink); transition: opacity 0.3s, transform 0.2s, box-shadow 0.2s; }
+  .card { min-height: 64px; padding: 8px 10px; border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); color: var(--ink); transition: opacity var(--t-slow), transform var(--t-base), box-shadow var(--t-base); }
   .card.zh { font-size: 1.5rem; }
   .card.en { font-size: 0.9rem; line-height: 1.25; }
   .card.on { box-shadow: inset 0 0 0 2px var(--ink); transform: scale(1.02); }
   .card.done { opacity: 0.25; box-shadow: inset 0 0 0 2px var(--ok); pointer-events: none; }
-  .card.bad { box-shadow: inset 0 0 0 2px var(--err); animation: shake 0.25s; }
-  @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  .card.bad { box-shadow: inset 0 0 0 2px var(--err); animation: shake var(--t-base); }
 </style>

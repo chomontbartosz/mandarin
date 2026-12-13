@@ -1,4 +1,5 @@
 <script>
+  import { MOTION } from '../lib/motion.js';
   import { slide } from 'svelte/transition';
   import Icon from './Icon.svelte';
   import { db, activeLessons, addLesson, updateLesson, deleteLesson, removeWord } from '../lib/store.svelte.js';
@@ -71,7 +72,7 @@
         {/each}
       </div>
     {:else}
-      <div transition:slide={{ duration: 220 }}>
+      <div transition:slide={{ duration: MOTION.base }}>
         <ul class="rows">
           {#each l.words as id (id)}
             {@const w = W(id)}
@@ -95,7 +96,7 @@
         </div>
         {#if editing === l.id}<button class="chip done" onclick={() => (editing = null)}>Done editing</button>{/if}
         {#if menu === l.id}
-          <div class="menu" transition:slide={{ duration: 150 }}>
+          <div class="menu" transition:slide={{ duration: MOTION.fast }}>
             <button onclick={() => { openForm(l); menu = null; }}>Rename</button>
             <button onclick={() => { editing = l.id; menu = null; }}>Remove words</button>
             <button class="danger" onclick={() => remove(l)}>Delete lesson</button>
@@ -133,7 +134,7 @@
   h3 .zh { font-weight: 400; margin-left: 4px; }
   .small-seal { width: 26px; height: 26px; font-size: 0.95rem; transform: rotate(-6deg); }
   .bar { height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
-  .bar i { display: block; height: 100%; background: var(--ink); border-radius: 4px; transition: width 0.6s var(--ease-back); }
+  .bar i { display: block; height: 100%; background: var(--ink); border-radius: 4px; transition: width var(--t-fill) var(--ease-back); }
   .chips { display: flex; gap: 6px; overflow-x: auto; padding: 0 16px 16px; scrollbar-width: none; }
   .wchip { flex: none; display: flex; flex-direction: column; align-items: center; padding: 2px 10px 8px; border-radius: 12px; background: var(--bg); font-size: 1.25rem; }
   .wchip { border: 1.5px solid transparent; }

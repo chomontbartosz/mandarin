@@ -3,7 +3,8 @@
   import AudioButtons from './AudioButtons.svelte';
   import { W, startPractice } from '../lib/app.svelte.js';
   import { isMastered, isRusty } from '../lib/quiz.js';
-  import { play } from '../lib/audio.js';
+  import { WORD_SESSION } from '../lib/session.js';
+  import { playSoon } from '../lib/audio.js';
   import { holoTrack } from '../lib/fx.js';
   import Hanzi from './Hanzi.svelte';
   import Strokes from './Strokes.svelte';
@@ -17,7 +18,7 @@
   const wp = $derived(db.progress[id]);
   const mastered = $derived(isMastered(wp));
 
-  $effect(() => { if (w) setTimeout(() => play(w), 250); });
+  $effect(() => { if (w) playSoon(w); });
 </script>
 
 {#if w}
@@ -39,7 +40,7 @@
     {:else}
       <Elements {wp} badges />
       <WordExtras word={w} />
-      <button class="btn big" onclick={() => startPractice({ words: [id], n: 5, title: w.h })}>Practice this word</button>
+      <button class="btn big" onclick={() => startPractice({ words: [id], n: WORD_SESSION, title: w.h })}>Practice this word</button>
       <Report word={w} />
     {/if}
   </div>

@@ -1,11 +1,12 @@
 <script>
+  import { MOTION } from '../lib/motion.js';
   import { slide } from 'svelte/transition';
   import Icon from './Icon.svelte';
   /** Small dismissible card above the home buttons (last session, account nudge). */
   let { eyebrow = '', title = '', text, onclose, children } = $props();
 </script>
 
-<div class="notice card" transition:slide={{ duration: 220 }}>
+<div class="notice card" transition:slide={{ duration: MOTION.base }}>
   <div class="body">
     {#if eyebrow}<p class="eyebrow">{eyebrow}</p>{/if}
     {#if title}<p class="title">{title}</p>{/if}

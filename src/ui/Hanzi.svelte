@@ -25,6 +25,6 @@
 
 <style>
   .hz { font-family: var(--font-hanzi); display: inline-block; line-height: 1.9; color: inherit; }
-  button.hz { padding: 0; border-radius: 6px; transition: background 0.15s; }
+  button.hz { padding: 0; border-radius: 6px; transition: background var(--t-fast); }
   ruby { ruby-align: center; }
 </style>

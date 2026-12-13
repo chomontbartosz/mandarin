@@ -67,7 +67,7 @@
   .t { display: flex; flex-direction: column; }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; }
   .lines { display: flex; flex-direction: column; gap: 6px; }
-  .line { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px; border-radius: var(--r); color: var(--ink); transition: background 0.3s, opacity 0.3s; }
+  .line { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px; border-radius: var(--r); color: var(--ink); transition: background var(--t-slow), opacity var(--t-slow); }
   .line.now { background: var(--surface); box-shadow: var(--shadow); }
   .line.past { opacity: 0.55; }
   .who { font-size: 0.8rem; }

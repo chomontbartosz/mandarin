@@ -1,12 +1,12 @@
 <script>
   import { db } from '../lib/store.svelte.js';
-  import { goalStreak, weekDays, weekAccuracy, counters, totalXP, SEALS } from '../lib/game.js';
+  import { goalStreak, weekDays, weekAccuracy, counters, totalXP, SEALS, dayKey } from '../lib/game.js';
   import { SKILLS } from '../lib/quiz.js';
   import { holoTrack } from '../lib/fx.js';
   import GoalBadge from './GoalBadge.svelte';
   import Icon from './Icon.svelte';
   /** Progress sheet (koncepcja §12.1): today's goal, streak, THIS week (resets every Monday), all-time totals, seals 印. */
-  const goal = $derived(db.settings.goal ?? 20);
+  const goal = $derived(db.settings.goal);
   const st = $derived(goalStreak(db.days, goal));
   const week = $derived(weekDays(db.days, goal));
   const acc = $derived(weekAccuracy(db.days));
@@ -63,7 +63,7 @@
         {@const got = db.seals?.[s.id]}
         <div class="seal-card" class:got title={s.text}>
           <span class="stamp-big" class:holo={got} use:holoTrack>{s.zh}</span>
-          <b>{s.name}</b><small class="muted">{got ? fmt(new Date(got).toLocaleDateString('sv')) : s.text}</small>
+          <b>{s.name}</b><small class="muted">{got ? fmt(dayKey(got)) : s.text}</small>
         </div>
       {/each}
     </div>

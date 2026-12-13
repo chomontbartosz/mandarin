@@ -1,7 +1,7 @@
 <script>
   import { untrack } from 'svelte';
   import { db, textDone } from '../lib/store.svelte.js';
-  import { feel } from '../lib/fx.js';
+  import { understood } from '../lib/rewards.js';
   /** "Check understanding": all correct → text unlocked with the 懂 stamp (koncepcja §6.7). */
   let { id, text } = $props();
 
@@ -17,7 +17,8 @@
 
   function check() {
     checked = true;
-    if (allRight && textDone(id)) setTimeout(() => feel.stamp(stampEl), 300);
+    const r = allRight && textDone(id);
+    if (r) understood(stampEl, r);
   }
   function choose(qi, i) {
     answers[qi] = i;
@@ -46,7 +47,7 @@
   {/each}
 
   {#if done && (allRight || !checked)}
-    <div class="stamped" bind:this={stampEl}><span class="seal big">懂</span><span class="accent">Understood</span></div>
+    <div class="stamped" bind:this={stampEl}><span class="seal big stamp-in">懂</span><span class="accent">Understood</span></div>
   {:else}
     <button class="btn" disabled={answers.some((a) => a === null)} onclick={check}>{checked ? 'Try again' : 'Check'}</button>
   {/if}
@@ -61,6 +62,5 @@
   .chip.wrong { background: var(--err-soft); box-shadow: inset 0 0 0 2px var(--err); }
   .see { color: var(--err); display: block; margin-top: 4px; }
   .stamped { display: flex; align-items: center; gap: 14px; justify-content: center; font-size: 1.6rem; }
-  .big { width: 64px; height: 64px; font-size: 2.2rem; transform: rotate(-8deg); animation: stamp 0.45s var(--ease-back); }
-  @keyframes stamp { from { transform: scale(1.8) rotate(-8deg); opacity: 0; } }
+  .big { width: 64px; height: 64px; font-size: 2.2rem; }
 </style>

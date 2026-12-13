@@ -1,6 +1,6 @@
 <script>
-  import { GOALS } from '../lib/game.js';
-  import { db, setSetting, exportJSON, importJSON, resetProgress } from '../lib/store.svelte.js';
+  import { db, OPTIONS, setSetting, exportJSON, importJSON, resetProgress } from '../lib/store.svelte.js';
+  import { dayKey } from '../lib/game.js';
   import { app, toast } from '../lib/app.svelte.js';
   import { register, login, logout, syncNow } from '../lib/sync.js';
   import { installUpdate } from '../lib/update.js';
@@ -21,7 +21,7 @@
   function download() {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([exportJSON()], { type: 'application/json' }));
-    a.download = `mandarin-backup-${new Date().toLocaleDateString('sv')}.json`;
+    a.download = `mandarin-backup-${dayKey(Date.now())}.json`;
     a.click();
   }
   async function upload(e) {
@@ -44,9 +44,9 @@
     <input type="checkbox" checked={db.settings.expert} onchange={(e) => setSetting('expert', e.currentTarget.checked)} /></label>
 
   <div class="block"><span>Default session length</span>
-    <div class="chips">{#each [10, 15, 20, 30] as n}<button class="chip" class:on={db.settings.sessionLen === n} onclick={() => setSetting('sessionLen', n)}>{n}</button>{/each}</div></div>
+    <div class="chips">{#each OPTIONS.sessionLen as n}<button class="chip" class:on={db.settings.sessionLen === n} onclick={() => setSetting('sessionLen', n)}>{n}</button>{/each}</div></div>
   <div class="block"><span>Daily goal <small class="muted">XP per day · 1 XP per correct answer</small></span>
-    <div class="chips">{#each GOALS as n}<button class="chip" class:on={(db.settings.goal ?? 20) === n} onclick={() => setSetting('goal', n)}>{n}</button>{/each}</div></div>
+    <div class="chips">{#each OPTIONS.goal as n}<button class="chip" class:on={db.settings.goal === n} onclick={() => setSetting('goal', n)}>{n}</button>{/each}</div></div>
 
   <div class="block"><span>Theme</span>
     <div class="chips">{#each [['auto', 'Auto'], ['pearl', 'Pearl'], ['obsidian', 'Obsidian']] as [v, l]}<button class="chip" class:on={db.settings.theme === v} onclick={() => setSetting('theme', v)}>{l}</button>{/each}</div></div>
@@ -58,7 +58,7 @@
   <label class="row"><span>Sounds</span><input type="checkbox" checked={db.settings.sfx} onchange={(e) => setSetting('sfx', e.currentTarget.checked)} /></label>
   <label class="row"><span>Haptics</span><input type="checkbox" checked={db.settings.haptics} onchange={(e) => setSetting('haptics', e.currentTarget.checked)} /></label>
   <label class="block"><span>Voice speed <small class="muted">{db.settings.rate.toFixed(2)}×</small></span>
-    <input type="range" min="0.7" max="1" step="0.05" value={db.settings.rate} oninput={(e) => setSetting('rate', Number(e.currentTarget.value))} /></label>
+    <input type="range" {...OPTIONS.rate} value={db.settings.rate} oninput={(e) => setSetting('rate', Number(e.currentTarget.value))} /></label>
 
   <div class="block account">
     <span>Account</span>

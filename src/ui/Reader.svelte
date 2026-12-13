@@ -1,4 +1,5 @@
 <script>
+  import { MOTION } from '../lib/motion.js';
   import { tick } from 'svelte';
   import Icon from './Icon.svelte';
   import { fade } from 'svelte/transition';
@@ -75,7 +76,7 @@
           <button class="icon-btn sm" aria-label="Read line aloud" onclick={() => speakLine(i)}><Icon name="speaker" size={18} /></button>
           <button class="icon-btn sm" aria-label="Show translation" onclick={() => toggleLine(i)}><Icon name="eye" size={18} /></button>
         </div>
-        {#if translations || shown.has(i)}<p class="en" transition:fade={{ duration: 150 }}>{line.en}</p>{/if}
+        {#if translations || shown.has(i)}<p class="en" transition:fade={{ duration: MOTION.fast }}>{line.en}</p>{/if}
       </div>
     {/each}
   </div>
@@ -84,7 +85,7 @@
 </div>
 
 {#if active}
-  <div class="tip" bind:this={tip} transition:fade={{ duration: 120 }}>
+  <div class="tip" bind:this={tip} transition:fade={{ duration: MOTION.fast }}>
     <b>{active.seg[1]}</b><span>{active.seg[2]}</span>
   </div>
 {/if}

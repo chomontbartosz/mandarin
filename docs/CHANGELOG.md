@@ -2,6 +2,30 @@
 
 Nowe wpisy dodajemy **na górze, tuż pod tym opisem**. Każdy wpis: data i tytuł, a w nim *co zmienione → na co → dlaczego → które pliki*. Zasady: `README.md` §4.
 
+## 2026-12-13 — 0.4.4: audyt zgodności, jedno źródło dla ustawień, trybów, nagród i ruchu, Roadmap
+
+Pełna lista znalezisk i ocena: `docs/AUDYT.md` (Audyt 1).
+
+### README i dokumentacja
+- Opis aplikacji: suchy opis techniczny → opis „dla kogo i jak” (wariant B). Plik: `README.md`.
+- Nowa sekcja **Roadmap** (0.5–0.12, w tym #8 Onboarding) nad „1. Dokumenty”; szczegóły kamieni na górze `docs/pomysly-na-pozniej.md`, a `check` pilnuje, żeby obie listy się zgadzały. Pliki: `README.md`, `docs/pomysly-na-pozniej.md`, `scripts/check.js`.
+- Nowy `docs/AUDYT.md`: audyty trzech zasad z oceną; audyt przed każdym kamieniem milowym (README §4).
+- Koncepcja nie powtarza już wartości ani tekstów z kodu (opcje, progi, czasy, „+1 XP”, „60 s”, pełne komunikaty) → opisuje zamysł i wskazuje stałą lub plik; naprawiony odnośnik do README i kolejność listy w §6.2. Plik: `docs/koncepcja-projektu.md`.
+- README §3: usunięte „mrożenie”, nowe wiersze (ruch, nagrody, ustawienia, tryby, klucze `localStorage`, dzień kalendarzowy); DECYZJE: poprawiony wiersz o serii + nowa decyzja; STRUKTURA: `theme.css` we właściwej sekcji, nowe pliki; DEPLOY.local: jedna procedura aktualizacji + tabela kroków jednorazowych.
+
+### Jedno źródło w kodzie
+- Ustawienia: wartość domyślna celu wpisana w 7 miejscach, opcje długości w 2 → `OPTIONS` i `DEFAULT_SETTINGS` (z uzupełnianiem braków przy wczytaniu i synchronizacji). Pliki: `src/lib/store.svelte.js`, `src/lib/game.js`, `src/ui/Settings.svelte`, `src/ui/Modes.svelte`, `src/ui/GoalBadge.svelte`, `src/ui/Progress.svelte`, `src/ui/Summary.svelte`, `src/ui/Practice.svelte`.
+- Tryby nauki: opis w `Modes.svelte`, nazwy w `Today.svelte`, umiejętności w `quiz.js` → jeden `MODES` w `src/lib/quiz.js`.
+- Nagrody: toasty celu i odblokowania w 3 widokach, każdy inny → `src/lib/rewards.js` (nowy). Przy okazji: WRITE pokazuje moment maestrii i wibruje przy odblokowaniu, READ i Drills pokazują osiągnięty cel dzienny. Pliki: `src/ui/Practice.svelte`, `src/ui/WriteTrainer.svelte`, `src/ui/Drill.svelte`, `src/ui/TextQuiz.svelte`, `src/lib/store.svelte.js` (`textDone` zwraca `{ goal }`), `src/lib/game.js` (`TRAINER_XP`).
+- Ruch: 11 animacji w 8 komponentach i czasy w 21 → `src/lib/motion.js` (tempo, krzywa; nowy) i `src/motion.css` (wszystkie `@keyframes`; nowy). Czasy ujednolicone do 4 poziomów (150 / 250 / 400 / 700 ms). Pliki: `src/main.js`, `src/theme.css`, `src/App.svelte` i 22 komponenty w `src/ui/`.
+- Drobniejsze: klucze `localStorage` (`STORAGE`), `DAY` i `dayKey`, tony (`TONES` w `pinyin.js`), pipsy z `STREAK_TO_UNLOCK`, Drills w LISTEN (`listen: true` w `drills.js`), tempo Slow i autoodtwarzanie (`SLOW`, `playSoon` w `audio.js`), długości „Practice this word” i powtórki (`session.js`), nazwa i kolor Earth z `SKILL.writing`. Drills z LISTEN mają teraz ustawioną długość sesji zamiast stałych 10 (`startDrill`), a powtórka błędów po sesji używa wybranych rodzajów pytań.
+- Logika z widoków: siła słowa, „do powtórki” i procent znanych słów tekstu → `src/lib/stats.js` z testami. Pliki: `src/ui/Library.svelte`, `src/ui/Read.svelte`, `tests/stats.test.js`, `tests/quiz.test.js`.
+
+### Strażnicy
+- `npm run check`: nowe reguły `settings`, `motion`, `rewards`, `elements`, `roadmap`; `constants` sprawdza też komponenty i klucz dnia; `logs` obejmuje `docs/AUDYT.md`. Plik: `scripts/check.js`.
+
+- Wersja 0.4.4. Na serwerze zmienia się tylko `dist/` (`api/` bez zmian).
+
 ## 2026-12-12 — 0.4.3: poprawki z testów na iPhonie, Custom session, 2 nowe prototypy
 
 ### Dotyk i formularze

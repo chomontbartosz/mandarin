@@ -23,7 +23,7 @@
 
 <style>
   .audio { display: inline-flex; align-items: center; gap: 10px; }
-  button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: var(--ink); transition: transform 0.15s, background 0.15s; }
+  button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: var(--ink); transition: transform var(--t-fast), background var(--t-fast); }
   button:active { transform: scale(0.95); }
 
   /* md: one capsule split in two equal halves */

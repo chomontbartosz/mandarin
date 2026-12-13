@@ -1,11 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { applyAnswer, buildSession, availableSkills, emptySkill, isMastered, INTERVALS } from '../src/lib/quiz.js';
+import { applyAnswer, buildSession, availableSkills, emptySkill, isMastered, INTERVALS, DAY, MODES, SKILLS } from '../src/lib/quiz.js';
 import { createRun, advance, current, total, formFor, answerMode } from '../src/lib/session.js';
 import { meaningOptions, hanziOptions, pinyinOptions } from '../src/lib/distractors.js';
 import { indexDict, search, hanziCandidates, readings } from '../src/lib/dict.js';
 
-const DAY = 86400000;
 const NOW = Date.UTC(2026, 11, 11);
 const dict = indexDict(JSON.parse(readFileSync(new URL('../public/data/dict.json', import.meta.url))));
 const seeded = (seed = 1) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -144,5 +143,16 @@ describe('dictionary & options', () => {
       const wrong = meaningOptions(rice, { dict, rng: seeded(seed) }).filter((w) => w !== rice);
       for (const w of wrong) expect(w.m[0]).not.toMatch(/^(used in|abbr\. for)|[\u4e00-\u9fff]/);
     }
+  });
+});
+
+describe('modes', () => {
+  it('every mode names real skills and has a label', () => {
+    const ids = SKILLS.map((s) => s.id);
+    for (const m of Object.values(MODES)) {
+      expect(m.name && m.desc).toBeTruthy();
+      expect(m.skills.every((s) => ids.includes(s))).toBe(true);
+    }
+    expect(MODES.mix.skills).toEqual(ids);
   });
 });

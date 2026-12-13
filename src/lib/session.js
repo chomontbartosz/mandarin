@@ -1,6 +1,10 @@
 // Running a practice session (koncepcja §8.5): question forms, retries, keeping N fixed.
 import { RETRY_GAP, modeSkills, SKILL, isWeak } from './quiz.js';
 
+/** Session sizes besides the user's setting: "Practice this word" and the review of mistakes after a session. */
+export const WORD_SESSION = 5;
+export const reviewLength = (words) => Math.min(10, Math.max(5, words * 2));
+
 export function createRun(items, mode = 'mix', only = null) {
   return { items: items.map((x) => ({ ...x })), i: 0, mode, only, retried: new Set(), log: [] };
 }

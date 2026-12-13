@@ -2,8 +2,8 @@
 // Reports are queued on the device and sent to api.php when the server is reachable (no account needed).
 import { call } from './sync.js';
 import { audioUrl } from './audio.js';
+import { STORAGE } from './store.svelte.js';
 
-const KEY = 'mandarin-reports';
 export const REPORT_KINDS = [
   { id: 'audio', label: 'No audio' },
   { id: 'wrongaudio', label: 'Wrong audio' },
@@ -12,8 +12,8 @@ export const REPORT_KINDS = [
   { id: 'other', label: 'Something else' },
 ];
 
-const queue = () => JSON.parse(localStorage.getItem(KEY) || '[]');
-const save = (q) => localStorage.setItem(KEY, JSON.stringify(q));
+const queue = () => JSON.parse(localStorage.getItem(STORAGE.reports) || '[]');
+const save = (q) => localStorage.setItem(STORAGE.reports, JSON.stringify(q));
 
 export async function flushReports() {
   const q = queue();

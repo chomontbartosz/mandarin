@@ -2,10 +2,15 @@
 import { STARTER_LESSONS } from './starter.js';
 import { applyAnswer, isMastered, emptySkill } from './quiz.js';
 import { merge } from './merge.js';
-import { dayXP } from './game.js';
+import { dayXP, dayKey } from './game.js';
 
-const KEY = 'mandarin';
-const DEFAULT_SETTINGS = { expert: false, sessionLen: 15, theme: 'auto', sfx: true, haptics: true, rate: 0.9, keyboard: 'auto', goal: 20, mixSkills: null, t: 0 };
+/** localStorage keys of this app — the only place they are spelled out. `state` is synced; the rest stay on the device. */
+export const STORAGE = { state: 'mandarin', account: 'mandarin-account', last: 'mandarin-last', banner: 'mandarin-banner', reports: 'mandarin-reports' };
+/** Settings: the choices offered (Settings, Custom session) and the defaults — the only place for both. */
+export const OPTIONS = { sessionLen: [10, 15, 20, 30], goal: [20, 50, 100], rate: { min: 0.7, max: 1, step: 0.05 } };
+const DEFAULT_SETTINGS = { expert: false, sessionLen: 15, theme: 'auto', sfx: true, haptics: true, rate: 0.9, keyboard: 'auto', goal: OPTIONS.goal[0], mixSkills: null, t: 0 };
+/** Fills settings missing in older saves or synced states, so views never need their own defaults. */
+const withDefaults = (s) => ({ ...s, settings: { ...DEFAULT_SETTINGS, ...s.settings } });
 
 export function freshState() {
   return {
@@ -18,8 +23,8 @@ export function freshState() {
 
 function load() {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY));
-    if (raw?.v === 1) return { ...freshState(), ...raw, settings: { ...DEFAULT_SETTINGS, ...raw.settings } };
+    const raw = JSON.parse(localStorage.getItem(STORAGE.state));
+    if (raw?.v === 1) return withDefaults({ ...freshState(), ...raw });
   } catch {}
   return freshState();
 }
@@ -35,7 +40,7 @@ $effect.root(() => {
     const json = JSON.stringify(db); // tracks the whole state deeply
     clearTimeout(timer);
     timer = setTimeout(() => {
-      localStorage.setItem(KEY, json);
+      localStorage.setItem(STORAGE.state, json);
       listeners.forEach((fn) => fn());
     }, 300);
   });
@@ -44,12 +49,12 @@ $effect.root(() => {
 export const snapshot = () => $state.snapshot(db);
 export function replaceState(next) {
   for (const k of Object.keys(db)) delete db[k];
-  Object.assign(db, next);
+  Object.assign(db, withDefaults(next));
 }
 export const mergeIn = (remote) => replaceState(merge(snapshot(), remote));
 
 const now = () => Date.now();
-const today = () => new Date().toLocaleDateString('sv'); // YYYY-MM-DD in local time
+const today = () => dayKey(now());
 const uid = () => 'l' + now().toString(36) + Math.random().toString(36).slice(2, 5);
 
 /** Adds to today's counters; returns true when this pushed today's XP over the daily goal (koncepcja §12.1). */
@@ -57,7 +62,7 @@ function bumpDay(field, by = 1) {
   const d = (db.days[today()] ??= { ok: 0, bad: 0, unlocks: 0, mastered: 0, texts: 0, t: 0 });
   d[field] = (d[field] ?? 0) + by;
   d.t = now();
-  if (d.g || dayXP(d) < (db.settings.goal ?? 20)) return false;
+  if (d.g || dayXP(d) < db.settings.goal) return false;
   d.g = 1;
   return true;
 }
@@ -120,11 +125,11 @@ export function recordAnswer(wordId, skill, opts) {
   return { ...ev, mastered, goal };
 }
 
+/** Marks a READ text understood; returns false if it already was, else { goal } (daily goal just reached). */
 export function textDone(textId) {
   if (db.texts[textId]?.done) return false;
   db.texts[textId] = { done: now(), t: now() };
-  bumpDay('texts');
-  return true;
+  return { goal: bumpDay('texts') };
 }
 
 // ── Settings & backup ────────────────────────────────────────

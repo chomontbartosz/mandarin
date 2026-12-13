@@ -1,5 +1,5 @@
 // UI state shared between screens: current tab, open sheets, practice, toasts.
-import { db, libraryIds } from './store.svelte.js';
+import { db, libraryIds, STORAGE } from './store.svelte.js';
 
 class AppState {
   dict = $state.raw(null); // big, read-only → not deeply reactive
@@ -20,9 +20,9 @@ class AppState {
   /** New app version: null | 'ready' (downloaded, waiting) | 'installing' — src/lib/update.js */
   update = $state(null);
   /** Optional account: { email, token, last } — stored apart from the synced state. */
-  account = $state(JSON.parse(localStorage.getItem('mandarin-account') || 'null'));
+  account = $state(JSON.parse(localStorage.getItem(STORAGE.account) || 'null'));
   /** Result of the last finished session on this device: { ok, n, unlocks, mastered, t } or null. */
-  last = $state(JSON.parse(localStorage.getItem('mandarin-last') || 'null'));
+  last = $state(JSON.parse(localStorage.getItem(STORAGE.last) || 'null'));
 }
 export const app = new AppState();
 
@@ -36,6 +36,12 @@ export function startPractice({ words = libraryIds(), mode = 'mix', n = db.setti
   app.practice = { words, mode, n, title, only: mode === 'mix' ? only : null, key: Date.now() };
 }
 
+/** Drills (Custom session, LISTEN): same defaults as a practice session. */
+export function startDrill(type, { words = libraryIds(), n = db.settings.sessionLen } = {}) {
+  app.modes = false;
+  app.drill = { type, words, n, key: Date.now() };
+}
+
 let toastId = 0;
 export function toast(text, { holo = false, ms = 2600 } = {}) {
   const id = ++toastId;
@@ -45,12 +51,12 @@ export function toast(text, { holo = false, ms = 2600 } = {}) {
 
 export function setAccount(acc) {
   app.account = acc;
-  if (acc) localStorage.setItem('mandarin-account', JSON.stringify(acc));
-  else localStorage.removeItem('mandarin-account');
+  if (acc) localStorage.setItem(STORAGE.account, JSON.stringify(acc));
+  else localStorage.removeItem(STORAGE.account);
 }
 
 export function setLast(v) {
   app.last = v;
-  if (v) localStorage.setItem('mandarin-last', JSON.stringify(v));
-  else localStorage.removeItem('mandarin-last');
+  if (v) localStorage.setItem(STORAGE.last, JSON.stringify(v));
+  else localStorage.removeItem(STORAGE.last);
 }

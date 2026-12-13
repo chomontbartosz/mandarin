@@ -52,13 +52,52 @@ for (const p of SRC) {
   }
 }
 
-// 4. Constants are defined once (README → Algorytm nauki and others)
+// 4. Constants are defined once, in .js and in components (README → Algorytm nauki and others)
 const seen = new Map();
-for (const p of SRC.filter((p) => p.endsWith('.js'))) {
-  for (const m of read(p).matchAll(/^export const ([A-Z][A-Z0-9_]+)\b/gm)) {
+for (const p of SRC.filter((p) => !p.endsWith('.css'))) {
+  for (const m of read(p).matchAll(/^\s*(?:export )?const ([A-Z][A-Z0-9_]+)\s*=/gm)) {
     if (seen.has(m[1])) fail('constants', `${m[1]} defined in ${seen.get(m[1])} and ${p}`);
     else seen.set(m[1], p);
   }
+}
+
+// 4-dates. Calendar days (YYYY-MM-DD, local time) only through dayKey in src/lib/game.js
+for (const p of SRC.filter((p) => p !== 'src/lib/game.js')) {
+  const t = read(p);
+  for (const m of t.matchAll(/toLocaleDateString\(\s*'sv'/g)) fail('constants', `${p}:${lineOf(t, m.index)} builds a day key itself — use dayKey from src/lib/game.js`);
+}
+
+// 4a. Settings: defaults and option lists only in the store (README → Ustawienia)
+const STORE = 'src/lib/store.svelte.js';
+for (const p of SRC.filter((p) => p !== STORE)) {
+  const t = read(p);
+  for (const m of t.matchAll(/settings\.\w+\s*\?\?/g)) fail('settings', `${p}:${lineOf(t, m.index)} has its own default "${m[0]}" — defaults live in DEFAULT_SETTINGS (${STORE})`);
+  for (const m of t.matchAll(/\{#each \[\s*[\d'"]/g)) fail('settings', `${p}:${lineOf(t, m.index)} lists options inline — keep them in src/lib (e.g. OPTIONS)`);
+}
+
+// 4b. Motion: keyframes only in src/motion.css; durations and easing only from src/lib/motion.js (README → Ruch)
+const MOTION_CSS = 'src/motion.css', MOTION_JS = 'src/lib/motion.js';
+for (const p of SRC.filter((p) => p !== MOTION_JS)) {
+  const t = read(p);
+  if (p !== MOTION_CSS) for (const m of t.matchAll(/@keyframes\s+[\w-]+/g)) fail('motion', `${p}:${lineOf(t, m.index)} defines "${m[0]}" — keyframes live in ${MOTION_CSS}`);
+  for (const m of t.matchAll(/transition\s*:[^;{}]*?(?<![\w-])\d*\.?\d+m?s\b/g)) fail('motion', `${p}:${lineOf(t, m.index)} has a fixed transition time — use var(--t-…) from ${MOTION_JS}`);
+  for (const m of t.matchAll(/\b(duration|delay)\s*:\s*\d/g)) fail('motion', `${p}:${lineOf(t, m.index)} has a fixed ${m[1]} — use MOTION from ${MOTION_JS}`);
+  for (const m of t.matchAll(/cubic-bezier\(|--(t-\w+|ease-back)\s*:/g)) fail('motion', `${p}:${lineOf(t, m.index)} defines a curve/tempo — it belongs in ${MOTION_JS}`);
+}
+
+// 4c. Rewards: achievement toasts and the mastery moment only via src/lib/rewards.js (README → Nagrody)
+const REWARDS = 'src/lib/rewards.js';
+for (const p of SRC.filter((p) => p !== REWARDS)) {
+  const t = read(p);
+  for (const m of t.matchAll(/toast\([^;]*holo:\s*true|app\.mastery\s*=(?!\s*null)/g)) fail('rewards', `${p}:${lineOf(t, m.index)} celebrates on its own — call ${REWARDS}`);
+}
+
+// 4d. Elements: names of the five elements only from SKILLS in src/lib/quiz.js (README → Umiejętności i żywioły)
+for (const p of SRC.filter((p) => p !== 'src/lib/quiz.js')) {
+  read(p).split('\n').forEach((line, i) => {
+    if (/^\s*(\/\/|\*|\/\*)/.test(line)) return; // comments may name them
+    if (/[木金水火土] (Wood|Metal|Water|Fire|Earth)\b|['"`](Wood|Metal|Water|Fire|Earth)['"`]/.test(line)) fail('elements', `${p}:${i + 1} spells out an element — use SKILL.<id>.zh / .elName`);
+  });
 }
 
 // 5. Small files: max 200 lines per source file (README → Zasady kodu)
@@ -95,8 +134,14 @@ for (const p of [...SRC, ...walk('api'), ...walk('scripts').filter((p) => p.ends
   }
 }
 
+// 6a. Roadmap: the milestones in README match the detail headings in docs/pomysly-na-pozniej.md (README → Roadmap)
+const roadmap = [...read('README.md').matchAll(/^\| (0\.\d+) \| (#\d+: .+?) \|$/gm)].map((m) => `${m[1]} — ${m[2]}`);
+const details = [...read('docs/pomysly-na-pozniej.md').matchAll(/^### (0\.\d+ — #\d+: .+)$/gm)].map((m) => m[1].trim());
+if (!roadmap.length) fail('roadmap', 'README.md has no Roadmap rows ("| 0.x | #n: … |")');
+if (roadmap.join('\n') !== details.join('\n')) fail('roadmap', `README Roadmap and docs/pomysly-na-pozniej.md headings differ:\n  README: ${roadmap.join(' | ')}\n  ideas:  ${details.join(' | ')}`);
+
 // 7. Logs: newest entry right under the title, dated (README → Przed każdym commitem)
-for (const p of ['docs/CHANGELOG.md', 'docs/LESSONS-LEARNED.md']) {
+for (const p of ['docs/CHANGELOG.md', 'docs/LESSONS-LEARNED.md', 'docs/AUDYT.md']) {
   if (!existsSync(join(ROOT, p))) { fail('logs', `${p} is missing`); continue; }
   const dates = [...read(p).matchAll(/^## (\d{4}-\d{2}-\d{2})/gm)].map((m) => m[1]);
   if (!dates.length) fail('logs', `${p} has no dated entry ("## YYYY-MM-DD — title")`);

@@ -1,6 +1,6 @@
 <script>
-  import { play } from '../lib/audio.js';
-  import { mark, syllablesOf, parse } from '../lib/pinyin.js';
+  import { play, playSoon } from '../lib/audio.js';
+  import { mark, syllablesOf, parse, TONES } from '../lib/pinyin.js';
   import Icon from './Icon.svelte';
   /** Tones: hear the word, pick the tone of each syllable (contour icons = Chao pitch). */
   let { item, onresult, ondone } = $props();
@@ -9,13 +9,9 @@
   let picks = $state(syl.map(() => null));
   let at = $state(0), checked = $state(false);
   const correct = $derived(picks.every((t, i) => t === item.tones[i]));
-  const TONES = [
-    { t: 1, name: '1st', zh: '第一声' }, { t: 2, name: '2nd', zh: '第二声' },
-    { t: 3, name: '3rd', zh: '第三声' }, { t: 4, name: '4th', zh: '第四声' }, { t: 5, name: 'Neutral', zh: '轻声' },
-  ];
   const cur = $derived(syl[Math.min(at, syl.length - 1)]);
   const key = (e) => { if (e.key >= '1' && e.key <= '5') pick(+e.key); };
-  $effect(() => { setTimeout(() => play(item.word), 300); });
+  $effect(() => { playSoon(item.word); });
 
   function pick(t) {
     if (checked) return;
@@ -57,7 +53,7 @@
   .syl .bad { color: var(--err); text-decoration: line-through; }
   .ans { margin: 0; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
-  .tone { position: relative; display: flex; align-items: center; gap: 12px; padding: 14px 12px; border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); color: var(--ink); text-align: left; transition: transform 0.15s; }
+  .tone { position: relative; display: flex; align-items: center; gap: 12px; padding: 14px 12px; border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); color: var(--ink); text-align: left; transition: transform var(--t-fast); }
   .tone:active:not(:disabled) { transform: scale(0.97); }
   .tone.neutral { grid-column: 1 / -1; padding-block: 10px; }
   .contour { position: relative; display: grid; flex: none; }

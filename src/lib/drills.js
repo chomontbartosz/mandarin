@@ -6,11 +6,11 @@ import { sentences, withPinyin } from './extras.js';
 
 export const DRILLS = [
   { id: 'match', icon: 'match', name: 'Match pairs', desc: 'Hanzi ↔ meaning, against the clock', xp: 1 },
-  { id: 'tones', icon: 'tones', name: 'Tones', desc: 'Hear a word, pick its tones', xp: 1 },
+  { id: 'tones', icon: 'tones', name: 'Tones', desc: 'Hear a word, pick its tones', xp: 1, listen: true },
   { id: 'gap', icon: 'gap', name: 'Fill the gap', desc: 'The missing word in a real sentence', xp: 1 },
   { id: 'order', icon: 'order', name: 'Build the sentence', desc: 'Put the words in order', xp: 2 },
   { id: 'speed', icon: 'speed', name: 'Speed round', desc: '60 seconds, as many as you can', xp: 1 },
-  { id: 'dictation', icon: 'dictation', name: 'Dictation', desc: 'Hear a word, type its pinyin', xp: 2 },
+  { id: 'dictation', icon: 'dictation', name: 'Dictation', desc: 'Hear a word, type its pinyin', xp: 2, listen: true },
 ];
 export const SPEED_SECONDS = 60;
 

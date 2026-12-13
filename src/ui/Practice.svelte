@@ -1,15 +1,16 @@
 <script>
+  import { MOTION } from '../lib/motion.js';
   import { untrack } from 'svelte';
   import Icon from './Icon.svelte';
   import { fly, fade } from 'svelte/transition';
   import { db, snapshot, recordAnswer, markSeen, earnSeals } from '../lib/store.svelte.js';
-  import { newSeals, sessionSeals, SEALS } from '../lib/game.js';
+  import { newSeals, sessionSeals } from '../lib/game.js';
+  import { celebrate, sealsWon } from '../lib/rewards.js';
   import { TEXTS } from '../lib/texts.js';
-  import { app, W, toast, setLast } from '../lib/app.svelte.js';
-  import { buildSession, SKILL } from '../lib/quiz.js';
-  import { createRun, current, total, done, formFor, answerMode, advance, summary } from '../lib/session.js';
+  import { W, setLast, startPractice } from '../lib/app.svelte.js';
+  import { buildSession } from '../lib/quiz.js';
+  import { createRun, current, total, done, formFor, answerMode, advance, summary, reviewLength } from '../lib/session.js';
   import { preload } from '../lib/audio.js';
-  import { feel } from '../lib/fx.js';
   import Question from './Question.svelte';
   import WordCard from './WordCard.svelte';
   import Summary from './Summary.svelte';
@@ -43,7 +44,7 @@
     untrack(() => {
       setLast({ ok: r.ok, n: r.n, unlocks: unlocks.length, mastered: mastered.length, t: Date.now() });
       const won = earnSeals([...sessionSeals(r, new Date().getHours()), ...newSeals(snapshot(), Object.keys(TEXTS).length)]);
-      won.forEach((id, i) => { const s = SEALS.find((x) => x.id === id); setTimeout(() => { toast(`印 ${s.zh} · ${s.name}`, { holo: true, ms: 3200 }); feel.unlock(); }, 900 + i * 1400); });
+      sealsWon(won);
     });
   });
 
@@ -54,13 +55,9 @@
     const m = answerMode(item, form, hintUsed, db.progress[item.w], Date.now());
     const ev = recordAnswer(item.w, item.skill, { correct, assisted: m.assisted, full: m.full, sess });
     last = { correct, assisted: m.assisted, dontKnow };
-    if (ev.unlocked) {
-      const sk = SKILL[item.skill];
-      unlocks.push({ w: item.w, skill: item.skill });
-      setTimeout(() => { toast(`${sk.zh} ${sk.elName} unlocked`, { holo: true }); feel.unlock(); }, 350);
-    }
-    if (ev.mastered) { mastered.push(item.w); setTimeout(() => (app.mastery = item.w), 600); }
-    if (ev.goal) setTimeout(() => { toast(`Daily goal reached · ${db.settings.goal ?? 20} XP`, { holo: true }); feel.unlock(); }, ev.unlocked ? 1800 : 400);
+    if (ev.unlocked) unlocks.push({ w: item.w, skill: item.skill });
+    if (ev.mastered) mastered.push(item.w);
+    celebrate(ev, item.w, item.skill);
   }
 
   function next() {
@@ -76,11 +73,11 @@
   }
 
   function again(ids) {
-    app.practice = { words: ids, mode: 'mix', n: Math.min(10, Math.max(5, ids.length * 2)), title: 'Review', key: Date.now() };
+    startPractice({ words: ids, n: reviewLength(ids.length), title: 'Review' });
   }
 </script>
 
-<div class="practice" transition:fly={{ y: 40, duration: 250 }}>
+<div class="practice" transition:fly={{ y: 40, duration: MOTION.base }}>
   <header>
     <button class="icon-btn" aria-label="End session" onclick={quit}><Icon name="close" size={22} /></button>
     <div class="bar"><i style:width="{n ? (done(run) / n) * 100 : 0}%"></i></div>
@@ -98,7 +95,7 @@
       <Summary result={summary(run)} {unlocks} {mastered} onagain={again} ondone={onclose} />
     {:else}
       {#key step}
-        <div in:fly={{ x: 30, duration: 220 }}>
+        <div in:fly={{ x: 30, duration: MOTION.base }}>
           {#if item.type === 'new'}
             <WordCard id={item.w} ongot={next} />
           {:else}
@@ -117,7 +114,7 @@
   }
   header { max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 8px 16px; }
   .bar { flex: 1; height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
-  .bar i { display: block; height: 100%; background: var(--ink); border-radius: 4px; transition: width 0.4s ease; }
+  .bar i { display: block; height: 100%; background: var(--ink); border-radius: 4px; transition: width var(--t-slow) ease; }
   .count { font-variant-numeric: tabular-nums; font-size: 0.9rem; color: var(--ink-2); min-width: 48px; text-align: right; }
   .stage { max-width: 560px; margin: 0 auto; padding: 12px 20px calc(120px + var(--kb-h, 0px)); }
   .empty { text-align: center; margin-top: 20vh; }

@@ -1,4 +1,5 @@
 <script>
+  import { MOTION } from '../lib/motion.js';
   import { scale } from 'svelte/transition';
   import Icon from './Icon.svelte';
   import { lessonById, addWord } from '../lib/store.svelte.js';
@@ -44,7 +45,7 @@
     <div class="recent">
       {#each recent as id (id)}
         {@const w = W(id)}
-        <span class="chip" in:scale={{ start: 0.6, duration: 250 }}><span class="ok"><Icon name="check" size={16} stroke={2.2} /></span><Hanzi h={w.h} p={w.p} /></span>
+        <span class="chip" in:scale={{ start: 0.6, duration: MOTION.base }}><span class="ok"><Icon name="check" size={16} stroke={2.2} /></span><Hanzi h={w.h} p={w.p} /></span>
       {/each}
     </div>
   {/if}

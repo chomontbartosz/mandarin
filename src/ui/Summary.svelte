@@ -1,4 +1,5 @@
 <script>
+  import { MOTION } from '../lib/motion.js';
   import { scale } from 'svelte/transition';
   import { W } from '../lib/app.svelte.js';
   import { SKILL } from '../lib/quiz.js';
@@ -9,7 +10,7 @@
   /** End of session: score, XP, unlocked elements, mastered words, words to review. */
   let { result, unlocks = [], mastered = [], onagain, ondone } = $props();
   const earned = $derived(result.ok * XP.ok + unlocks.length * XP.unlocks + mastered.length * XP.mastered);
-  const goal = $derived(db.settings.goal ?? 20);
+  const goal = $derived(db.settings.goal);
   const todayXP = $derived(dayXP(db.days[dayKey(Date.now())]));
 </script>
 
@@ -25,7 +26,7 @@
       {#each unlocks as u, i}
         {@const sk = SKILL[u.skill]}
         {@const w = W(u.w)}
-        <div class="unlock holo" style="--holo-bg: var(--{sk.el})" use:holoTrack in:scale={{ delay: 120 * i, start: 0.6 }}>
+        <div class="unlock holo" style="--holo-bg: var(--{sk.el})" use:holoTrack in:scale={{ delay: MOTION.stagger * i, start: 0.6, duration: MOTION.slow }}>
           <span class="zh-display el">{sk.zh}</span>
           <Hanzi h={w.h} p={w.p} always />
           <small>{sk.name}</small>
@@ -67,7 +68,7 @@
   .score span { font-size: 1.6rem; }
   .xp { margin: -8px 0 8px; font-size: 1rem; }
   .goalbar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; max-width: 220px; margin: 0 auto 20px; }
-  .goalbar i { display: block; height: 100%; background: var(--ink); border-radius: 3px; transition: width 0.8s; }
+  .goalbar i { display: block; height: 100%; background: var(--ink); border-radius: 3px; transition: width var(--t-fill); }
   .goalbar.holo i { background: transparent; }
   h3 { margin: 22px 0 10px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2); display: flex; justify-content: center; align-items: center; gap: 8px; }
   .mini { width: 22px; height: 22px; font-size: 0.8rem; }

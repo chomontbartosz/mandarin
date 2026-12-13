@@ -4,6 +4,29 @@ Każdy błąd znaleziony podczas wdrożenia i testów, z przyczyną, naprawą i 
 
 Format punktu: **Objaw** → **Przyczyna** → **Naprawa** → **Wniosek** (czego unikać).
 
+## 2026-12-13 — 0.4.4: audyt zgodności
+
+1. **Ta sama wartość w wielu widokach (`?? 20` w 7 plikach, `[10, 15, 20, 30]` w 2).**
+   - Przyczyna: każdy nowy widok dopisywał własną wartość „na wszelki wypadek”, a `check` szukał tylko stałych o tej samej nazwie.
+   - Naprawa: `OPTIONS` + `DEFAULT_SETTINGS` z uzupełnianiem braków przy wczytaniu; reguła `settings`.
+   - Wniosek: wartość domyślną zapewnia warstwa danych, nie widok. Widok, który potrzebuje `??`, sygnalizuje brak w modelu danych.
+2. **To samo zdarzenie świętowane różnie w różnych miejscach (cel dzienny w 3 wersjach; WRITE bez momentu maestrii).**
+   - Przyczyna: kopiowanie kilku linii toast + dźwięk zamiast wywołania jednej funkcji; nowa ścieżka (WRITE) pominęła część zdarzeń.
+   - Naprawa: `rewards.js` przyjmuje zdarzenia ze store i sam decyduje o toaście, dźwięku, wibracji i maestrii; reguła `rewards`.
+   - Wniosek: zdarzenia (`recordAnswer`, `addXP`, `textDone`) zawsze przekazujemy w całości do jednego miejsca — nowe źródło XP automatycznie świętuje tak samo.
+3. **Animacje i czasy rozproszone (11 `@keyframes` w 8 komponentach, `shake` 3 razy z różną amplitudą).**
+   - Przyczyna: wygodniej dopisać keyframes w komponencie niż w pliku wspólnym.
+   - Naprawa: `motion.js` (tempo) i `motion.css` (keyframes); reguła `motion`.
+   - Wniosek: ruch to osobna kategoria jak kolor — tokeny, nie liczby.
+4. **Dokument powtarzał wartości z kodu wbrew własnej zasadzie.**
+   - Przyczyna: łatwiej napisać „60 s” niż „`SPEED_SECONDS`”; zasada nie miała strażnika.
+   - Naprawa: koncepcja opisuje zamysł i wskazuje stałą; audyt przed każdym kamieniem milowym.
+   - Wniosek: w dokumentach nazwa stałej zamiast jej wartości.
+5. **Nowe reguły od razu znalazły 9 kolejnych przypadków, których ręczny przegląd nie wyłapał (klucze `localStorage`, tony, `DAY`, długość Drills w LISTEN…).**
+   - Wniosek: każdy typ znaleziska z audytu zamieniamy w regułę `check`, zanim uznamy go za naprawiony.
+6. **Przy przenoszeniu kodu: komentarz `//` wstawiony w środek wywołania (`$state(… // …)`) zepsuł build.**
+   - Naprawa: komentarz po średniku. Wniosek: po zamianach skryptem zawsze build, nie tylko testy (testy nie kompilują komponentów).
+
 ## 2026-12-12 — 0.4.3: uwagi z testów na iPhonie
 
 1. **Przewijanie ekranu głównego otwierało lekcję lub kartę słowa; „Add lesson” nie reagował na przycisk.**

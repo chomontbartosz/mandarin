@@ -1,7 +1,7 @@
 <script>
   import { untrack } from 'svelte';
   import HanziWriter from 'hanzi-writer';
-  import { WRITE_HINT_AFTER, writeAllowance } from '../lib/quiz.js';
+  import { WRITE_HINT_AFTER, writeAllowance, SKILL } from '../lib/quiz.js';
   /**
    * Draw a word by hand, character by character (Hanzi Writer quiz: stroke order and direction are checked).
    * outline = trace mode (grey character shown). onresult({ correct, mistakes[] }) after the last character.
@@ -36,7 +36,7 @@
     writers = chars.map((c, i) => HanziWriter.create(boxes[i], c, {
       width: size, height: size, padding: 8, showOutline: outline, showCharacter: false,
       strokeColor: color('--ink'), outlineColor: color('--line'), drawingColor: color('--ink'),
-      highlightColor: color('--earth-c'), drawingWidth: 18,
+      highlightColor: color(`--${SKILL.writing.el}-c`), drawingWidth: 18,
       onLoadCharDataError: () => { mistakes[i] = 0; if (at === i) quiz(i + 1); },
     }));
     if (!disabled) quiz(0);
@@ -67,7 +67,7 @@
       linear-gradient(45deg, transparent calc(50% - 0.5px), color-mix(in srgb, var(--line) 60%, transparent) 50%, transparent calc(50% + 0.5px)),
       linear-gradient(-45deg, transparent calc(50% - 0.5px), color-mix(in srgb, var(--line) 60%, transparent) 50%, transparent calc(50% + 0.5px)),
       var(--surface);
-    box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 0.2s, opacity 0.2s;
+    box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow var(--t-base), opacity var(--t-base);
   }
   .grid.cur { box-shadow: inset 0 0 0 2px var(--earth-c); }
   .grid.off { opacity: 0.55; }

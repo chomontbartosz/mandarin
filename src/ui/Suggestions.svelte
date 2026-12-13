@@ -1,5 +1,5 @@
 <script>
-  import { mark } from '../lib/pinyin.js';
+  import { mark, TONES } from '../lib/pinyin.js';
   import Icon from './Icon.svelte';
   /**
    * Suggestion rows of PinyinInput (koncepcja §6.4): "Tone for" + 5 tones + Check (pinyin mode),
@@ -21,7 +21,7 @@
     </div>
   {/if}
   <div class="row tones">
-    {#each [1, 2, 3, 4, 5] as t}
+    {#each TONES as { t }}
       <button class="chip tone" class:on={cur.tone === t} onclick={() => ontone(t)} {disabled} title={t === 5 ? 'neutral tone' : `tone ${t}`}>
         {t === 5 ? '·' + mark(cur.base, 5) : mark(cur.base, t)}
       </button>

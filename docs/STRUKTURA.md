@@ -25,13 +25,15 @@ Każdy plik projektu ma tu jeden wiersz (pilnuje tego `npm run check`). Który p
 | `pomysly-na-pozniej.md` | backlog |
 | `CHANGELOG.md` | historia zmian (najnowsze na górze) |
 | `LESSONS-LEARNED.md` | dziennik błędów i wniosków (najnowsze na górze) |
+| `AUDYT.md` | audyty zgodności z oceną (najnowsze na górze) |
 | `DEPLOY.local.md` | instrukcja wgrania na serwer — **tylko lokalnie**, poza gitem |
 
-## Ekrany — `src/ui/`
+## Ekrany, wygląd i ruch — `src/` i `src/ui/`
 
 | Obszar | Pliki | Rola |
 |---|---|---|
 | Szkielet | `src/App.svelte` · `src/main.js` | nagłówek, zakładki, arkusze, toasty · start aplikacji |
+| Wygląd i ruch | `src/theme.css` · `src/motion.css` | kolory, fonty, kształty, holo · wszystkie `@keyframes` |
 | Wspólne klocki | `Icon.svelte` · `AudioButtons.svelte` · `Hanzi.svelte` · `Sheet.svelte` · `Notice.svelte` | ikona z biblioteki · Listen / Slow · hanzi z pinyinem (`ruby`) · arkusz od dołu · zamykany boks |
 | LESSONS | `Lessons.svelte` · `Today.svelte` | lista lekcji (numer, %, pasek, chipy) · powitanie, postęp, boks sesji/konta |
 | Dodawanie słów | `AddWords.svelte` · `Combine.svelte` · `ImportWords.svelte` | Type / Combine / Import · własna fraza · import ze zdjęcia/PDF |
@@ -45,19 +47,19 @@ Każdy plik projektu ma tu jeden wiersz (pilnuje tego `npm run check`). Który p
 | Postęp | `Elements.svelte` · `GoalBadge.svelte` · `Progress.svelte` | kropki i odznaki żywiołów · odznaka celu w nagłówku · arkusz Progress |
 | Ustawienia | `Settings.svelte` | ustawienia, konto, kopia zapasowa |
 
-## Logika — `src/lib/` (bez UI, testowana)
+## Logika i efekty — `src/lib/` (bez komponentów; czyste funkcje mają testy)
 
 | Obszar | Pliki | Rola |
 |---|---|---|
-| Wygląd | `src/theme.css` · `icons.js` | kolory, fonty, kształty, holo · biblioteka ikon |
-| Nauka | `quiz.js` · `session.js` · `distractors.js` · `stats.js` | umiejętności i algorytm · przebieg sesji · błędne opcje · % słowa/lekcji, do powtórki |
-| Gamifikacja i ćwiczenia | `game.js` · `drills.js` | XP, cel, seria, tydzień, pieczęcie · generatory Drills |
+| Wygląd | `icons.js` · `motion.js` | biblioteka ikon · tempo ruchu (czasy, krzywa) |
+| Nauka | `quiz.js` · `session.js` · `distractors.js` · `stats.js` | umiejętności, tryby i algorytm · przebieg i długości sesji · błędne opcje · % słowa/lekcji/tekstu, do powtórki, siła słowa |
+| Gamifikacja i ćwiczenia | `game.js` · `rewards.js` · `drills.js` | XP, cel, seria, tydzień, pieczęcie · świętowanie (toasty, dźwięk, maestria) · generatory Drills |
 | Język | `pinyin.js` · `dict.js` · `extras.js` | tony, sylaby, ocena · słownik i wyszukiwanie · zdania, budowa znaków |
 | Treści | `starter.js` · `texts.js` · `messages.js` | lekcje startowe · teksty READ · teksty ekranu głównego i powiadomień |
 | Wejście | `keyboard.js` · `import.js` | wybór i działanie klawiatury · OCR / PDF → słowa |
 | Efekty | `audio.js` · `fx.js` · `haptics.js` | nagrania i głos · dźwięki, iskry, holo · wibracje |
 | Aktualizacje | `update.js` | wykrycie nowej wersji, kropka i przycisk „Update now” w Settings |
-| Dane użytkownika | `store.svelte.js` · `app.svelte.js` · `merge.js` · `sync.js` · `report.js` | stan i zapis · stan UI · łączenie urządzeń · konto i API · kolejka zgłoszeń |
+| Dane użytkownika | `store.svelte.js` (+ opcje i domyślne ustawienia) · `app.svelte.js` · `merge.js` · `sync.js` · `report.js` | stan i zapis · stan UI · łączenie urządzeń · konto i API · kolejka zgłoszeń |
 
 ## Dane i serwer
 

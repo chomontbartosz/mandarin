@@ -6,7 +6,7 @@
   /** Daily-goal badge: a gem that fills with ink as today's XP grows and turns holo at the goal. Tap → Progress (koncepcja §12.1). */
   let { size = 30, big = false } = $props();
 
-  const goal = $derived(db.settings.goal ?? 20);
+  const goal = $derived(db.settings.goal);
   const xp = $derived(dayXP(db.days[dayKey(Date.now())]));
   const done = $derived(xp >= goal);
 </script>
