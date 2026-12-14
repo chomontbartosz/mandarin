@@ -7,7 +7,7 @@
   import { db, deleteLesson, removeWord } from '../lib/store.svelte.js';
   import { app, W, startPractice } from '../lib/app.svelte.js';
   import { isMastered, isRusty } from '../lib/quiz.js';
-  import { lessonScore } from '../lib/stats.js';
+  import { lessonScore, today } from '../lib/stats.js';
   import { LESSON_LIST } from '../lib/lessons.js';
   import { hold } from '../lib/press.js';
   /**
@@ -20,6 +20,8 @@
   let menu = $state(false);
   let editing = $state(false);
   const p = $derived(lessonScore(l.words, db.progress));
+  const t = $derived(today(l.words, db)); // { due, fresh } for the footer line
+  const review = () => startPractice({ words: l.words, title: l.title });
   const tapHead = () => (level = level === 1 ? 2 : 1);
   const toggle = () => (level = level ? 0 : 1);
   function remove() {
@@ -56,6 +58,12 @@
     <div class="chips" transition:slide={{ duration: MOTION.base }}>
       {#each l.words as id (id)}{@render chip(id, false)}{:else}<span class="muted small">No words yet.</span>{/each}
     </div>
+    {#if l.words.length}
+      <div class="foot" transition:slide={{ duration: MOTION.base }}>
+        <span class="meta">{l.words.length} words{#if t.due} · <b>{t.due} to review</b>{:else if t.fresh} · {t.fresh} new{/if}</span>
+        <button class="review" onclick={review}>Review lesson <Icon name="play" size={12} /></button>
+      </div>
+    {/if}
   {:else if level === 2}
     <div transition:slide={{ duration: MOTION.base }}>
       <ul class="rows">
@@ -67,7 +75,7 @@
         {/each}
       </ul>
       <div class="actions">
-        <button class="btn" disabled={!l.words.length} onclick={() => startPractice({ words: l.words, title: l.title })}>PRACTICE THIS LESSON</button>
+        <button class="btn" disabled={!l.words.length} onclick={review}>REVIEW THIS LESSON</button>
         <button class="btn ghost" onclick={() => onaddwords(l.id)}>+ Add words</button>
         <button class="icon-btn" aria-label="More" onclick={() => (menu = !menu)}><Icon name="more" size={22} /></button>
       </div>
@@ -103,7 +111,15 @@
   .small-seal { align-self: center; width: 26px; height: 26px; font-size: 0.95rem; transform: rotate(-6deg); }
   .bar { height: 4px; border-radius: var(--pill); background: var(--surface-2); overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--ink); border-radius: var(--pill); transition: width var(--t-fill) var(--ease-back); }
-  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 0 16px 16px; scrollbar-width: none; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 0 16px 14px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  /* Footer of the expanded card: what waits here + a quiet way to review just this lesson */
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 16px; padding: 10px 0 14px; border-top: 1px solid var(--line); }
+  .meta { font-size: 0.8rem; color: var(--ink-2); }
+  .meta b { color: var(--ink); font-weight: 600; }
+  .review {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 16px; border-radius: var(--pill);
+    background: var(--accent); color: var(--on-accent); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  }
   .chips :global(.wchip) { flex: none; display: flex; flex-direction: column; align-items: center; padding: 2px 10px 8px; border-radius: var(--r-md); background: var(--bg); font-size: 1.25rem; border: 1.5px solid transparent; }
   .rows { list-style: none; margin: 0; padding: 0 8px; }
   .rows li { display: flex; align-items: center; border-top: 1px solid var(--line); }

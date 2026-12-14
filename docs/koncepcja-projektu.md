@@ -67,14 +67,15 @@ Pola umiejętności: `s` seria 0–3, `u` moment odblokowania, `box` pudełko Le
 - Ekrany pomocnicze to **arkusze wysuwane od dołu** (Add words, Learning modes, Settings, karta słowa, Progress).
 
 ### 6.2 LESSONS (ekran główny)
-1. **Powitanie** zależne od pory dnia + zaproszenie z następnym krokiem (powtórki albo nowa lekcja) + postęp (nowe słowa, nauczone, seria dni); nauczone = co najmniej 1 żywioł.
-2. **Jeden boks naraz** (zamykany „×”): wynik ostatniej sesji z rekomendacją zależną od wyniku (im słabszy wynik, tym łatwiejszy następny krok: wróć jutro → jeszcze jedna runda → Fix Mistakes → Recognize) albo — bez konta — zachęta do założenia konta (po zamknięciu wraca następnego dnia).
-3. **QUICK START** (Smart Mix, wszystkie lekcje, wybrane rodzaje pytań) i **CUSTOM SESSION**.
-4. **Lista lekcji** (`src/lib/lessons.js`): na górze **aktywna lekcja** (czerwona gwiazdka przed tytułem, rozwinięta), pod nią kilka kolejnych zwiniętych (sam tytuł, procent, pasek, strzałka), reszta za „Show all”. Domyślnie aktywna jest najnowsza: nowa lekcja trafia na górę i staje się aktywna. **Przytrzymanie** lekcji (czas: `LESSON_LIST`) albo „Reorder lessons” w menu otwiera tryb zmiany kolejności: lekcje się lekko kołyszą, przeciąganie za uchwyt ≡ zmienia kolejność, gwiazdka wybiera aktywną (tylko jedną), nic się nie zapisuje przed „Save order”. Kolejność i aktywna lekcja synchronizują się między urządzeniami (`db.layout`).
-5. **Karta lekcji** (bez numeru): tytuł EN + 中文, procent i pasek postępu, chipy słów z kropkami żywiołów. **Procent lekcji** = średnia słów; słowo: umiejętność odblokowana liczy się w pełni, nieodblokowana proporcjonalnie do serii (`wordScore` w `src/lib/stats.js`). Przy 100% pieczęć 精. Rozwinięta: lista słów, Practice this lesson, + Add words, menu (zmień nazwę, usuń słowa, zmień kolejność, usuń lekcję).
-6. **+ New lesson** na końcu listy i „+” w nagłówku sekcji.
+1. **Niebo i powitanie** zależne od pory dnia (rano · po południu · wieczorem · noc „Still up?”): gradient nieba za górą ekranu (nagłówek aplikacji jest wtedy przezroczysty), słońce albo księżyc z poświatą o wspólnym środku, w nocy gwiazdy; małe powitanie po chińsku nad tytułem.
+2. **Pięć kształtów żywiołów** — odznaki (木 szmaragd · 金 brylant · 水 kropla · 火 płomień · 土 góra, ta sama wielkość, `badge` w `src/styles/icons.js`): sam obrys, a pełna odznaka w kolorze żywiołu, gdy dany żywioł został **dziś odblokowany na dowolnym słowie** (`elementsToday` w `src/lib/game.js`). Pod nimi jeden komunikat zależny od liczby (0–5) z nazwą brakujących; tapnięcie kształtu zamienia komunikat w wyjaśnienie, jak go zdobyć.
+3. **Jeden boks naraz** (zamykany „×”): wynik ostatniej sesji (do końca dnia) z rekomendacją zależną od wyniku (im słabszy wynik, tym łatwiejszy następny krok: wróć jutro → jeszcze jedna runda → Fix Mistakes → Recognize) albo — bez konta i dopiero gdy jest postęp do ochrony (`nudgeDue`) — zachęta do założenia konta, z serią dni (po zamknięciu wraca następnego dnia).
+4. **REVIEW NOW** (Smart Mix, wszystkie lekcje, wybrane rodzaje pytań) i obok mały okrągły przycisk **Custom session**.
+5. **Lista lekcji** (`src/lib/lessons.js`): na górze **aktywna lekcja** (czerwona gwiazdka przed tytułem, rozwinięta), pod nią kilka kolejnych zwiniętych (sam tytuł, procent, pasek, strzałka), reszta za „Show all”. Domyślnie aktywna jest najnowsza: nowa lekcja trafia na górę i staje się aktywna. **Przytrzymanie** lekcji (czas: `LESSON_LIST`) albo „Reorder lessons” w menu otwiera tryb zmiany kolejności: lekcje się lekko kołyszą, przeciąganie za uchwyt ≡ zmienia kolejność, gwiazdka wybiera aktywną (tylko jedną), nic się nie zapisuje przed „Save order”. Kolejność i aktywna lekcja synchronizują się między urządzeniami (`db.layout`).
+6. **Karta lekcji** (bez numeru): tytuł EN + 中文, procent i pasek postępu, chipy słów z kropkami żywiołów. **Procent lekcji** = średnia słów; słowo: umiejętność odblokowana liczy się w pełni, nieodblokowana proporcjonalnie do serii (`wordScore` w `src/lib/stats.js`). Przy 100% pieczęć 精. Z chipami: stopka z liczbą słów i powtórek oraz przyciskiem „Review lesson”. Szczegóły: lista słów, Review this lesson, + Add words, menu (zmień nazwę, usuń słowa, zmień kolejność, usuń lekcję).
+7. **+ New lesson** na końcu listy i „+” w nagłówku sekcji.
 
-Teksty ekranu głównego i progi rekomendacji: `src/lib/messages.js` (kilka wariantów na każdy przedział wyniku, żeby się nie powtarzały; przy bezbłędnej sesji nigdy „almost”).
+Teksty ekranu głównego (powitania, komunikaty żywiołów, zachęta do konta) i progi rekomendacji: `src/lib/messages.js` (kilka wariantów na każdy przedział wyniku, żeby się nie powtarzały; przy bezbłędnej sesji nigdy „almost”).
 
 Postęp jest **globalny dla słowa** — słowo w dwóch lekcjach ma jeden stan.
 
@@ -226,10 +227,11 @@ Kto za co odpowiada: **kiedy i jak świętujemy** (tekst toastu, dźwięk + wibr
 | Pusta | wyraźny obrys |
 | Seria 1/3, 2/3 | pierścień wypełniony w ⅓ / ⅔ |
 | Odblokowana | klejnot w kolorze żywiołu z refleksem |
-| Zardzewiała | przygaszona z obrysem |
+| Zardzewiała | patyna: kolor żywiołu zmieszany z rdzą (`--rust-tint`) |
 | **Maestria** | 5 diamentów (biało-opalizujące romby) z błyskiem |
 
-- Słowo z maestrią: opalizujące tło i tęczowa ramka (`.mastered-box`); rdza matowi ramkę. Lekcja 100%: pasek holo i pieczęć 精.
+- Słowo z maestrią: opalizujące tło i tęczowa ramka (`.mastered-box`, statyczna, żeby rzędy słów przewijały się płynnie); rdza matowi ramkę. Lekcja 100%: pasek holo i pieczęć 精.
+- Karta słowa: odblokowany żywioł = krążek holo z wyraźnym, pogrubionym znakiem (nad warstwami holo). Zardzewiały = krążek w patynie z **pęknięciem** przez pieczęć; zardzewiała maestria pęka też pieczęć 精. Pęknięcie znika po powtórce.
 
 | Zdarzenie | Animacja | Dźwięk / wibracja |
 |---|---|---|

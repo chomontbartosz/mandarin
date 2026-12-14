@@ -5,6 +5,7 @@
 export const ICONS = {
   // ── Navigation & actions
   settings: '<path d="M4 8h8.5M17.5 8H20M4 16h2.5M11.5 16H20"/><circle cx="15" cy="8" r="2.4"/><circle cx="9" cy="16" r="2.4"/>',
+  custom: '<path d="M6.5 4v6.5M6.5 14.5V20M12 4v1.5M12 9.5V20M17.5 4v9M17.5 17v3"/><circle cx="6.5" cy="12.5" r="2"/><circle cx="12" cy="7.5" r="2"/><circle cx="17.5" cy="15" r="2"/>',
   close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   back: '<path d="M19 12H5.5M11 6l-6 6 6 6"/>',
   plus: '<path d="M12 5.5v13M5.5 12h13"/>',
@@ -56,8 +57,92 @@ export const ICONS = {
   tone5: '<circle cx="12" cy="16" r="1.3" fill="currentColor"/>',
   book: '<path d="M12 6.5c-1.8-1.4-4.6-2-7.5-1.8v12.8c2.9-.2 5.7.4 7.5 1.8 1.8-1.4 4.6-2 7.5-1.8V4.7c-2.9-.2-5.7.4-7.5 1.8zM12 6.5v12.8"/>',
 
+  // ── Effects
+  crack: '<path d="M14.5 2.5l-2.6 5.2 3.1 3-3.8 4.1 1.9 3.4-2 3.3M11.9 7.7l-2.6-.9M15 10.7l2.4.6"/>',
   // ── Account & data
   cloud: '<path d="M7.2 18.5h9.6a4 4 0 0 0 .5-7.97A5.6 5.6 0 0 0 6.6 11a3.75 3.75 0 0 0 .6 7.5z"/>',
   download: '<path d="M12 4.5v10M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
   upload: '<path d="M12 15V5M7.5 9.5 12 5l4.5 4.5M5 19.5h14"/>',
 };
+
+// ── Element badges (home screen, DayElements.svelte): smooth vector gems on the 24×24 grid.
+// 木 emerald · 金 brilliant diamond · 水 drop · 火 flame · 土 mountain. Each has a silhouette (pale body and
+// outline when not earned yet) and facets in tones g-s/d/m/l/h/c/w, coloured in CSS from the element colour,
+// so one drawing serves both themes and both states. Glints are four-point sparkles.
+const poly = (...p) => 'M' + p.join('L') + 'Z';
+const spark = (x, y, r) => `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`;
+const BADGES = {
+  wood: {
+    shape: poly('8.5 2', '15.5 2', '18.5 5', '18.5 19', '15.5 22', '8.5 22', '5.5 19', '5.5 5'),
+    facets: [
+      ['h', poly('5.5 5', '8.5 2', '15.5 2', '18.5 5', '15 7', '14 6', '10 6', '9 7')],
+      ['m', poly('5.5 5', '9 7', '9 17', '5.5 19')],
+      ['d', poly('18.5 5', '18.5 19', '15 17', '15 7')],
+      ['s', poly('18.5 19', '15.5 22', '8.5 22', '5.5 19', '9 17', '10 18', '14 18', '15 17')],
+      ['l', poly('10 6', '14 6', '15 7', '15 17', '14 18', '10 18', '9 17', '9 7')],
+      ['h', poly('10 6', '12.4 6', '9 13.5', '9 7')],
+    ],
+    glints: [[15.6, 4.6, 1.9], [10.6, 16.2, 1.1]],
+  },
+  metal: {
+    shape: poly('7.5 3.5', '16.5 3.5', '21.5 8.5', '12 21.5', '2.5 8.5'),
+    facets: [
+      ['m', poly('2.5 8.5', '7.5 3.5', '8.5 8.5')],
+      ['h', poly('7.5 3.5', '12 8.5', '8.5 8.5')],
+      ['l', poly('7.5 3.5', '16.5 3.5', '12 8.5')],
+      ['m', poly('16.5 3.5', '15.5 8.5', '12 8.5')],
+      ['d', poly('16.5 3.5', '21.5 8.5', '15.5 8.5')],
+      ['m', poly('2.5 8.5', '8.5 8.5', '12 21.5')],
+      ['l', poly('8.5 8.5', '12 8.5', '12 21.5')],
+      ['d', poly('12 8.5', '15.5 8.5', '12 21.5')],
+      ['s', poly('15.5 8.5', '21.5 8.5', '12 21.5')],
+    ],
+    glints: [[14.2, 5.4, 1.8], [9.6, 12.6, 1]],
+  },
+  water: {
+    shape: 'M12 2.2C12 2.2 5 10 5 14.6a7 7 0 0 0 14 0C19 10 12 2.2 12 2.2Z',
+    facets: [
+      ['d', 'M12 2.2C12 2.2 19 10 19 14.6A7 7 0 0 1 12 21.6Z'],
+      ['l', 'M12 8.6C12 8.6 8.4 12.4 8.4 15a3.6 3.6 0 0 0 7.2 0C15.6 12.4 12 8.6 12 8.6Z'],
+      ['m', 'M12 8.6C12 8.6 15.6 12.4 15.6 15A3.6 3.6 0 0 1 12 18.6Z'],
+      ['h', 'M7.4 12.6C6.6 14.2 6.5 16 7.3 17.5C7.6 16 8 14.6 8.6 13.4C8.9 12.6 8 11.6 7.4 12.6Z'],
+    ],
+    glints: [[14.6, 10.6, 1.7], [9.9, 16.8, 0.9]],
+  },
+  fire: {
+    shape: 'M12.5 2C13 5 16 7 17.5 9.5C18.2 8.6 18.4 7.5 18.3 6.5C20.2 8.5 21 11.2 21 13.8C21 18.6 17 22 12 22C7 22 3 18.6 3 14C3 11 4.6 8.6 6.6 7C6.5 8.5 7 9.8 8 10.6C8.2 6.8 10 3.8 12.5 2Z',
+    facets: [
+      ['s', 'M12.5 2C13 5 16 7 17.5 9.5C15.6 8.4 13.6 7.8 11.9 8.1C11.6 5.8 11.9 3.6 12.5 2Z'],
+      ['d', 'M18.3 6.5C20.2 8.5 21 11.2 21 13.8C21 18.6 17 22 12 22C15.6 20.6 18 17.6 18.2 13.8C18.3 11.8 17.9 10.6 17.5 9.5C18.2 8.6 18.4 7.5 18.3 6.5Z'],
+      ['h', 'M12.6 9C13 11.5 15.8 12.8 16.3 15.6C16.8 18.6 14.6 21 12 21C9.4 21 7.4 19 7.6 16.4C7.8 14.2 9.2 13.2 9.8 11.8C10.3 13 11 13.6 11.6 13.8C11.4 12 11.8 10.3 12.6 9Z'],
+      ['c', 'M12.3 14C12.6 15.6 14.4 16.4 14.4 18.2C14.4 19.6 13.3 20.6 12 20.6C10.6 20.6 9.6 19.6 9.7 18.3C9.8 17.1 10.7 16.5 11.2 15.6C11.5 16.1 11.9 16.4 12.2 16.5C12.1 15.6 12.1 14.8 12.3 14Z'],
+    ],
+    glints: [[7.6, 13.2, 1.3]],
+  },
+  earth: {
+    shape: poly('2 21', '8.5 8.5', '10.34 12.03', '14.5 3', '22 21'),
+    facets: [
+      ['l', poly('6.2 21', '14.5 3', '15.6 21')],
+      ['d', poly('14.5 3', '22 21', '15.6 21')],
+      ['h', poly('2 21', '8.5 8.5', '9.4 21')],
+      ['m', poly('8.5 8.5', '15 21', '9.4 21')],
+      ['c', poly('14.5 3', '11.9 8.6', '13.3 7.7', '14.6 9.4', '15.8 7.6', '16.6 8.2')],
+      ['c', poly('8.5 8.5', '6.6 12.1', '7.8 11.3', '8.7 12.5', '9.8 11.6', '10.3 12')],
+    ],
+    glints: [[18.6, 11.2, 1.4]],
+  },
+};
+
+/** Shared gradients of the badges (rendered once by DayElements): soft light top-left, shade bottom-right. */
+export const BADGE_DEFS = '<defs>'
+  + '<radialGradient id="gem-shine" cx="0.3" cy="0.2" r="0.8"><stop offset="0" class="g-stop-glint" stop-opacity="0.7"/><stop offset="0.6" class="g-stop-glint" stop-opacity="0"/></radialGradient>'
+  + '<linearGradient id="gem-shade" x1="0.15" y1="0" x2="0.75" y2="1"><stop offset="0.4" class="g-stop-ink" stop-opacity="0"/><stop offset="1" class="g-stop-ink" stop-opacity="0.38"/></linearGradient>'
+  + '</defs>';
+
+/** SVG markup (24×24 viewBox) of one element badge: body, facets, shading, glints, outline on top. */
+export function badge(el) {
+  const b = BADGES[el];
+  return `<path class="g-body" d="${b.shape}"/>` + b.facets.map(([t, d]) => `<path class="g-${t}" d="${d}"/>`).join('')
+    + `<path class="g-shade" d="${b.shape}"/><path class="g-shine" d="${b.shape}"/>`
+    + b.glints.map(([x, y, r]) => `<path class="g-w g-glint" d="${spark(x, y, r)}"/>`).join('') + `<path class="g-line" d="${b.shape}"/>`;
+}

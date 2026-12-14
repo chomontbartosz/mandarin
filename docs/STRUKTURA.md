@@ -40,7 +40,7 @@ Każdy plik projektu ma tu jeden wiersz (pilnuje tego `npm run check`). Który p
 | `base.css` | reset strony i elementów |
 | `components.css` | wspólne klocki: `.card`, `.btn`, `.chip`, `.icon-btn`, `.field`, `.seal`, przełącznik haptyki |
 | `holo.css` | warstwa osiągnięć: `.holo`, `.mastered-box`, rdza |
-| `icons.js` | biblioteka ikon (rysuje `Icon.svelte`) |
+| `icons.js` | biblioteka ikon (rysuje `Icon.svelte`) i odznaki żywiołów (`badge`, rysuje `DayElements.svelte`) |
 
 ## Ekrany — `src/` i `src/ui/`
 
@@ -48,7 +48,7 @@ Każdy plik projektu ma tu jeden wiersz (pilnuje tego `npm run check`). Który p
 |---|---|---|
 | Szkielet | `src/App.svelte` · `src/main.js` | nagłówek, zakładki, arkusze, toasty · start aplikacji |
 | Wspólne klocki | `Icon.svelte` · `AudioButtons.svelte` · `Hanzi.svelte` · `Sheet.svelte` · `Notice.svelte` | ikona z biblioteki · Listen / Slow · hanzi z pinyinem (`ruby`) · arkusz od dołu · zamykany boks |
-| LESSONS | `Lessons.svelte` · `LessonCard.svelte` · `LessonReorder.svelte` · `Today.svelte` | ekran główny: aktywna lekcja, zwinięte, „Show all” · jedna lekcja (zwinięta / chipy / szczegóły, przytrzymanie) · tryb zmiany kolejności i wyboru aktywnej · powitanie, postęp, boks sesji/konta |
+| LESSONS | `Lessons.svelte` · `LessonCard.svelte` · `LessonReorder.svelte` · `Today.svelte` · `DayElements.svelte` | ekran główny: aktywna lekcja, zwinięte, „Show all” · jedna lekcja (zwinięta / chipy + „Review lesson” / szczegóły, przytrzymanie) · tryb zmiany kolejności i wyboru aktywnej · nagłówek: niebo pory dnia, powitanie, boks sesji/konta, przyciski startu · 5 kształtów żywiołów zdobytych dziś + komunikat |
 | Dodawanie słów | `AddWords.svelte` · `Combine.svelte` · `ImportWords.svelte` | Type / Combine / Import · własna fraza · import ze zdjęcia/PDF |
 | Wpisywanie | `PinyinInput.svelte` · `Suggestions.svelte` · `Keyboard.svelte` | pole QWERTY → pinyin → hanzi · rzędy tonów i kandydatów · własna klawiatura |
 | Nauka | `Practice.svelte` · `Question.svelte` · `Feedback.svelte` · `Summary.svelte` · `Mastery.svelte` · `Modes.svelte` | sesja · pytanie · 对/错 · podsumowanie · moment maestrii · Learning modes |
@@ -96,12 +96,11 @@ Każdy plik projektu ma tu jeden wiersz (pilnuje tego `npm run check`). Który p
 | `check/style.js` · `check/code.js` · `check/docs.js` · `check/util.js` | reguły: wygląd · kod i platforma · dokumentacja · wspólne funkcje |
 | `deploy.sh` | opcjonalne wgrywanie przez FTPS (lftp) |
 
-## Testy i prototypy
+## Testy
 
 | Plik | Rola |
 |---|---|
 | `tests/pinyin.test.js` · `quiz.test.js` · `stats.test.js` · `merge.test.js` · `game.test.js` · `drills.test.js` · `lessons.test.js` | pinyin · algorytm · postęp · synchronizacja · gamifikacja · ćwiczenia · kolejność lekcji |
 | `tests/meanings.test.js` · `cedict.test.js` · `extras.test.js` · `texts.test.js` · `keyboard.test.js` · `import.test.js` | definicje · CC-CEDICT · karta słowa · teksty · klawiatura · import |
-| `prototypes/01-kolorystyka.html` · `02-iridescent.html` · `03-po-lekcji.html` · `home-screen.html` · `po-lekcji-2.html` | warianty kolorów · gradientów holo · ekranu po lekcji · ekranu głównego (5) · ekranu po lekcji, runda 2 (5) — poza aplikacją |
 
 Poza repozytorium (`.gitignore`): `node_modules/`, `dist/`, `scripts/.cache/`, `api/config.php`, `.env.deploy`, `*.local.md`.

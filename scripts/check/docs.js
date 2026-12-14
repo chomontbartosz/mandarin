@@ -8,12 +8,16 @@ const map = read('docs/STRUKTURA.md');
 const ignored = read('.gitignore').split('\n').map((l) => l.trim()).filter(Boolean);
 const mapped = [
   ...walk('src'), ...walk('api'), ...walk('scripts').filter((p) => !p.includes('.cache')),
-  ...walk('tests'), ...walk('docs'), ...walk('.githooks'), ...walk('prototypes'),
+  ...walk('tests'), ...walk('docs'), ...walk('.githooks'),
 ].filter((p) => !ignored.some((g) => p === g || p.startsWith(g) || (g.startsWith('*') && p.endsWith(g.slice(1)))) && !basename(p).startsWith('.DS_Store'));
 for (const p of mapped) {
   if (!map.includes(basename(p))) fail('readme', `${p} is not described in docs/STRUKTURA.md`);
 }
 const DOCS = ['README.md', 'docs/STRUKTURA.md', 'docs/KOMENDY.md', 'docs/koncepcja-projektu.md', 'docs/DECYZJE.md', 'docs/pomysly-na-pozniej.md'];
+// Prototypes are ideas, not the product: no current document lists them (README → Zasady kodu)
+for (const doc of [...DOCS, 'docs/LESSONS-LEARNED.md']) {
+  if (/prototypes\/[^\s`)]+/.test(read(doc))) fail('readme', `${doc} names a file in prototypes/ — prototypes stay out of all documents`);
+}
 for (const doc of DOCS) {
   for (const m of read(doc).matchAll(/`((?:src|api|scripts|tests|docs|public|prototypes|\.githooks)\/[^`*\s]+)`/g)) {
     const p = m[1].replace(/\/$/, '');

@@ -6,6 +6,7 @@ export const LESSON_LIST = {
   compact: 3, // collapsed lessons shown under the active one before "Show all"
   holdMs: 800, // press and hold this long on a lesson to start reordering
   moveTolerance: 10, // px the finger may move during the hold (more = the user is scrolling)
+  feedbackAfter: 150, // ms before the hold feedback starts: a swipe is cancelled first and never moves the card
 };
 
 /** Creation time of a lesson: user lessons carry it in their id ("l" + base36 time); starter lessons count as oldest. */

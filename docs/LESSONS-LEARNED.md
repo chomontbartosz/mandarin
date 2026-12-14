@@ -4,7 +4,7 @@ Lista wniosków z błędów znalezionych podczas budowy i testów, **od najważn
 
 **Jak dopisywać (przy każdym commicie, README §4):** nowy błąd → nowy punkt w miejscu odpowiadającym jego wadze albo przykład dopisany do istniejącej zasady; nic nowego → tylko data poniżej.
 
-Ostatnia aktualizacja: 2026-12-13 (0.5.2)
+Ostatnia aktualizacja: 2026-12-14 (0.5.4)
 
 ## Proces
 1. **Zasada bez automatycznego strażnika zostanie złamana.** Każdy typ błędu z audytu zamieniamy w regułę `npm run check`, zanim uznamy go za naprawiony. Kolory wpisane w 9 komponentach mimo zasady (0.2.0); nowe reguły od razu znalazły 9 kolejnych duplikatów (0.4.4); reguła `platform` znalazła ekran zapisujący sam do `localStorage` (0.4.5).
@@ -47,13 +47,14 @@ Ostatnia aktualizacja: 2026-12-13 (0.5.2)
 30. **Każdą nową zmienną i efekt sprawdzamy w obu motywach.** Brak `--earth-c` w ciemnym (0.4.0), biały tekst toastu na holo (0.4.1), za jasna ramka rdzy (0.2.0).
 31. **Małe elementy potrzebują większego nasycenia; nagrody i ikony oceniamy w docelowym rozmiarze i na prawdziwym tle.** Blade kropki żywiołów, niewidoczne diamenty, nieczytelny żółw (0.2.0).
 32. **Wskaźnik bez etykiety nie istnieje; ekran oceniamy w stanie nowego użytkownika i zawsze mówi „co dalej”.** Kropki 7 dni, samo „22 new” (0.3.1), brak informacji po lekcji (0.3.0), monotonna pierwsza sesja (0.1.0).
-33. **Warstwa holo wygrywa ze stylami komponentów; element, który może być holo, nie ustawia własnego koloru tekstu.** Holo niewidoczne na odznakach (0.1.0), biały tekst toastu (0.4.1).
+33. **Warstwa holo wygrywa ze stylami komponentów; element, który może być holo, nie ustawia własnego koloru tekstu.** Holo niewidoczne na odznakach (0.1.0), biały tekst toastu (0.4.1). Znak 木 na odznace karty słowa pod nakładką holo (0.5.3).
 34. **Gradienty odznak nie służą do wypełnień o zmiennej długości; wypełnienia sprawdzamy przy 10, 50 i 90%.** Pasek Pinyin „niedokończony” (0.4.1).
 35. **CSS: lokalne klasy nie powtarzają nazw globalnych, elementy wystające poza kartę nie są jej dziećmi, przyciski z ikoną centrujemy siatką.** Ogromne „Got it” (0.1.0), ucięta pieczęć 精 (0.1.0), niewyśrodkowane ikony (0.4.1).
+36. **Animacje bez końca tylko na `transform` i `opacity`; w przewijanych rzędach żadnych animowanych gradientów (`@property`) ani filtrów.** Ramka słowa z maestrią i błysk diamentów przerysowywały się co klatkę — górna lekcja przewijała się na iPhonie z zacięciami (0.5.3).
 
 ## Svelte 5
-36. **Obiekty ze stanu porównujemy po id, nie przez `===` ani `includes`.** Kafelki w „Build the sentence”, podgląd opcji (0.4.0, 0.4.3).
-37. **Obiekty zewnętrzne (Hanzi Writer, wykresy) tworzymy raz poza śledzeniem zależności; komponent z takim obiektem owijamy w `{#key}`.** Kasowany rysunek (0.4.0), „Next character” bez zmiany (0.4.3).
-38. **Skrót klawiszowy w komponencie, który pojawia się po naciśnięciu klawisza, odrzuca to samo naciśnięcie.** Enter od razu zamykał panel wyniku (0.4.0).
-39. **Dane arkusza nie znikają przed końcem animacji zamknięcia; leniwy cache nie zależy od kolejności renderowania.** Awaria „New lesson” (0.1.0), puste opisy znaków (0.4.0).
-40. **`{@const}` stoi zaraz po otwarciu bloku, snippety na najwyższym poziomie komponentu.** Błędy kompilacji (0.1.0, 0.2.0).
+37. **Obiekty ze stanu porównujemy po id, nie przez `===` ani `includes`.** Kafelki w „Build the sentence”, podgląd opcji (0.4.0, 0.4.3).
+38. **Obiekty zewnętrzne (Hanzi Writer, wykresy) tworzymy raz poza śledzeniem zależności; komponent z takim obiektem owijamy w `{#key}`.** Kasowany rysunek (0.4.0), „Next character” bez zmiany (0.4.3).
+39. **Skrót klawiszowy w komponencie, który pojawia się po naciśnięciu klawisza, odrzuca to samo naciśnięcie.** Enter od razu zamykał panel wyniku (0.4.0).
+40. **Dane arkusza nie znikają przed końcem animacji zamknięcia; leniwy cache nie zależy od kolejności renderowania.** Awaria „New lesson” (0.1.0), puste opisy znaków (0.4.0).
+41. **`{@const}` stoi zaraz po otwarciu bloku, snippety na najwyższym poziomie komponentu.** Błędy kompilacji (0.1.0, 0.2.0).

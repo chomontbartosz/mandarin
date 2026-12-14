@@ -32,6 +32,18 @@
   --on-holo: #15161A;
   --on-holo-2: #3B3D44;
   --shine: rgba(255, 255, 255, 0.85);
+
+  /* Home sky (Today.svelte): sun / moon glows and stars, the same in both themes */
+  --orb-dawn: radial-gradient(circle, #FFF6E6 0 28%, rgba(255, 214, 170, 0.5) 50%, transparent 70%);
+  --orb-day: radial-gradient(circle, #FFFFFF 0 24%, rgba(255, 255, 255, 0.5) 46%, transparent 70%);
+  --orb-dusk: radial-gradient(circle, #FFE3C4 0 26%, rgba(255, 170, 130, 0.45) 50%, transparent 70%);
+  --moon: radial-gradient(circle at 38% 34%, #FFFDF6, #E9E2CF);
+  --moon-glow: radial-gradient(circle, rgba(240, 236, 220, 0.3) 0 22%, rgba(240, 236, 220, 0.1) 42%, transparent 68%);
+  --star: rgba(255, 255, 255, 0.9);
+  --shape-empty-night: rgba(255, 255, 255, 0.1); /* empty element shapes on the night sky */
+  /* Element badges (DayElements.svelte): shade and glint mixed into each element colour */
+  --gem-ink: #15121C;
+  --gem-glint: #FFFFFF;
 }
 
 /* 2. Pearl (light) — the default until App.svelte sets data-theme */
@@ -60,6 +72,15 @@
   /* Mastery fill and rusty frame */
   --iri-soft: linear-gradient(135deg, #E2FAF2 0%, #E4EBFF 35%, #F0E6FF 65%, #FFE5F0 100%);
   --pearl-edge: linear-gradient(135deg, #F4F2EE, #C9CCD1);
+  /* Rust: patina mixed into the element colour of a skill that needs review */
+  --rust-tint: #9C8A78;
+  /* Home sky by time of day — each fades into the page background */
+  --sky-dawn: linear-gradient(180deg, #F7C9B8 0%, #F8E2D0 40%, #F6EDE4 72%, var(--bg) 100%);
+  --sky-day: linear-gradient(180deg, #BFDBF5 0%, #DCEBF7 40%, #EEF2F3 72%, var(--bg) 100%);
+  --sky-dusk: linear-gradient(180deg, #E79A86 0%, #C79BC8 36%, #E9DCE6 70%, var(--bg) 100%);
+  --sky-night: linear-gradient(180deg, #0D1430 0%, #22295A 40%, #5A5577 68%, var(--bg) 100%);
+  --on-sky-night: #F3F1EC;
+  --shape-empty: rgba(255, 255, 255, 0.6);
   color-scheme: light;
 }
 
@@ -86,5 +107,12 @@
   --dot-ring: #4C4F57;
   --iri-soft: linear-gradient(135deg, #12302A 0%, #172240 35%, #251B3D 65%, #3A1B2D 100%);
   --pearl-edge: linear-gradient(135deg, #6A6D76, #3A3C42);
+  --rust-tint: #7A6C60;
+  --sky-dawn: linear-gradient(180deg, #4A2F2E 0%, #33262A 40%, #1C181B 72%, var(--bg) 100%);
+  --sky-day: linear-gradient(180deg, #1C3450 0%, #172536 40%, #12171E 72%, var(--bg) 100%);
+  --sky-dusk: linear-gradient(180deg, #553045 0%, #372846 36%, #1B171F 70%, var(--bg) 100%);
+  --sky-night: linear-gradient(180deg, #060918 0%, #0E132E 40%, #121320 68%, var(--bg) 100%);
+  --on-sky-night: var(--ink);
+  --shape-empty: rgba(255, 255, 255, 0.05);
   color-scheme: dark;
 }

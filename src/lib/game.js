@@ -50,6 +50,14 @@ export function weekAccuracy(days, now = Date.now()) {
   }));
 }
 
+/** Account nudge on the home screen: only once there is progress worth protecting (days with activity). */
+export const NUDGE_AFTER_DAYS = 3;
+export const nudgeDue = (days, now = Date.now()) => Object.keys(days).filter((k) => k <= dayKey(now)).length >= NUDGE_AFTER_DAYS;
+
+/** Skill ids whose element was unlocked today on at least one word (home screen shapes, koncepcja §6.2). */
+export const elementsToday = (progress, now = Date.now()) =>
+  SKILLS.filter((s) => Object.values(progress).some((wp) => wp[s.id]?.u && dayKey(wp[s.id].u) === dayKey(now))).map((s) => s.id);
+
 /** All-time correct answers per skill: { meaning: { ok, bad, pct }, … } */
 export function accuracy(progress) {
   const out = Object.fromEntries(SKILLS.map((s) => [s.id, { ok: 0, bad: 0, pct: null }]));

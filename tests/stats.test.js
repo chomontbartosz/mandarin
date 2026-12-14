@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { wordScore, lessonScore, today, needsReview, wordStrength, textKnown } from '../src/lib/stats.js';
-import { greeting, verdict } from '../src/lib/messages.js';
+import { greeting, verdict, elementsLine, nudge } from '../src/lib/messages.js';
+import { elementsToday, nudgeDue, NUDGE_AFTER_DAYS } from '../src/lib/game.js';
+import { SKILLS } from '../src/lib/quiz.js';
 
 import { DAY as D } from '../src/lib/quiz.js';
 const NOW = new Date(2026, 11, 11, 20, 0).getTime();
@@ -27,11 +29,33 @@ describe('today', () => {
     const progress = { a: { meaning: { u: 1, due: NOW - 1 } }, b: { meaning: { u: 1, due: NOW + D } } };
     expect(today(['a', 'b', 'c'], { progress, seen: { a: 1, b: 1 } }, NOW)).toEqual({ due: 1, fresh: 1, learned: 2 });
   });
-  it('greets by the hour', () => {
-    expect(greeting(7)).toBe('Good morning');
-    expect(greeting(14)).toBe('Good afternoon');
-    expect(greeting(23)).toBe('Good evening');
-    expect(greeting(3)).toBe('Good evening');
+  it('greets by the hour, with a Chinese line and a sky', () => {
+    expect(greeting(7)).toEqual({ en: 'Good morning', zh: '早上好', sky: 'dawn' });
+    expect(greeting(14).en).toBe('Good afternoon');
+    expect(greeting(20)).toMatchObject({ en: 'Good evening', sky: 'dusk' });
+    expect(greeting(23)).toMatchObject({ en: 'Still up?', sky: 'night' });
+    expect(greeting(3).sky).toBe('night');
+  });
+});
+
+describe('home: elements earned today', () => {
+  it('counts an element once it was unlocked today on any word', () => {
+    const progress = { a: { meaning: { u: NOW - 3600e3 }, pinyin: { u: NOW - 2 * D } }, b: { recall: { u: NOW - 60e3 } } };
+    expect(elementsToday(progress, NOW)).toEqual(['meaning', 'recall']);
+    expect(elementsToday({}, NOW)).toEqual([]);
+  });
+  it('has a line for every count, naming what is left', () => {
+    const lines = [0, 1, 2, 3, 4, 5].map((n) => elementsLine(SKILLS.slice(0, n).map((s) => s.id), SKILLS));
+    expect(new Set(lines).size).toBe(6);
+    expect(lines[0]).toMatch(/^0 of 5/);
+    expect(lines[4]).toContain('Only 土 Writing');
+    expect(lines[5]).toContain('perfect day');
+  });
+  it('nudges for an account only with progress to protect', () => {
+    const days = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [key(NOW - i * D), { ok: 1 }]));
+    expect(nudgeDue(days(NUDGE_AFTER_DAYS - 1), NOW)).toBe(false);
+    expect(nudgeDue(days(NUDGE_AFTER_DAYS), NOW)).toBe(true);
+    expect(nudge(4)).toContain('4-day streak');
   });
 });
 

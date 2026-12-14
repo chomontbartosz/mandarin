@@ -7,6 +7,7 @@
   import { playSoon } from '../lib/audio.js';
   import { holoTrack } from '../lib/fx.js';
   import Hanzi from './Hanzi.svelte';
+  import Icon from './Icon.svelte';
   import Strokes from './Strokes.svelte';
   import Elements from './Elements.svelte';
   import Report from './Report.svelte';
@@ -26,7 +27,7 @@
     {#if ongot}<p class="label muted">New word</p>{/if}
     <div class="hero" class:holo={mastered} class:matte={mastered && isRusty(wp)} use:holoTrack>
       <div class="glyph zh-display"><Hanzi h={w.h} p={w.p} always /></div>
-      {#if mastered}<span class="seal stamp">精</span>{/if}
+      {#if mastered}<span class="seal stamp" class:cracked={isRusty(wp)}>精{#if isRusty(wp)}<span class="crack" aria-hidden="true"><Icon name="crack" size={30} stroke={1.6} /></span>{/if}</span>{/if}
     </div>
     <div class="audio">
       <AudioButtons word={w} />
@@ -54,7 +55,10 @@
   }
   .glyph { font-size: clamp(3.2rem, 17vw, 5rem); line-height: 1; }
   .glyph :global(.hz) { font-family: var(--font-hanzi-display); }
-  .stamp { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; font-size: 1.1rem; transform: rotate(-6deg); }
+  .stamp { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; font-size: 1.1rem; transform: rotate(-6deg); overflow: hidden; }
+  /* Rusty mastery: the 精 seal cracks until the word is reviewed */
+  .stamp.cracked { background: color-mix(in srgb, var(--seal) 60%, var(--rust-tint)); }
+  .crack { position: absolute; inset: 0; display: grid; place-items: center; color: var(--surface); animation: crack-in var(--t-slow) ease-out; }
   .audio { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
   .hsk { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; color: var(--ink-2); padding: 4px 10px; border-radius: var(--pill); box-shadow: inset 0 0 0 1px var(--line); }
   .meaning { margin: 0; font-size: 1.1rem; }

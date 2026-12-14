@@ -11,7 +11,7 @@
   import LessonCard from './LessonCard.svelte';
   import LessonReorder from './LessonReorder.svelte';
   /**
-   * Home screen (koncepcja §6.2): greeting, start buttons, lessons. The active lesson is expanded on top,
+   * Home screen (koncepcja §6.2): header with sky, elements and start buttons (Today), then lessons. The active lesson is expanded on top,
    * a few more are collapsed under it, the rest wait behind "Show all". Hold a lesson to reorder.
    */
 
@@ -39,11 +39,6 @@
   <LessonReorder lessons={ordered} activeId={active?.id} onsave={save} oncancel={() => (reorder = false)} />
 {:else}
   <Today />
-
-  <section class="top">
-    <button class="btn big" onclick={() => startPractice()}>QUICK START</button>
-    <button class="btn big ghost" onclick={() => (app.modes = true)}>CUSTOM SESSION</button>
-  </section>
 
   <div class="section-head">
     <h2>Lessons</h2>
@@ -85,7 +80,6 @@
 </Sheet>
 
 <style>
-  .top { display: flex; flex-direction: column; gap: 10px; margin: 0 0 24px; }
   .section-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; }
   .more { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px; margin: 0 0 4px; color: var(--ink-2); font-weight: 600; font-size: 0.9rem; }
   .more span { transition: transform var(--t-base); }

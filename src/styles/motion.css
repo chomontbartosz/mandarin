@@ -15,7 +15,9 @@
 @property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
 @keyframes holo-spin { to { --angle: 360deg; } }
 @keyframes holo-shine { 0%, 100% { background-position: 100% 100%; } 50% { background-position: 0% 0%; } }
-@keyframes glint { 0%, 80%, 100% { filter: brightness(1); } 88% { filter: brightness(1.35) drop-shadow(0 0 3px var(--diamond-edge)); } }
+@keyframes glint { 0%, 80%, 100% { opacity: 0; } 88% { opacity: 0.85; } }
+/* Rust: a crack runs through a seal (Elements.svelte, WordCard.svelte) */
+@keyframes crack-in { from { clip-path: inset(0 0 100% 0); } }
 
 /* Answers: wrong = shake, right = a light sweep over the option */
 @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
@@ -34,6 +36,10 @@
 
 /* Reorder mode: lessons wobble gently so the mode is unmistakable (LessonReorder.svelte) */
 @keyframes jiggle { from { rotate: -0.35deg; } to { rotate: 0.35deg; } }
+
+/* Home sky (Today.svelte): stars twinkle at night; an element shape pops when it fills */
+@keyframes twinkle { to { opacity: 0.45; } }
+@keyframes shape-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
 
 /* Loading screen (App.svelte) */
 @keyframes breathe { 50% { opacity: 0.3; } }

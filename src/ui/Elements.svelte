@@ -2,6 +2,7 @@
   import { MOTION } from '../styles/motion.js';
   import { SKILLS, DAY, STREAK_TO_UNLOCK, isMastered, isRusty } from '../lib/quiz.js';
   import { holoTrack } from '../lib/fx.js';
+  import Icon from './Icon.svelte';
   /** Element dots (chips, rows) or big badges (word card). Plan §12. */
   let { wp = {}, badges = false } = $props();
 
@@ -21,11 +22,14 @@
     {#each SKILLS as sk}
       {@const st = wp?.[sk.id]}
       <div class="badge" style="--holo-bg: var(--{sk.el}); --c: var(--{sk.el}-c)">
-        <div class="disc zh-display" class:holo={st?.u} class:matte={st?.rusty} use:holoTrack>{sk.zh}</div>
+        <div class="disc zh-display" class:holo={st?.u && !st?.rusty} class:rust={st?.rusty} use:holoTrack>
+          <span class="glyph">{sk.zh}</span>
+          {#if st?.rusty}<span class="crack" aria-hidden="true"><Icon name="crack" size={52} stroke={0.75} /></span>{/if}
+        </div>
         <div class="pips">
           {#each { length: STREAK_TO_UNLOCK } as _, i}<i class:on={st?.u || (st?.s ?? 0) > i}></i>{/each}
         </div>
-        <small><b>{sk.name}</b><br /><span class="muted">{st?.u ? due(st) : `${st?.s ?? 0}/3`}</span></small>
+        <small><b>{sk.name}</b><br /><span class="muted" class:due-now={st?.rusty}>{st?.u ? due(st) : `${st?.s ?? 0}/3`}</span></small>
       </div>
     {/each}
   </div>
@@ -56,12 +60,17 @@
     background: radial-gradient(circle at 34% 30%, var(--gem-shine) 0 16%, transparent 34%), var(--c);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 70%, var(--on-holo));
   }
-  .dots i.rusty { background: color-mix(in srgb, var(--c) 30%, var(--surface-2)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 45%, var(--dot-ring)); }
+  /* Rust: the element colour turns to patina (still recognisable, clearly aged) */
+  .dots i.rusty { background: color-mix(in srgb, var(--c) 45%, var(--rust-tint)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, var(--rust-tint)); }
   /* Max level: five diamonds with a travelling glint */
   .dots.diamond i {
     transform: rotate(45deg) scale(0.9); border-radius: var(--r-tiny);
-    background: var(--diamond); box-shadow: inset 0 0 0 1px var(--diamond-edge), 0 1px 3px var(--glow);
-    animation: glint 3.2s ease-in-out infinite;
+    background: var(--diamond); box-shadow: inset 0 0 0 1px var(--diamond-edge), 0 1px 3px var(--glow); position: relative;
+  }
+  /* The glint is an overlay that only changes opacity — cheap for the GPU, so word rows still scroll smoothly */
+  .dots.diamond i::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--shine); opacity: 0;
+    animation: glint 3.2s ease-in-out infinite; animation-delay: inherit;
   }
   .badges { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; }
   .badge { display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -69,7 +78,16 @@
     width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 1.4rem;
     background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink-2);
   }
-  .disc.holo { box-shadow: 0 6px 16px color-mix(in srgb, var(--c) 40%, transparent), inset 0 0 0 1.5px color-mix(in srgb, var(--c) 60%, transparent); }
+  .disc .glyph { position: relative; z-index: 1; } /* above the holo overlays, never washed out */
+  .disc.holo { color: var(--on-holo); font-weight: 600; box-shadow: 0 6px 16px color-mix(in srgb, var(--c) 40%, transparent), inset 0 0 0 1.5px color-mix(in srgb, var(--c) 60%, transparent); }
+  /* Rusty skill: patina instead of holo and a crack through the seal until it is reviewed */
+  .disc.rust {
+    position: relative; overflow: hidden; color: color-mix(in srgb, var(--c) 55%, var(--rust-tint)); font-weight: 600;
+    background: color-mix(in srgb, var(--c) 14%, var(--surface)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 45%, var(--rust-tint));
+  }
+  .crack { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; color: var(--surface); animation: crack-in var(--t-slow) ease-out; }
+  .crack :global(.icon) { filter: drop-shadow(0.7px 0.7px 0 color-mix(in srgb, var(--c) 45%, var(--rust-tint))); }
+  .due-now { color: var(--warn); font-weight: 600; }
   .pips { display: flex; gap: 4px; }
   .pips i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--dot-ring); }
   .pips i.on { background: var(--c); box-shadow: none; }

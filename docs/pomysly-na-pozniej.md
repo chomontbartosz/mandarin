@@ -1,19 +1,19 @@
 # Mandarin — pomysły na później
 
-> Tylko to, czego **jeszcze nie ma**. Wdrożone rzeczy znikają z tej listy (historia: [CHANGELOG.md](CHANGELOG.md)). Kolejność w grupie = sugerowany priorytet. Na górze szczegóły kamieni milowych z README, niżej pozostałe pomysły i dwa rozpisane tematy (A, B).
+> Tylko to, czego **jeszcze nie ma**. Wdrożone rzeczy znikają z tej listy (historia: [CHANGELOG.md](CHANGELOG.md)). Kolejność w grupie = sugerowany priorytet. Na górze szczegóły kamieni milowych z README, niżej pozostałe pomysły i rozpisane tematy (A, B, C).
 
 ## Roadmap — szczegóły kamieni milowych
 
 Lista i kolejność: [README.md → Roadmap](../README.md). Nagłówki poniżej muszą się z nią zgadzać (pilnuje `npm run check`).
 
 ### 0.6 — #2: Rebuilding core screens (home, lesson recap)
-Do uzupełnienia. Prototypy: `prototypes/home-screen.html`, `prototypes/po-lekcji-2.html`.
+Ekran główny przebudowany w 0.5.3 (niebo pory dnia, 5 kształtów żywiołów, Review now). Zostało: ekran po lekcji; „żyjący” komunikat — **sekcja C**.
 
 ### 0.7 — #3: Gamification reinventing (including unlockables)
 Do uzupełnienia.
 
 ### 0.8 — #4: Solidifying visual identity
-Do uzupełnienia. Prototypy: `prototypes/01-kolorystyka.html`, `prototypes/02-iridescent.html`.
+Do uzupełnienia.
 
 ### 0.9 — #5: New functionality: generating high-quality audio for custom added words
 Do uzupełnienia. Opcje: **sekcja A**.
@@ -45,6 +45,7 @@ Do uzupełnienia.
 | | Słuchanie przy zablokowanym ekranie | jeden długi plik audio na sesję + Media Session API |
 | **Algorytm** | FSRS zamiast pudełek Leitnera | ts-fsrs; dokładniej przy setkach słów |
 | | Biblioteka z 1 słowem: kilka identycznych pytań pod rząd | znany błąd brzegowy (kolejność „od łatwych” w obrębie słowa) |
+| **Ekran główny** | „Żyjący” komunikat, który sam wybiera najważniejszą rzecz dnia | **sekcja C** |
 | **Gamifikacja** | Więcej pieczęci (100 dni, 1000 słów, tony bez błędu) | lista w `SEALS` (`src/lib/game.js`) |
 | **Wygląd** | Logo mandarynki i kolor marki | `--brand` już zarezerwowany w `theme.css` |
 | | Motyw premium obsydian + perła + platyna; kolory tonów; font kaligraficzny 楷体 | opcje w Settings |
@@ -87,3 +88,23 @@ Cel: przycisk „Write a story” przy lekcji → krótki dialog z jej słowami.
 | ~~Google Gemini~~ | — | brak darmowego API (sprawdził użytkownik) | — | — |
 
 **Czy na 100% za darmo?** Tak, dopóki mieścimy się w limitach i nie podpinamy karty — po przekroczeniu limitu API zwraca błąd, a nie rachunek. Ale: darmowe plany mogą zniknąć lub się zmienić z dnia na dzień, a dostawcy mogą używać zapytań do trenowania (wysyłamy tylko listę słów, bez danych osobowych). Dlatego punkt 1 — zmiana dostawcy to 3 wartości w configu.
+
+---
+
+## C. „Żyjący” komunikat na ekranie głównym
+Jedno miejsce na ekranie głównym (np. nad lub zamiast komunikatu pod kształtami żywiołów), które przy każdym otwarciu **samo wybiera najważniejszy komunikat** z listy poniżej. Ma się często zmieniać i zawsze prowadzić do konkretnego działania (tapnięcie = krótka sesja z tymi słowami).
+
+| Priorytet | Komunikat | Kiedy | Tapnięcie |
+|---|---|---|---|
+| 1 | „X minutes left to save your X-day streak” | seria ≥ 2 dni, dziś jeszcze bez sesji, wieczór | Review now |
+| 2 | „X words are fading — Y days since you last heard them” | słowa z rdzą albo długo bez powtórki | sesja tylko z nimi |
+| 3 | „X words are one step from mastery” | słowa z 4 z 5 żywiołów | sesja z brakującym żywiołem |
+| 4 | „2 words left to master FIRE element in current class” | aktywna lekcja prawie domknięta w jednym żywiole | sesja: aktywna lekcja + ten żywioł |
+| 5 | „3 words to 50 words mastered” | blisko okrągłej liczby (10, 25, 50, 100…) | Review now |
+| 6 | „Well done! X words mastered today” | po sesji z nową maestrią | karta Progress |
+
+**Zasady:**
+- Wybór w jednym miejscu (`src/lib/messages.js` + funkcja wyboru w `src/lib/`), testowany.
+- Ten sam komunikat najwyżej 2 dni z rzędu, potem następny w kolejce.
+- Liczby zawsze prawdziwe i aktualne po każdej sesji.
+

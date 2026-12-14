@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prototyp — Ekran główny 2 (5 nowych kierunków)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Noto+Serif+SC:wght@400;600;900&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* Prototype only — values mirror src/styles/colours.css (Pearl). Nothing here is used by the app. */
+  @property --a { syntax: '<angle>'; initial-value: 0deg; inherits: true; }
+  :root {
+    --bg: #F6F5F2; --surface: #fff; --surface-2: #EFEDE8; --ink: #15161A; --ink-2: #6B6E76; --line: #E4E2DD; --platinum: #C9CCD1; --seal: #C8372D;
+    --wood: #10B07F; --metal: #7D8799; --water: #3D6EF5; --fire: #EE3F7B; --earth: #E5952A;
+    --holo: conic-gradient(from var(--a), #B8F0E0, #A9C1FF, #C9B8FF, #F6A6D9, #FFB5A7, #FFD8C2, #F4F2EE, #B8F0E0);
+    --iri-soft: linear-gradient(135deg, #E2FAF2 0%, #E4EBFF 35%, #F0E6FF 65%, #FFE5F0 100%);
+    --shadow: 0 1px 2px rgba(20,20,30,.04), 0 8px 24px rgba(20,20,30,.06);
+    --serif: 'Instrument Serif', serif; --zh: 'Noto Sans SC', 'PingFang SC', sans-serif; --zh-d: 'Noto Serif SC', serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 15px/1.45 Inter, system-ui, sans-serif; background: #E7E5E0; color: var(--ink); }
+  .page { max-width: 1960px; margin: 0 auto; padding: 44px 28px 90px; }
+  h1.t { font: italic 400 2.8rem/1.05 var(--serif); margin: 0 0 8px; }
+  .lead { max-width: 860px; color: #555860; margin: 0 0 34px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 46px 30px; align-items: start; }
+  .variant h2 { font: 600 1.08rem Inter; margin: 0; } .variant h2 span { color: var(--ink-2); font-weight: 500; }
+  .insp { font-size: .8rem; color: #6A6D74; margin: 3px 0 14px; }
+  .notes { font-size: .82rem; color: #44474E; margin: 16px 4px 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .notes b { color: var(--ink); font-weight: 600; }
+  .ctl { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+  .ctl button { font: 500 .78rem Inter; border: 0; border-radius: 999px; padding: 6px 12px; background: #fff; box-shadow: inset 0 0 0 1px #D9D6CF; cursor: pointer; }
+  .ctl button.on { background: var(--ink); color: #fff; box-shadow: none; }
+
+  .phone { width: 360px; max-width: 100%; height: 760px; border-radius: 48px; padding: 11px; margin: 0 auto; background: #1A1A1E; box-shadow: 0 30px 80px rgba(0,0,0,.22); }
+  .screen { position: relative; height: 100%; border-radius: 38px; overflow: hidden auto; background: var(--bg); scrollbar-width: none; }
+  .screen::-webkit-scrollbar { display: none; }
+  .in { padding: 48px 18px 28px; }
+
+  /* ── shared app pieces (as in the app today) ── */
+  .top { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; position: relative; z-index: 2; }
+  .logo { font: italic 400 1.6rem var(--serif); margin-right: auto; }
+  .gem { width: 24px; height: 24px; transform: rotate(45deg); border-radius: 4px; box-shadow: inset 0 0 0 1px currentColor; position: relative; overflow: hidden; }
+  .gem::after { content: ''; position: absolute; inset: 0; background: var(--holo); clip-path: inset(45% 0 0 0); animation: spin 6s linear infinite; }
+  .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .zh { font-family: var(--zh); } .zhd { font-family: var(--zh-d); }
+  .muted { color: var(--ink-2); }
+  .cap { font: 600 .68rem Inter; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 10px; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 999px; padding: 16px; font: 600 .86rem Inter; letter-spacing: .08em; text-transform: uppercase; background: var(--ink); color: #fff; cursor: pointer; }
+  .btn.ghost { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .btn + .btn { margin-top: 10px; }
+  .card { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); }
+  .bar { height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; } .bar i { display: block; height: 100%; background: var(--ink); border-radius: inherit; }
+
+  /* lesson list — identical in every variant (it stays as it is) */
+  .lessons { margin-top: 28px; }
+  .lhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .lhead h3 { margin: 0; font: 600 1.35rem Inter; letter-spacing: -.01em; }
+  .lhead span { font-size: 1.6rem; font-weight: 300; }
+  .lesson { padding: 14px 14px 12px; margin-bottom: 10px; }
+  .lh { display: flex; align-items: baseline; gap: 6px; font-size: 1.02rem; }
+  .lh b { font-weight: 600; } .lh .pct { margin-left: auto; font-size: .82rem; color: var(--ink-2); } .lh .chev { font-size: .7rem; color: var(--ink-2); margin-left: 10px; }
+  .lh .star { width: 15px; height: 15px; fill: var(--seal); align-self: center; margin-right: 2px; }
+  .lesson .bar { margin: 10px 0 0; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; margin: 12px -14px 0; padding: 0 14px; scrollbar-width: none; }
+  .chip { flex: none; width: 74px; padding: 6px 0 8px; border-radius: 14px; background: var(--surface-2); text-align: center; }
+  .chip small { display: block; font-size: .62rem; color: var(--ink-2); } .chip .h { font: 400 1.35rem/1.25 var(--zh); }
+  .chip.m { background: var(--iri-soft); box-shadow: inset 0 0 0 1px rgba(155,107,255,.25); }
+  .dots { display: flex; gap: 3px; justify-content: center; margin-top: 4px; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1px #B3B7BF; }
+  .dots i.on { box-shadow: none; }
+  .chip.m .dots i { background: linear-gradient(135deg, #fff, #A9C2FF 55%, #D9B8FF); box-shadow: 0 0 0 .5px #6F86D9; }
+  .hint { font-size: .78rem; color: var(--ink-2); text-align: center; margin: 14px 0 0; }
+
+  .nav { position: sticky; bottom: 0; height: 84px; display: flex; justify-content: space-around; padding: 10px 8px 24px; background: rgba(246,245,242,.86); backdrop-filter: blur(16px); border-top: 1px solid var(--line); z-index: 5; }
+  .nav div { text-align: center; color: var(--ink-2); font-size: .58rem; letter-spacing: .08em; text-transform: uppercase; width: 60px; padding-top: 4px; border-radius: 14px; }
+  .nav div b { display: block; font: 400 1.3rem/1.2 var(--zh-d); }
+  .nav div.on { color: var(--ink); background: var(--surface); box-shadow: var(--shadow); }
+  .sticky-wrap { position: sticky; top: 0; }
+
+  /* ══ V1 — Pora dnia ══ */
+  .sky { margin: -48px -18px 0; padding: 48px 18px 34px; position: relative; overflow: hidden; transition: background 1s, color 1s; }
+  .sky[data-t='dawn'] { background: linear-gradient(180deg, #F7C9B8 0%, #F8E2D0 45%, #F6EDE4 75%, var(--bg)); }
+  .sky[data-t='day'] { background: linear-gradient(180deg, #BFDBF5 0%, #DCEBF7 45%, #EEF2F3 75%, var(--bg)); }
+  .sky[data-t='dusk'] { background: linear-gradient(180deg, #E79A86 0%, #C79BC8 38%, #E9DCE6 72%, var(--bg)); }
+  .sky[data-t='night'] { background: linear-gradient(180deg, #0D1430 0%, #22295A 42%, #5A5577 72%, var(--bg)); color: #F3F1EC; }
+  .orb { position: absolute; width: 120px; height: 120px; border-radius: 50%; right: -18px; top: 70px; filter: blur(.3px); transition: all 1.2s; }
+  .sky[data-t='dawn'] .orb { background: radial-gradient(circle, #FFF6E6 0 30%, rgba(255,214,170,.5) 52%, transparent 70%); top: 150px; }
+  .sky[data-t='day'] .orb { background: radial-gradient(circle, #FFFFFF 0 26%, rgba(255,255,255,.5) 48%, transparent 70%); top: 60px; }
+  .sky[data-t='dusk'] .orb { background: radial-gradient(circle, #FFE3C4 0 28%, rgba(255,170,130,.45) 52%, transparent 70%); top: 170px; }
+  .sky[data-t='night'] .orb { background: radial-gradient(circle at 60% 40%, #F7F3E8 0 22%, transparent 23%), radial-gradient(circle, rgba(240,236,220,.25) 0 38%, transparent 66%); top: 66px; }
+  .stars { position: absolute; inset: 0; opacity: 0; transition: opacity 1s; background-image: radial-gradient(1.2px 1.2px at 20% 18%, #fff, transparent), radial-gradient(1px 1px at 46% 30%, #fff, transparent), radial-gradient(1.4px 1.4px at 70% 12%, #fff, transparent), radial-gradient(1px 1px at 12% 40%, #fff, transparent), radial-gradient(1px 1px at 58% 44%, #fff, transparent), radial-gradient(1.2px 1.2px at 85% 36%, #fff, transparent), radial-gradient(1px 1px at 33% 8%, #fff, transparent); }
+  .sky[data-t='night'] .stars { opacity: .8; animation: twinkle 4s ease-in-out infinite alternate; }
+  .greet { position: relative; margin-top: 64px; }
+  .greet h2 { font: italic 400 2.6rem/1 var(--serif); margin: 0; }
+  .greet .say { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 6px 12px 6px 8px; border-radius: 999px; background: rgba(255,255,255,.45); backdrop-filter: blur(8px); font-size: .9rem; }
+  .sky[data-t='night'] .greet .say { background: rgba(255,255,255,.12); }
+  .say .play { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; }
+  .sky[data-t='night'] .say .play { background: #F3F1EC; color: var(--ink); }
+  .say .zh { font-size: 1.05rem; } .say em { font-style: normal; opacity: .7; }
+  .greet p { margin: 18px 0 22px; font-size: .95rem; opacity: .85; }
+  .glass { background: rgba(255,255,255,.55); backdrop-filter: blur(10px); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
+  .sky[data-t='night'] .btn:not(.glass) { background: #F3F1EC; color: var(--ink); }
+  .sky[data-t='night'] .glass { background: rgba(255,255,255,.1); color: #F3F1EC; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+  .wotd { padding: 16px; margin-top: 24px; display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: center; }
+  .wotd .big { grid-row: span 2; font: 600 2.6rem/1 var(--zh-d); }
+  .wotd .ex { grid-column: span 2; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: .85rem; }
+
+  /* ══ V2 — Ensō ══ */
+  .enso { position: relative; width: 240px; height: 240px; margin: 6px auto 0; }
+  .enso svg { width: 100%; height: 100%; }
+  .enso .ctr { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .enso .ctr b { font: 400 4.2rem/.9 var(--serif); } .enso .ctr small { font-size: .78rem; color: var(--ink-2); }
+  .enso .ctr .of { font-size: .82rem; color: var(--ink-2); margin-top: 6px; }
+  .stat3 { display: flex; justify-content: center; gap: 22px; margin: 6px 0 22px; text-align: center; }
+  .stat3 div { font-size: .7rem; color: var(--ink-2); letter-spacing: .04em; } .stat3 b { display: block; font: 600 1.15rem Inter; color: var(--ink); }
+  .stat3 .fire b { color: var(--seal); }
+  .seals { padding: 16px; margin-top: 24px; }
+  .seal-row { display: flex; gap: 10px; margin: 4px 0 14px; }
+  .hanko { width: 46px; height: 46px; border-radius: 8px; background: var(--seal); color: #fff; display: grid; place-items: center; font: 900 1.4rem var(--zh-d); transform: rotate(var(--r, -4deg)); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35), inset 0 0 0 4px var(--seal); filter: url(#rough); }
+  .hanko.empty { background: transparent; color: var(--platinum); box-shadow: inset 0 0 0 1.5px var(--platinum); filter: none; transform: none; border: 0; font-weight: 400; }
+
+  /* ══ V3 — Talia ══ */
+  .deck { position: relative; height: 300px; margin: 10px 0 8px; perspective: 900px; cursor: pointer; }
+  .deck .c { position: absolute; left: 50%; top: 10px; width: 190px; height: 262px; margin-left: -95px; border-radius: 22px; background: var(--surface); box-shadow: 0 2px 4px rgba(0,0,0,.05), 0 18px 40px rgba(20,20,30,.12); transition: transform .6s cubic-bezier(.2,.9,.3,1.3); }
+  .deck .c:nth-child(1) { transform: rotate(-9deg) translate(-26px, 14px); background: var(--surface-2); }
+  .deck .c:nth-child(2) { transform: rotate(6deg) translate(24px, 8px); background: #F2F0EB; }
+  .deck .c:nth-child(3) { transform: rotate(-2deg) translate(-6px, 4px); }
+  .deck .c.front { display: flex; flex-direction: column; justify-content: space-between; padding: 18px; overflow: hidden; }
+  .deck:hover .c:nth-child(1) { transform: rotate(-14deg) translate(-46px, 18px); }
+  .deck:hover .c:nth-child(2) { transform: rotate(11deg) translate(44px, 10px); }
+  .deck:hover .c.front { transform: translateY(-12px); }
+  .front .n { font: 400 5rem/.9 var(--serif); }
+  .front .n small { font: 500 .8rem Inter; display: block; color: var(--ink-2); margin-top: 6px; }
+  .front .mix { display: flex; gap: 5px; } .front .mix i { flex: 1; height: 6px; border-radius: 3px; }
+  .front .q { position: absolute; right: -10px; top: 26px; font: 600 7.5rem/1 var(--zh-d); color: var(--surface-2); }
+  .front .sheen { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.75) 48%, transparent 60%); transform: translateX(-100%); animation: sheen 5s ease-in-out infinite; }
+  .draw { text-align: center; font-size: .82rem; color: var(--ink-2); margin: 0 0 16px; }
+  .draw b { color: var(--ink); }
+  .link { display: block; text-align: center; font: 600 .78rem Inter; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+  .binder { padding: 16px; margin-top: 24px; }
+  .slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  .slot { aspect-ratio: 3/4; border-radius: 9px; display: grid; place-items: center; font: 400 1.15rem var(--zh); background: var(--surface-2); position: relative; overflow: hidden; }
+  .slot.m { background: var(--holo); animation: spin 8s linear infinite; color: #15161A; box-shadow: 0 0 0 1px rgba(155,107,255,.3), 0 4px 12px rgba(155,107,255,.25); }
+  .slot.e { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: transparent; }
+  .slot.e::after { content: '?'; color: var(--platinum); font: 400 .9rem Inter; }
+  .slot .pip { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; }
+  .slot .pip i { width: 3px; height: 3px; border-radius: 50%; }
+
+  /* ══ V4 — Wydanie ══ */
+  .mast { border-bottom: 1px solid var(--ink); padding-bottom: 8px; display: flex; justify-content: space-between; font: 600 .64rem Inter; letter-spacing: .14em; text-transform: uppercase; }
+  .cotd { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 20px 0 18px; border-bottom: 1px solid var(--line); }
+  .cotd .k { font: 600 6.2rem/1 var(--zh-d); grid-row: span 4; align-self: center; position: relative; isolation: isolate; }
+  .cotd .k::before { content: ''; position: absolute; inset: 8px -6px; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px), linear-gradient(45deg, transparent calc(50% - .5px), var(--line) 50%, transparent calc(50% + .5px)); background-size: 50% 50%, 50% 50%, 100% 100%; z-index: -1; opacity: .8; }
+  .cotd .lbl { font: 600 .62rem Inter; letter-spacing: .14em; text-transform: uppercase; color: var(--seal); }
+  .cotd .py { font: italic 400 2rem/1 var(--serif); } .cotd .mn { font-size: .92rem; }
+  .cotd .meta { font-size: .74rem; color: var(--ink-2); }
+  .idx { margin: 6px 0 20px; }
+  .idx div { display: grid; grid-template-columns: 26px 1fr auto; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .idx .no { font: italic 400 1.25rem var(--serif); color: var(--ink-2); }
+  .idx b { font-weight: 600; } .idx span { font-size: .84rem; color: var(--ink-2); }
+  .idx .go { font-size: 1rem; }
+  .week1 { padding: 18px 16px; margin-top: 24px; }
+  .week1 p { font: italic 400 1.32rem/1.25 var(--serif); margin: 0 0 14px; }
+  .week1 p em { font-style: normal; font-family: Inter; font-size: .9rem; font-weight: 600; }
+  .days7 { display: flex; gap: 6px; } .days7 div { flex: 1; text-align: center; font-size: .6rem; color: var(--ink-2); }
+  .days7 i { display: block; height: 26px; border-radius: 7px; background: var(--surface-2); margin-bottom: 4px; }
+  .days7 i.x { background: var(--ink); } .days7 i.t { box-shadow: inset 0 0 0 1.5px var(--ink); background: transparent; }
+
+  /* ══ V5 — Ogród ══ */
+  .garden { position: relative; margin: -48px -18px 0; padding: 48px 18px 0; background: radial-gradient(120% 70% at 70% 0%, #F3EEF6 0%, var(--bg) 60%); }
+  .garden svg.tree { display: block; width: calc(100% + 36px); margin: 0 -18px; height: 300px; overflow: visible; }
+  .blos { cursor: pointer; transition: transform .3s; transform-box: fill-box; transform-origin: center; }
+  .blos:hover { transform: scale(1.25); }
+  .tip { position: absolute; padding: 6px 10px; border-radius: 12px; background: var(--ink); color: #fff; font-size: .8rem; pointer-events: none; opacity: 0; transition: opacity .2s; white-space: nowrap; z-index: 3; }
+  .tip .zh { font-size: 1rem; }
+  .glegend { display: flex; justify-content: center; gap: 16px; font-size: .72rem; color: var(--ink-2); margin: -6px 0 18px; }
+  .glegend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .gtitle { text-align: center; margin: 0 0 4px; font: italic 400 1.7rem/1.1 var(--serif); }
+  .gsub { text-align: center; font-size: .84rem; color: var(--ink-2); margin: 0 0 18px; }
+  .month { padding: 16px; margin-top: 24px; }
+  .mgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 6px 0 14px; }
+  .mgrid i { aspect-ratio: 1; border-radius: 50%; background: var(--surface-2); }
+  .mgrid i.l1 { background: #E8C9D4; } .mgrid i.l2 { background: #D98AA6; } .mgrid i.l3 { background: #B5476E; } .mgrid i.t { box-shadow: 0 0 0 1.5px var(--ink); }
+  .next { display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: .85rem; }
+  .next .zh { font-size: 1.5rem; }
+
+  @keyframes spin { to { --a: 360deg; } }
+  @keyframes twinkle { to { opacity: .45; } }
+  @keyframes sheen { 0%, 60% { transform: translateX(-100%); } 85%, 100% { transform: translateX(100%); } }
+  @keyframes draw { from { stroke-dashoffset: var(--len); } }
+  @media (prefers-reduced-motion: reduce) { *, *::after, *::before { animation: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" /><feDisplacementMap in="SourceGraphic" scale="4" /></filter>
+  <filter id="brush"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="5" /><feDisplacementMap in="SourceGraphic" scale="2.2" /></filter>
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="8" result="n" /><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.6" result="m" /><feComposite in="SourceGraphic" in2="m" operator="in" /></filter>
+  <linearGradient id="petal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE5F0" /><stop offset=".5" stop-color="#F6A6D9" /><stop offset="1" stop-color="#C9B8FF" /></linearGradient>
+</defs></svg>
+
+<div class="page">
+  <h1 class="t">Ekran główny — 5 nowych kierunków</h1>
+  <p class="lead">Lista lekcji zostaje bez zmian i jest identyczna w każdym wariancie. Zmienia się to, co nad nią (pierwsze wrażenie i jedno jasne „co teraz”), i to, co pod nią (powód, żeby wracać za tydzień i za trzy miesiące). Telefony da się przewijać; elementy z kursorem są interaktywne.</p>
+
+  <div class="grid">
+
+    <!-- V1 -->
+    <section class="variant">
+      <h2>1 · Pora dnia <span>— ekran, który oddycha</span></h2>
+      <p class="insp">Inspiracje: Apple Weather, Calm, Arc. Niebo zmienia się z porą dnia, a powitanie jest jednocześnie lekcją.</p>
+      <div class="ctl" data-for="sky1"><button data-t="dawn">Świt</button><button data-t="day">Dzień</button><button data-t="dusk" class="on">Zmierzch</button><button data-t="night">Noc</button></div>
+      <div class="phone"><div class="screen"><div class="in">
+        <div class="sky" id="sky1" data-t="dusk"><div class="stars"></div><div class="orb"></div>
+          <div class="top" data-top></div>
+          <div class="greet"><h2 data-g>Good evening</h2>
+            <div class="say"><span class="play">▶</span><span class="zh" data-z>晚上好</span><em data-p>wǎnshang hǎo</em></div>
+            <p>6 words are waiting for you — about 4 minutes.</p>
+            <button class="btn">Begin · 4 min</button><button class="btn glass">Custom session</button>
+          </div>
+        </div>
+        <div class="lessons" data-lessons></div>
+        <div class="card wotd"><span class="big">晚上</span><div><b>wǎnshang</b> <span class="muted">· evening</span></div><div class="muted" style="font-size:.8rem">Word for tonight · from “Hello”</div>
+          <div class="ex"><span class="zh">晚上好！我叫安娜。</span><br /><span class="muted">Good evening! My name is Anna.</span></div></div>
+      </div><div class="nav" data-nav></div></div></div>
+      <ul class="notes"><li><b>Pierwsze wrażenie:</b> „wow, żywe” — kolor nieba to jedyny duży kolor; reszta zostaje spokojna.</li><li><b>Codziennie:</b> jedno zdanie i jeden przycisk z czasem („4 min”) zamiast dwóch równorzędnych.</li><li><b>Po miesiącach:</b> 4 pory × pozdrowienia (早上好, 下午好, 晚上好, 晚安) — uczysz się z samego otwierania aplikacji.</li></ul>
+    </section>
+
+    <!-- V2 -->
+    <section class="variant">
+      <h2>2 · Ensō <span>— jeden krąg tuszu dziennie</span></h2>
+      <p class="insp">Inspiracje: Oura (jeden wynik dnia), Apple Fitness (zamykanie kręgu), kaligrafia zen. Pędzel domyka krąg wraz z dzisiejszym XP.</p>
+      <div class="ctl" data-for="enso"><button data-x="4">4 XP</button><button data-x="12" class="on">12 XP</button><button data-x="20">20 XP — cel</button></div>
+      <div class="phone"><div class="screen"><div class="in">
+        <div class="top" data-top></div>
+        <div class="enso" id="enso"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="96" fill="none" stroke="#15161A" stroke-opacity=".06" stroke-width="16" />
+          <circle class="ring" cx="120" cy="120" r="96" fill="none" stroke="#15161A" stroke-width="15" stroke-linecap="round" filter="url(#ink)" transform="rotate(-100 120 120)" />
+          <circle class="ring2" cx="120" cy="120" r="101" fill="none" stroke="#15161A" stroke-opacity=".35" stroke-width="3" stroke-linecap="round" filter="url(#ink)" transform="rotate(-96 120 120)" /></svg>
+          <div class="ctr"><small>TODAY</small><b data-xp>12</b><div class="of">of 20 XP</div></div></div>
+        <div class="stat3"><div><b>6</b>to review</div><div><b>21</b>new</div><div class="fire"><b>4</b>day streak</div></div>
+        <button class="btn">Quick start</button><button class="btn ghost">Custom session</button>
+        <div class="lessons" data-lessons></div>
+        <div class="card seals"><p class="cap">Seals 印 · 3 of 12</p>
+          <div class="seal-row"><span class="hanko" style="--r:-5deg">初</span><span class="hanko" style="--r:3deg">学</span><span class="hanko" style="--r:-2deg">精</span><span class="hanko empty">七</span><span class="hanko empty">百</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:.82rem"><span>Next: <b>七</b> — 7 days in a row</span><span class="muted">4 / 7</span></div>
+          <div class="bar" style="margin-top:8px"><i style="width:57%;background:var(--seal)"></i></div></div>
+      </div><div class="nav" data-nav></div></div></div>
+      <ul class="notes"><li><b>Pierwsze wrażenie:</b> cisza i jeden znak — najbardziej „premium zen” z całej piątki.</li><li><b>Codziennie:</b> jasny cel: domknąć krąg. Domknięty krąg zostaje na ekranie do północy jak odbity tusz.</li><li><b>Po miesiącach:</b> pieczęcie hanko jako kolekcja; następna pieczęć zawsze widoczna z postępem.</li></ul>
+    </section>
+
+    <!-- V3 -->
+    <section class="variant">
+      <h2>3 · Talia <span>— sesja jako ręka kart</span></h2>
+      <p class="insp">Inspiracje: Apple Wallet (stos kart), Pokémon TCG Pocket (dobieranie, kolekcja holo), Things 3 (jedna rzecz na wierzchu). Najedź na talię.</p>
+      <div class="phone"><div class="screen"><div class="in">
+        <div class="top" data-top></div>
+        <div class="deck"><div class="c"></div><div class="c"></div><div class="c"></div>
+          <div class="c front"><span class="q">抽</span><span class="sheen"></span>
+            <div class="cap" style="margin:0;position:relative">Today’s hand</div>
+            <div class="n" style="position:relative">15<small>cards · 6 review · 9 new</small></div>
+            <div class="mix"><i style="background:var(--wood)"></i><i style="background:var(--metal)"></i><i style="background:var(--water)"></i><i style="background:var(--fire)"></i><i style="background:var(--earth)"></i></div></div></div>
+        <p class="draw"><b>Tap the deck to draw</b> · about 5 min</p>
+        <span class="link">Build a custom hand ›</span>
+        <div class="lessons" data-lessons></div>
+        <div class="card binder"><p class="cap">Collection · 3 holo of 47</p><div class="slots" id="slots"></div></div>
+      </div><div class="nav" data-nav></div></div></div>
+      <ul class="notes"><li><b>Pierwsze wrażenie:</b> fizyczny, dotykowy przedmiot — chce się go „wziąć”. Talia = Quick start.</li><li><b>Codziennie:</b> rozmiar ręki i mieszanka żywiołów widoczne od razu, bez czytania.</li><li><b>Po miesiącach:</b> segregator holo — puste sloty z „?” to najsilniejszy magnes kolekcjonerski.</li></ul>
+    </section>
+
+    <!-- V4 -->
+    <section class="variant">
+      <h2>4 · Wydanie <span>— poranna gazeta nauki</span></h2>
+      <p class="insp">Inspiracje: NYT „The Morning”, Kinfolk, Things 3 „Today”. Znak dnia z Twoich lekcji, spis „co dziś” jak w gazecie, tydzień opisany zdaniem.</p>
+      <div class="phone"><div class="screen"><div class="in">
+        <div class="top" data-top></div>
+        <div class="mast"><span>Saturday, 13 December</span><span>Day 23</span></div>
+        <div class="cotd"><span class="k">聚</span><span class="lbl">Character of the day</span><span class="py">jù</span><span class="mn">to gather · 聚会 party</span><span class="meta">14 strokes · 取 + 乑 · from “Class 26”</span></div>
+        <div class="idx">
+          <div><span class="no">1</span><span><b>Review</b><br /><span>6 words · 4 min</span></span><span class="go">→</span></div>
+          <div><span class="no">2</span><span><b>New words</b><br /><span>5 from “Class 26”</span></span><span class="go">→</span></div>
+          <div><span class="no">3</span><span><b>Read</b><br /><span>At the tea house · 3 min</span></span><span class="go">→</span></div>
+        </div>
+        <button class="btn">Start with review</button><button class="btn ghost">Custom session</button>
+        <div class="lessons" data-lessons></div>
+        <div class="card week1"><p class="cap">The week in one sentence</p><p>You answered <em>82%</em> right. Pinyin is your strongest element; Listening could use five minutes.</p>
+          <div class="days7"><div><i class="x"></i>M</div><div><i class="x"></i>T</div><div><i></i>W</div><div><i class="x"></i>T</div><div><i class="x"></i>F</div><div><i class="t"></i>S</div><div><i></i>S</div></div></div>
+      </div><div class="nav" data-nav></div></div></div>
+      <ul class="notes"><li><b>Pierwsze wrażenie:</b> elegancja redakcyjna; jeden ogromny znak robi całe wrażenie.</li><li><b>Codziennie:</b> ponumerowany plan 1–2–3 odpowiada na „co dalej?” bez myślenia.</li><li><b>Po miesiącach:</b> każdy dzień ma nowe „wydanie” (inny znak, inne zdanie o tygodniu) — ekran nigdy nie jest taki sam.</li></ul>
+    </section>
+
+    <!-- V5 -->
+    <section class="variant">
+      <h2>5 · Ogród <span>— gałąź śliwy, która rośnie z Tobą</span></h2>
+      <p class="insp">Inspiracje: Forest, Finch, Monument Valley, chińskie malarstwo 梅花. Każde słowo to pąk, opanowane rozkwita. Najedź na kwiat.</p>
+      <div class="ctl" data-for="tree"><button data-g="1">Tydzień 1</button><button data-g="2" class="on">Dziś</button><button data-g="3">Za 3 miesiące</button></div>
+      <div class="phone"><div class="screen"><div class="in">
+        <div class="garden" id="garden"><div class="top" data-top></div>
+          <svg class="tree" id="tree" viewBox="0 0 360 300"></svg><div class="tip" id="tip"></div>
+          <p class="gtitle" id="gt">3 in bloom</p><p class="gsub" id="gs">47 words on your branch · 6 buds need water today</p>
+          <div class="glegend"><span><i style="background:linear-gradient(135deg,#FFE5F0,#F6A6D9)"></i>mastered</span><span><i style="background:#E5952A"></i>learning</span><span><i style="background:#C9CCD1"></i>new</span></div>
+        </div>
+        <button class="btn">Water the buds · 4 min</button><button class="btn ghost">Custom session</button>
+        <div class="lessons" data-lessons></div>
+        <div class="card month"><p class="cap">December · 9 days of practice</p><div class="mgrid" id="mgrid"></div>
+          <div class="next"><span class="zh">妈妈</span><span>Next to bloom — one more <b style="color:var(--fire)">火 Recall</b></span></div></div>
+      </div><div class="nav" data-nav></div></div></div>
+      <ul class="notes"><li><b>Pierwsze wrażenie:</b> najbardziej emocjonalny — „to moja gałąź”.</li><li><b>Codziennie:</b> „podlej pąki” zamiast „powtórki” — ta sama sesja, łagodniejszy powód.</li><li><b>Po miesiącach:</b> gałąź widocznie gęstnieje i kwitnie; sezony zmieniają tło. Najsilniejsze długoterminowe przywiązanie.</li></ul>
+    </section>
+
+  </div>
+</div>
+
+<script>
+const STAR = '<svg class="star" viewBox="0 0 24 24"><path d="M12 4.2l2.3 4.9 5.3.6-3.9 3.6 1.1 5.2L12 15.9l-4.8 2.6 1.1-5.2-3.9-3.6 5.3-.6z"/></svg>';
+const EL = ['--wood', '--metal', '--water', '--fire', '--earth'];
+const chip = ([h, p, n, m]) => `<div class="chip${m ? ' m' : ''}"><small>${p}</small><span class="h">${h}</span><div class="dots">${EL.map((c, i) => `<i class="${i < n ? 'on' : ''}" style="${i < n && !m ? `background:var(${c})` : ''}"></i>`).join('')}</div></div>`;
+const WORDS = [['你', 'nǐ', 5, 1], ['我', 'wǒ', 4], ['好', 'hǎo', 3], ['他', 'tā', 2], ['是', 'shì', 1], ['叫', 'jiào', 0]];
+const LESSONS = `<div class="lhead"><h3>Lessons</h3><span>+</span></div>
+  <div class="card lesson"><div class="lh">${STAR}<b>Hello</b> <span class="zh muted">你好</span><span class="pct">41%</span><span class="chev">︿</span></div><div class="bar"><i style="width:41%"></i></div><div class="chips">${WORDS.map(chip).join('')}</div></div>
+  <div class="card lesson"><div class="lh"><b>Family</b> <span class="zh muted">家</span><span class="pct">18%</span><span class="chev">﹀</span></div><div class="bar"><i style="width:18%"></i></div></div>
+  <div class="card lesson"><div class="lh"><b>Food &amp; drink</b> <span class="zh muted">吃喝</span><span class="pct">22%</span><span class="chev">﹀</span></div><div class="bar"><i style="width:22%"></i></div></div>
+  <p class="hint">Press and hold a lesson to reorder or choose the active one.</p>`;
+const TOP = `<span class="logo">Mandarin</span><span class="gem"></span><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>`;
+const NAV = [['课', 'Lessons'], ['读', 'Read'], ['听', 'Listen'], ['写', 'Write'], ['字', 'Library']].map(([z, l], i) => `<div class="${i ? '' : 'on'}"><b>${z}</b>${l}</div>`).join('');
+document.querySelectorAll('[data-lessons]').forEach((e) => (e.innerHTML = LESSONS));
+document.querySelectorAll('[data-top]').forEach((e) => (e.innerHTML = TOP));
+document.querySelectorAll('[data-nav]').forEach((e) => (e.innerHTML = NAV));
+const pick = (group, btn) => { group.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn)); };
+
+/* V1 — time of day */
+const GREET = { dawn: ['Good morning', '早上好', 'zǎoshang hǎo'], day: ['Good afternoon', '下午好', 'xiàwǔ hǎo'], dusk: ['Good evening', '晚上好', 'wǎnshang hǎo'], night: ['Still up?', '晚安', 'wǎn’ān'] };
+document.querySelector('[data-for=sky1]').addEventListener('click', (e) => {
+  const t = e.target.dataset.t; if (!t) return; pick(e.currentTarget, e.target);
+  const sky = document.getElementById('sky1'); sky.dataset.t = t;
+  const [g, z, p] = GREET[t]; sky.querySelector('[data-g]').textContent = g; sky.querySelector('[data-z]').textContent = z; sky.querySelector('[data-p]').textContent = p;
+});
+
+/* V2 — ensō */
+const C = 2 * Math.PI * 96;
+function enso(xp) {
+  const f = Math.min(1, xp / 20), r = document.querySelector('#enso .ring'), r2 = document.querySelector('#enso .ring2');
+  r.style.strokeDasharray = `${C * f * 0.94} ${C}`; r.style.transition = 'stroke-dasharray 1.4s cubic-bezier(.3,.8,.2,1)';
+  r2.style.strokeDasharray = `${2 * Math.PI * 101 * f * 0.9} 999`; r2.style.transition = r.style.transition;
+  document.querySelector('[data-xp]').textContent = xp;
+}
+enso(0); requestAnimationFrame(() => setTimeout(() => enso(12), 150));
+document.querySelector('[data-for=enso]').addEventListener('click', (e) => { const x = e.target.dataset.x; if (x) { pick(e.currentTarget, e.target); enso(+x); } });
+
+/* V3 — collection */
+const COL = [['你', 'm'], ['好', 'm'], ['谢', 'm'], ['我', 4], ['他', 2], ['是', 3], ['家', 1], ['吃', 2], ['喝', 1], ['爸', 2], ['妈', 3]];
+document.getElementById('slots').innerHTML = [...COL, ...Array(9)].map((c) => !c ? '<div class="slot e"></div>' : c[1] === 'm' ? `<div class="slot m">${c[0]}</div>` :
+  `<div class="slot">${c[0]}<span class="pip">${EL.map((v, i) => `<i style="background:${i < c[1] ? `var(${v})` : '#D8D6D0'}"></i>`).join('')}</span></div>`).join('');
+
+/* V5 — plum branch */
+const BR = ['M-10 292 C 60 270, 90 230, 130 200 S 220 130, 260 90 S 330 40, 372 30', 'M130 200 C 140 170, 120 140, 138 110', 'M200 148 C 230 160, 262 170, 300 168', 'M260 90 C 250 66, 262 46, 252 20', 'M80 248 C 70 226, 86 206, 70 186'];
+const SPOTS = [[138, 108, 'm', '你', 'nǐ', 'you'], [254, 24, 'm', '好', 'hǎo', 'good'], [302, 166, 'm', '谢谢', 'xièxie', 'thank you'], [70, 184, 'l', '我', 'wǒ', 'I'], [196, 150, 'l', '妈妈', 'māma', 'mom'],
+  [262, 92, 'l', '是', 'shì', 'to be'], [330, 44, 'l', '家', 'jiā', 'home'], [112, 214, 'n', '吃', 'chī', 'to eat'], [230, 118, 'n', '喝', 'hē', 'to drink'], [160, 182, 'l', '他', 'tā', 'he'], [372, 30, 'n', '叫', 'jiào', 'to be called'], [276, 168, 'n', '爸爸', 'bàba', 'dad'], [128, 140, 'n', '名字', 'míngzi', 'name']];
+const flower = (x, y) => `<g class="blos" transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map((a) => `<ellipse rx="7.5" ry="10" cy="-9" transform="rotate(${a})" fill="url(#petal)" stroke="#fff" stroke-width=".8"/>`).join('')}<circle r="3.4" fill="#E5952A"/><circle r="1.4" fill="#C8372D"/></g>`;
+function tree(stage) {
+  const keep = SPOTS.filter((_, i) => i < [5, 13, 13][stage - 1]).map((s, i) => (stage === 3 ? [...s.slice(0, 2), i < 10 ? 'm' : 'l', ...s.slice(3)] : stage === 1 ? [...s.slice(0, 2), i < 1 ? 'l' : 'n', ...s.slice(3)] : s));
+  const branches = BR.slice(0, stage === 1 ? 2 : 5);
+  document.getElementById('tree').innerHTML = branches.map((d, i) => `<path d="${d}" fill="none" stroke="#2A2522" stroke-width="${i ? 4 : 9}" stroke-linecap="round" filter="url(#brush)" style="--len:600;stroke-dasharray:600;animation:draw 1.6s ${i * .15}s ease-out both"/>`).join('') +
+    keep.map(([x, y, s, h, p, m]) => `<g data-w="${h}|${p}|${m}">${s === 'm' ? flower(x, y) : s === 'l' ? `<g class="blos" transform="translate(${x} ${y})"><circle r="6.5" fill="#F2D3DF" stroke="#E5952A" stroke-width="1.6"/><circle r="2" fill="#E5952A"/></g>` : `<g class="blos" transform="translate(${x} ${y})"><circle r="4.5" fill="#E3E1DC" stroke="#C9CCD1"/></g>`}</g>`).join('');
+  const m = keep.filter((k) => k[2] === 'm').length;
+  document.getElementById('gt').textContent = m ? `${m} in bloom` : 'Your first buds';
+  document.getElementById('gs').textContent = stage === 3 ? '212 words on your branch · 14 buds need water today' : stage === 1 ? '5 words on your branch · plant more from a lesson' : '47 words on your branch · 6 buds need water today';
+}
+tree(2);
+document.querySelector('[data-for=tree]').addEventListener('click', (e) => { const g = e.target.dataset.g; if (g) { pick(e.currentTarget, e.target); tree(+g); } });
+const tip = document.getElementById('tip'), garden = document.getElementById('garden');
+document.getElementById('tree').addEventListener('pointerover', (e) => {
+  const g = e.target.closest('[data-w]'); if (!g) return (tip.style.opacity = 0);
+  const [h, p, m] = g.dataset.w.split('|'), r = g.getBoundingClientRect(), base = garden.getBoundingClientRect();
+  tip.innerHTML = `<span class="zh">${h}</span> ${p} · ${m}`; tip.style.left = `${r.left - base.left - 20}px`; tip.style.top = `${r.top - base.top - 38}px`; tip.style.opacity = 1;
+});
+document.getElementById('tree').addEventListener('pointerleave', () => (tip.style.opacity = 0));
+document.getElementById('mgrid').innerHTML = Array.from({ length: 31 }, (_, i) => `<i class="${i === 12 ? 't ' : ''}${[1, 2, 4, 5, 7, 8, 9, 11, 12].includes(i) ? 'l' + (1 + (i % 3)) : ''}"></i>`).join('');
+</script>
+</body>
+</html>

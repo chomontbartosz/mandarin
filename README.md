@@ -12,9 +12,9 @@ Kolejne kamienie milowe; każdy to jedna wersja. Zrobione znikają stąd (histor
 
 | Wersja | Kamień milowy | O co chodzi |
 |---|---|---|
-| 0.6 | #2: Rebuilding core screens (home, lesson recap) | Nowy układ ekranu głównego i ekranu po lekcji, na podstawie prototypów `home-screen` i `po-lekcji-2`. |
+| 0.6 | #2: Rebuilding core screens (home, lesson recap) | Nowy układ ekranu głównego i ekranu po lekcji, na podstawie wybranych prototypów. |
 | 0.7 | #3: Gamification reinventing (including unlockables) | Nowa gamifikacja z nagrodami do odblokowania, a nie tylko XP i pieczęciami. |
-| 0.8 | #4: Solidifying visual identity | Ostateczna kolorystyka, gradient holo, typografia i logo, na podstawie prototypów `01`–`03`. |
+| 0.8 | #4: Solidifying visual identity | Ostateczna kolorystyka, gradient holo, typografia i logo, na podstawie wybranych prototypów. |
 | 0.9 | #5: New functionality: generating high-quality audio for custom added words | Naturalne nagrania dla słów dodanych przez użytkownika, których dziś czyta głos systemowy. |
 | 0.10 | #6: New functionality: generating high-quality reading stories for custom added lessons | Krótkie historie do READ tworzone ze słów własnej lekcji, bez płatnego modelu językowego. |
 | 0.11 | #7: Re-thinking learning experience and content engagement | Przemyślenie całej ścieżki nauki: co sprawia, że chce się wracać i że treści wciągają. |
@@ -76,7 +76,7 @@ Każda kategoria ma **dokładnie jedno** miejsce. Nigdzie indziej jej nie ustawi
 | Reset strony | `src/styles/base.css` | `styles` |
 | Wspólne klocki (`.card`, `.btn`, `.chip`, `.field`, `.seal`) | `src/styles/components.css` | `styles` |
 | Warstwa osiągnięć (`.holo`, `.mastered-box`, rdza) | `src/styles/holo.css` | `styles` |
-| **Ikony** | `src/styles/icons.js` (rysuje `src/ui/Icon.svelte`) | `icons` |
+| **Ikony** i odznaki żywiołów | `src/styles/icons.js` (rysują `src/ui/Icon.svelte` i `src/ui/DayElements.svelte`) | `icons` |
 | Przyciski odtwarzania (Listen / Slow) | `src/ui/AudioButtons.svelte` | przegląd |
 
 #### Nauka
@@ -176,3 +176,4 @@ Nowa kategoria = nowy wiersz w tabeli + (jeśli się da) reguła w `scripts/chec
 - Wygląd tylko przez `src/styles/` (spis: `index.css`) i `Icon`. Żadnych emoji w UI.
 - Widok nie liczy i nie ustala wartości: liczby, progi, opcje i teksty osiągnięć bierze z `src/lib/`.
 - Eksperymenty wizualne najpierw w `prototypes/` (samodzielne HTML); do aplikacji trafiają po decyzji, przez `src/styles/`.
+- Prototypy to pomysły, nie produkt: żaden dokument ich nie wymienia (mapa plików, Roadmap, pomysły, CHANGELOG, DECYZJE). Pilnuje `npm run check`.

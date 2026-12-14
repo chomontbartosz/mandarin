@@ -25,6 +25,8 @@ class AppState {
   last = $state(JSON.parse(localStorage.getItem(STORAGE.last) || 'null'));
   /** Day (YYYY-MM-DD) on which the account nudge on the home screen was dismissed. */
   nudgeDismissed = $state(localStorage.getItem(STORAGE.banner));
+  /** Sky behind the home header ('dawn' · 'day' · 'dusk' · 'night') while the home screen is shown, else null. */
+  sky = $state(null);
 }
 export const app = new AppState();
 

@@ -22,11 +22,12 @@
 .mastered-box {
   border: 1.5px solid transparent; color: var(--on-holo);
   background: var(--iri-soft) padding-box, var(--iri-strong) border-box !important;
-  box-shadow: 0 4px 14px var(--glow); animation: holo-spin 7s linear infinite;
+  box-shadow: 0 4px 14px var(--glow);
+  /* Static on purpose: an animated conic frame repaints every frame and makes the horizontal word row stutter on iPhone */
 }
 .mastered-box rt { color: var(--on-holo-2); }
 :root[data-theme='dark'] .mastered-box, :root[data-theme='dark'] .mastered-box rt { color: var(--ink); }
 /* Rusty mastery: the frame fades to pearl until reviewed */
 .mastered-box.rusty { background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--pearl-edge) border-box !important; box-shadow: none; animation: none; }
-.matte { filter: saturate(0.3); opacity: 0.85; animation: none !important; }
+.matte { filter: saturate(0.45); animation: none !important; } /* text stays crisp: no opacity */
 .matte::before, .matte::after { display: none; }

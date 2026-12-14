@@ -9,9 +9,13 @@ export function hold(node, opts) {
   const down = (e) => {
     if (e.button !== 0) return;
     fired = false; x0 = e.clientX; y0 = e.clientY;
-    node.style.setProperty('--hold', `${opts.ms}ms`);
-    node.classList.add('holding');
-    timer = setTimeout(() => { stop(); fired = true; vibrate(20); opts.onhold(); }, opts.ms);
+    // Feedback (the card sinks, a line fills) only once the finger has stayed put for a moment: a swipe that
+    // scrolls the word row is cancelled before any transform starts, so scrolling stays on the fast path.
+    node.style.setProperty('--hold', `${opts.ms - LESSON_LIST.feedbackAfter}ms`);
+    timer = setTimeout(() => {
+      node.classList.add('holding');
+      timer = setTimeout(() => { stop(); fired = true; vibrate(20); opts.onhold(); }, opts.ms - LESSON_LIST.feedbackAfter);
+    }, LESSON_LIST.feedbackAfter);
   };
   const move = (e) => {
     if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > LESSON_LIST.moveTolerance) stop();

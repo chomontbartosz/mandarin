@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prototyp — Accuracy this week jako pięciokąt (3 warianty)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  /* Prototype only — values mirror src/styles/colours.css (Pearl + Obsidian). Nothing here is used by the app. */
+  @property --a { syntax: '<angle>'; initial-value: 0deg; inherits: true; }
+  :root {
+    --holo: conic-gradient(from var(--a) at 50% 50%, #B8F0E0, #A9C1FF, #C9B8FF, #F6A6D9, #FFB5A7, #FFD8C2, #F4F2EE, #B8F0E0);
+    --diamond-edge: #6F86D9; --glow: rgba(155, 107, 255, .35);
+    --serif: 'Instrument Serif', serif; --zh-d: 'Noto Serif SC', serif;
+  }
+  :root:not([data-theme='dark']) {
+    --bg: #F6F5F2; --surface: #fff; --surface-2: #EFEDE8; --ink: #15161A; --ink-2: #6B6E76; --line: #E4E2DD; --page: #E7E5E0;
+    --ok: #2F7D6A; --err: #B5473A; --shadow: 0 1px 2px rgba(20,20,30,.04), 0 8px 24px rgba(20,20,30,.06);
+    --wood: #10B07F; --metal: #7D8799; --water: #3D6EF5; --fire: #EE3F7B; --earth: #E5952A;
+  }
+  :root[data-theme='dark'] {
+    --bg: #0E0F12; --surface: #17181C; --surface-2: #202126; --ink: #EDEBE6; --ink-2: #9A9CA3; --line: #2A2B30; --page: #050506;
+    --ok: #5CC79C; --err: #EF6B5F; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    --wood: #2FD39F; --metal: #A4ADBD; --water: #6B93FF; --fire: #FF5C93; --earth: #F5AD4A;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 15px/1.45 Inter, system-ui, sans-serif; background: var(--page); color: var(--ink); transition: background .4s, color .4s; }
+  .page { max-width: 1340px; margin: 0 auto; padding: 44px 28px 90px; }
+  h1.t { font: italic 400 2.8rem/1.05 var(--serif); margin: 0 0 8px; }
+  .lead { max-width: 820px; color: var(--ink-2); margin: 0 0 22px; }
+  .ctl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 34px; }
+  .ctl span { font-size: .78rem; color: var(--ink-2); margin: 0 4px 0 10px; }
+  .ctl button { font: 500 .8rem Inter; border: 0; border-radius: 999px; padding: 7px 13px; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+  .ctl button.on { background: var(--ink); color: var(--bg); box-shadow: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 40px 28px; align-items: start; }
+  .variant h2 { font: 600 1.08rem Inter; margin: 0; } .variant h2 span { color: var(--ink-2); font-weight: 500; }
+  .insp { font-size: .8rem; color: var(--ink-2); margin: 3px 0 14px; min-height: 3.2em; }
+  .notes { font-size: .82rem; color: var(--ink-2); margin: 14px 4px 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .notes b { color: var(--ink); font-weight: 600; }
+
+  /* the app section: a card on the Progress screen */
+  .sec { background: var(--bg); border-radius: 30px; padding: 22px 18px; box-shadow: 0 24px 60px rgba(0,0,0,.12); }
+  .cap { font: 600 .68rem Inter; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 4px; display: flex; justify-content: space-between; }
+  .chart { position: relative; width: 100%; max-width: 340px; aspect-ratio: 1; margin: 0 auto; }
+  .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .lbl { position: absolute; transform: translate(-50%, -50%); text-align: center; white-space: nowrap; pointer-events: auto; cursor: default; }
+  .foot { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 6px; font-size: .84rem; }
+  .up { color: var(--ok); font-weight: 600; } .down { color: var(--err); font-weight: 600; }
+
+  /* A — Tusz */
+  .A .lbl .zh { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font: 600 .78rem var(--zh-d); background: var(--c); margin-bottom: 2px; }
+  .A .lbl small { display: block; font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+  .A .lbl b { font: 400 1.35rem/1 var(--serif); }
+  .A .avg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
+  .A .avg b { display: block; font: 400 2.6rem/1 var(--serif); } .A .avg small { font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+  .legend { display: flex; gap: 14px; justify-content: center; font-size: .72rem; color: var(--ink-2); margin: 14px 0 0; }
+  .legend i { display: inline-block; width: 16px; height: 0; border-top: 1.6px solid var(--ink); vertical-align: middle; margin-right: 5px; }
+  .legend i.d { border-top: 1.4px dashed var(--ink-2); }
+
+  /* B — Klejnot */
+  .B .gem { position: absolute; inset: 0; filter: drop-shadow(0 10px 26px var(--glow)); }
+  .B .fill { position: absolute; inset: 0; background: var(--holo); animation: spin 7s linear infinite; }
+  .B .lbl b { display: block; font: 600 1.05rem Inter; letter-spacing: -.01em; }
+  .B .lbl small { font-size: .64rem; color: var(--ink-2); letter-spacing: .06em; text-transform: uppercase; }
+  .B .pip { display: inline-block; width: 10px; height: 10px; transform: rotate(45deg); border-radius: 2px; margin-right: 6px; background: var(--g); box-shadow: 0 0 0 .5px rgba(0,0,0,.15); vertical-align: 0; }
+  .B .center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; mix-blend-mode: multiply; }
+  :root[data-theme='dark'] .B .center { mix-blend-mode: normal; color: #15161A; }
+  .B .center b { display: block; font: 400 2.5rem/1 var(--serif); }
+  .B .center small { font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; }
+  .B .spark { position: absolute; width: 18px; height: 18px; transform: translate(-50%, -50%); pointer-events: none; animation: tw 1.8s ease-in-out infinite; }
+  .B .spark::before, .B .spark::after { content: ''; position: absolute; left: 50%; top: 50%; width: 2px; height: 18px; margin: -9px 0 0 -1px; background: linear-gradient(transparent, #fff, transparent); border-radius: 2px; }
+  .B .spark::after { transform: rotate(90deg); }
+
+  /* C — Pięć barw */
+  .C .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); font-size: .78rem; }
+  .C .chip .zh { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--c); font: 600 .78rem var(--zh-d); }
+  .C .chip b { font-weight: 600; } .C .chip em { font-style: normal; font-size: .7rem; }
+  .C .chip.none { opacity: .55; }
+  .tip-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .tip-row div { background: var(--surface); border-radius: 16px; padding: 10px 12px; box-shadow: var(--shadow); font-size: .78rem; color: var(--ink-2); }
+  .tip-row b { display: block; color: var(--ink); font-size: .92rem; margin-top: 2px; }
+  .tip-row .go { color: var(--ink); font-weight: 600; font-size: .76rem; margin-top: 6px; display: block; }
+
+  @keyframes spin { to { --a: 360deg; } }
+  @keyframes tw { 50% { opacity: .2; transform: translate(-50%, -50%) scale(.6) rotate(45deg); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1 class="t">Accuracy this week — pięciokąt umiejętności</h1>
+  <p class="lead">Ten sam pomiar co dziś (procent poprawnych odpowiedzi w tygodniu dla 5 żywiołów, <code>weekAccuracy()</code>), tylko zamiast 5 pasków — jeden kształt. Kształt czyta się szybciej niż liczby: od razu widać, w którą stronę jesteś „wyciągnięty”, a gdzie wklęsły. Każdy wariant pokazuje też porównanie z zeszłym tygodniem i radzi sobie z żywiołem bez odpowiedzi („—”).</p>
+  <div class="ctl">
+    <span>Dane:</span><button data-set="typical" class="on">Typowy tydzień</button><button data-set="beginner">Początkujący (bez pisania)</button><button data-set="strong">Mocny tydzień</button>
+    <span>Motyw:</span><button data-theme="light" class="on">Pearl</button><button data-theme="dark">Obsidian</button>
+    <button data-replay style="margin-left:10px">↻ Odtwórz animację</button>
+  </div>
+
+  <div class="grid">
+    <section class="variant">
+      <h2>A · Tusz <span>— cichy, precyzyjny</span></h2>
+      <p class="insp">Inspiracje: Apple Health, Oura, Strava (kształt formy), Dieter Rams. Czarna linia tuszem, kolor tylko w punktach żywiołów; zeszły tydzień jako przerywany cień.</p>
+      <div class="sec A"><p class="cap"><span>Accuracy this week</span><span>8–14 Dec</span></p>
+        <div class="chart" id="A" style="margin-top:34px"></div>
+        <div class="legend"><span><i></i>This week</span><span><i class="d"></i>Last week</span></div>
+        <div class="foot"><span>Last week <b data-last></b></span><span data-delta></span></div></div>
+      <ul class="notes"><li><b>Dlaczego:</b> najbliżej obecnego stylu aplikacji (spokój, tusz, serif). Średnia w środku daje jedną liczbę na pierwszy rzut oka.</li><li><b>Na długo:</b> przerywany cień zeszłego tygodnia pokazuje postęp bez czytania liczb — kształt „rośnie”.</li></ul>
+    </section>
+
+    <section class="variant">
+      <h2>B · Klejnot <span>— osiągnięcie, które błyszczy</span></h2>
+      <p class="insp">Inspiracje: karty holo, szlif diamentu, odznaka-diament w nagłówku aplikacji. Wypełnienie to opalizujący gradient, linie ze środka to fasety; 100% na osi daje błysk.</p>
+      <div class="sec B"><p class="cap"><span>Accuracy this week</span><span>8–14 Dec</span></p>
+        <div class="chart" id="B" style="margin:26px auto 10px"></div>
+        <div class="foot"><span>Last week <b data-last></b></span><span data-delta></span></div></div>
+      <ul class="notes"><li><b>Dlaczego:</b> spójne z holo opanowanych słów i odznaką-diamentem — skuteczność staje się „klejnotem” do szlifowania.</li><li><b>Na długo:</b> im równiejszy i większy kształt, tym bardziej przypomina pełny brylant; to cel sam w sobie.</li></ul>
+    </section>
+
+    <section class="variant">
+      <h2>C · Pięć barw <span>— każdy żywioł ma swój kolor</span></h2>
+      <p class="insp">Inspiracje: Wu Xing, Apple Fitness (kolor = kategoria), Whoop (rekomendacja pod wykresem). Pole dzielone na 5 klinów z przejściem barw między żywiołami; pod spodem — co ćwiczyć.</p>
+      <div class="sec C"><p class="cap"><span>Accuracy this week</span><span>8–14 Dec</span></p>
+        <div class="chart" id="C" style="margin:26px auto 14px"></div>
+        <div class="tip-row"><div>Strongest<b data-best></b></div><div>Practise next<b data-worst></b><span class="go">Start 5 min →</span></div></div></div>
+      <ul class="notes"><li><b>Dlaczego:</b> kolory żywiołów są już w kropkach przy słowach — wykres mówi tym samym językiem. Najbardziej „gamingowy”, a dalej elegancki.</li><li><b>Na długo:</b> rekomendacja zamienia wykres w działanie: najsłabszy żywioł → sesja tylko z nim.</li></ul>
+    </section>
+  </div>
+</div>
+
+<script>
+const SK = [['木', 'Meaning', 'wood'], ['金', 'Pinyin', 'metal'], ['水', 'Listening', 'water'], ['火', 'Recall', 'fire'], ['土', 'Writing', 'earth']];
+const GEM = { wood: 'linear-gradient(135deg,#B8F0E0,#7FD6B9)', metal: 'linear-gradient(135deg,#F4F2EE,#C9CCD1 60%,#E6D9FF)', water: 'linear-gradient(135deg,#A9C1FF,#C9B8FF)', fire: 'linear-gradient(135deg,#FFB5A7,#F6A6D9)', earth: 'linear-gradient(135deg,#FFD8C2,#F2C27B)' };
+const DATA = {
+  typical: { now: [92, 78, 64, 71, 55], last: [85, 70, 60, 58, 40] },
+  beginner: { now: [88, 60, 45, 40, null], last: [80, null, 30, null, null] },
+  strong: { now: [100, 95, 91, 93, 88], last: [96, 90, 85, 90, 80] },
+};
+let set = 'typical';
+const S = 300, C0 = S / 2, R = 104;
+const ang = (i) => (-90 + 72 * i) * Math.PI / 180;
+const pt = (i, v, r = R) => [C0 + r * (v / 100) * Math.cos(ang(i)), C0 + r * (v / 100) * Math.sin(ang(i))];
+const poly = (vals, r) => vals.map((v, i) => pt(i, v ?? 0, r).map((n) => n.toFixed(1)).join(',')).join(' ');
+const ring = (f) => poly([f, f, f, f, f]);
+const avg = (a) => { const x = a.filter((v) => v != null); return x.length ? Math.round(x.reduce((s, v) => s + v, 0) / x.length) : null; };
+const pctLabel = (v) => (v == null ? '—' : v + '%');
+const at = (i, extra) => pt(i, 100, R + extra).map((n) => (n / S) * 100);
+const ease = (t) => 1 - Math.pow(1 - t, 3);
+function tween(ms, fn) { const t0 = performance.now(); const step = (t) => { const k = Math.min(1, (t - t0) / ms); fn(k); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+const grow = (vals, k) => vals.map((v, i) => (v == null ? 0 : v * ease(Math.max(0, Math.min(1, k * 1.6 - i * 0.12)))));
+
+/* A — Tusz */
+function drawA() {
+  const { now, last } = DATA[set], el = document.getElementById('A');
+  el.innerHTML = `<svg viewBox="0 0 ${S} ${S}">
+    ${[25, 50, 75, 100].map((f) => `<polygon points="${ring(f)}" fill="none" stroke="var(--line)" stroke-width="1"/>`).join('')}
+    ${SK.map((_, i) => `<line x1="${C0}" y1="${C0}" x2="${pt(i, 100)[0]}" y2="${pt(i, 100)[1]}" stroke="var(--line)" ${now[i] == null ? 'stroke-dasharray="3 4"' : ''}/>`).join('')}
+    <polygon points="${poly(last)}" fill="none" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4 4" stroke-linejoin="round" opacity=".8"/>
+    <polygon class="p" fill="var(--ink)" fill-opacity=".07" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round"/>
+    ${SK.map((s, i) => `<circle class="v" r="${now[i] == null ? 0 : 4.5}" fill="var(--${s[2]})" stroke="var(--bg)" stroke-width="2"/>`).join('')}
+  </svg><div class="avg"><b>${pctLabel(avg(now))}</b><small>average</small></div>` +
+  SK.map((s, i) => { const [x, y] = at(i, 40); return `<div class="lbl" style="left:${x}%;top:${y}%;--c:var(--${s[2]})" title="${s[1]}: ${now[i] == null ? 'no answers this week' : now[i] + '% correct'}"><span class="zh">${s[0]}</span><small>${s[1]}</small><b>${pctLabel(now[i])}</b></div>`; }).join('');
+  const p = el.querySelector('.p'), vs = el.querySelectorAll('.v');
+  tween(1100, (k) => { const g = grow(now, k); p.setAttribute('points', poly(g)); vs.forEach((c, i) => { const [x, y] = pt(i, g[i]); c.setAttribute('cx', x); c.setAttribute('cy', y); }); });
+  foot(el.parentElement, now, last);
+}
+
+/* B — Klejnot */
+function drawB() {
+  const { now, last } = DATA[set], el = document.getElementById('B');
+  el.innerHTML = `<svg viewBox="0 0 ${S} ${S}">
+    ${[25, 50, 75, 100].map((f) => `<polygon points="${ring(f)}" fill="${f === 100 ? 'var(--surface)' : 'none'}" stroke="var(--line)" stroke-width="1" ${f < 100 ? 'stroke-dasharray="1 5" stroke-linecap="round" stroke-width="1.6"' : ''}/>`).join('')}
+  </svg><div class="gem"><div class="fill"></div></div>
+  <svg viewBox="0 0 ${S} ${S}" class="facets">${SK.map((_, i) => `<line class="f" x1="${C0}" y1="${C0}" stroke="#fff" stroke-opacity=".75" stroke-width="1"/>`).join('')}
+    <polygon class="edge" fill="none" stroke="var(--diamond-edge)" stroke-width="1.2" stroke-linejoin="round"/></svg>
+  <div class="center"><b>${pctLabel(avg(now))}</b><small>this week</small></div>` +
+  SK.map((s, i) => { const [x, y] = at(i, 34); return `<div class="lbl" style="left:${x}%;top:${y}%;--g:${GEM[s[2]]}"><b><span class="pip"></span>${pctLabel(now[i])}</b><small>${s[1]}</small></div>`; }).join('') +
+  now.map((v, i) => (v === 100 ? `<span class="spark" style="left:${(pt(i, 100)[0] / S) * 100}%;top:${(pt(i, 100)[1] / S) * 100}%"></span>` : '')).join('');
+  const fill = el.querySelector('.fill'), edge = el.querySelector('.edge'), fs = el.querySelectorAll('.f');
+  tween(1300, (k) => {
+    const g = grow(now, k).map((v) => Math.max(v, 4));
+    fill.style.clipPath = `polygon(${g.map((v, i) => pt(i, v).map((n) => (n / S * 100).toFixed(2) + '%').join(' ')).join(',')})`;
+    edge.setAttribute('points', poly(g));
+    fs.forEach((l, i) => { const [x, y] = pt(i, g[i]); l.setAttribute('x2', x); l.setAttribute('y2', y); });
+  });
+  foot(el.parentElement, now, last);
+}
+
+/* C — Pięć barw */
+function drawC() {
+  const { now, last } = DATA[set], el = document.getElementById('C');
+  const defs = SK.map((s, i) => { const j = (i + 1) % 5; const [x1, y1] = pt(i, 100), [x2, y2] = pt(j, 100);
+    return `<linearGradient id="g${i}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="var(--${s[2]})"/><stop offset="1" stop-color="var(--${SK[j][2]})"/></linearGradient>`; }).join('');
+  el.innerHTML = `<svg viewBox="0 0 ${S} ${S}"><defs>${defs}
+      <radialGradient id="fade"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".75"/></radialGradient>
+      <mask id="m"><circle cx="${C0}" cy="${C0}" r="${R}" fill="url(#fade)"/></mask>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+    ${[33, 66, 100].map((f) => `<polygon points="${ring(f)}" fill="none" stroke="var(--line)" stroke-width="1"/>`).join('')}
+    <polygon points="${poly(last)}" fill="none" stroke="var(--ink-2)" stroke-opacity=".45" stroke-width="1" stroke-dasharray="2 4"/>
+    <g mask="url(#m)">${SK.map((_, i) => `<polygon class="w" fill="url(#g${i})"/>`).join('')}</g>
+    ${SK.map((_, i) => `<line class="e" stroke="url(#g${i})" stroke-width="2.6" stroke-linecap="round"/>`).join('')}
+    ${SK.map((s, i) => `<circle class="h" r="${now[i] == null ? 0 : 9}" fill="var(--${s[2]})" opacity=".55" filter="url(#glow)"/><circle class="d" r="${now[i] == null ? 0 : 4.5}" fill="var(--${s[2]})" stroke="var(--bg)" stroke-width="1.5"/>`).join('')}
+  </svg>` +
+  SK.map((s, i) => { const [x, y] = at(i, 30), d = now[i] != null && last[i] != null ? now[i] - last[i] : null;
+    return `<div class="lbl" style="left:${x}%;top:${y}%"><span class="chip ${now[i] == null ? 'none' : ''}" style="--c:var(--${s[2]})"><span class="zh">${s[0]}</span><b>${pctLabel(now[i])}</b>${d ? `<em class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</em>` : ''}</span></div>`; }).join('');
+  const ws = el.querySelectorAll('.w'), es = el.querySelectorAll('.e'), hs = el.querySelectorAll('.h'), ds = el.querySelectorAll('.d');
+  tween(1200, (k) => {
+    const g = grow(now, k);
+    SK.forEach((_, i) => { const j = (i + 1) % 5, a = pt(i, g[i]), b = pt(j, g[j]);
+      ws[i].setAttribute('points', `${C0},${C0} ${a} ${b}`);
+      es[i].setAttribute('x1', a[0]); es[i].setAttribute('y1', a[1]); es[i].setAttribute('x2', b[0]); es[i].setAttribute('y2', b[1]);
+      for (const c of [hs[i], ds[i]]) { c.setAttribute('cx', a[0]); c.setAttribute('cy', a[1]); } });
+  });
+  const known = now.map((v, i) => [v, i]).filter(([v]) => v != null).sort((a, b) => b[0] - a[0]);
+  const none = now.findIndex((v) => v == null);
+  const best = known[0], worst = none >= 0 ? [null, none] : known.at(-1);
+  el.parentElement.querySelector('[data-best]').textContent = `${SK[best[1]][0]} ${SK[best[1]][1]} · ${best[0]}%`;
+  el.parentElement.querySelector('[data-worst]').textContent = `${SK[worst[1]][0]} ${SK[worst[1]][1]} · ${worst[0] == null ? 'not yet' : worst[0] + '%'}`;
+}
+
+function foot(sec, now, last) {
+  const a = avg(now), b = avg(last), d = a != null && b != null ? a - b : null;
+  sec.querySelectorAll('[data-avg]').forEach((e) => (e.textContent = pctLabel(a)));
+  sec.querySelectorAll('[data-last]').forEach((e) => (e.textContent = pctLabel(b)));
+  sec.querySelectorAll('[data-delta]').forEach((e) => (e.innerHTML = d == null ? '' : `<span class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '+' : '−'}${Math.abs(d)} pts</span> vs last week`));
+}
+const draw = () => { drawA(); drawB(); drawC(); };
+draw();
+document.querySelector('.ctl').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.set) { set = b.dataset.set; document.querySelectorAll('[data-set]').forEach((x) => x.classList.toggle('on', x === b)); }
+  if (b.dataset.theme) { document.documentElement.dataset.theme = b.dataset.theme; document.querySelectorAll('[data-theme]').forEach((x) => x.classList.toggle('on', x === b)); }
+  draw();
+});
+</script>
+</body>
+</html>

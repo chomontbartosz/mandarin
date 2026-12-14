@@ -1,16 +1,39 @@
 // Home-screen texts (koncepcja §6.2) — ONE place for every message: greeting, invitation, account nudge and the
 // "Last session" notice. Edit or add texts here; each score band has several variants so they don't repeat.
 
-export const greeting = (hour) => (hour >= 5 && hour < 12 ? 'Good morning' : hour >= 12 && hour < 18 ? 'Good afternoon' : 'Good evening');
-
-/** Invitation under the greeting. t = { due, fresh } from stats.today(). */
-export function invite({ due, fresh }) {
-  if (due) return `${due} word${due > 1 ? 's' : ''} waiting for review — tap Quick start.`;
-  if (fresh) return 'Ready to learn? Tap Quick start or add a new lesson.';
-  return 'All caught up — add a new lesson to keep growing.';
+/** Greeting by the hour: English title, small Chinese line above it and the sky of the header (dawn · day · dusk · night). */
+export function greeting(hour) {
+  if (hour >= 5 && hour < 12) return { en: 'Good morning', zh: '早上好', sky: 'dawn' };
+  if (hour >= 12 && hour < 18) return { en: 'Good afternoon', zh: '下午好', sky: 'day' };
+  if (hour >= 18 && hour < 23) return { en: 'Good evening', zh: '晚上好', sky: 'dusk' };
+  return { en: 'Still up?', zh: '还没睡？', sky: 'night' };
 }
 
-export const NUDGE = 'Create an account to save your progress across devices.';
+const label = (s) => `${s.zh} ${s.name}`;
+const list = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : a[0]);
+
+/** Line under the five element shapes. earned = skill ids unlocked today; skills = SKILLS (order of the shapes). */
+export function elementsLine(earned, skills) {
+  const got = skills.filter((s) => earned.includes(s.id)).map(label);
+  const left = skills.filter((s) => !earned.includes(s.id)).map(label);
+  const n = got.length, of = `${n} of ${skills.length} elements today`;
+  if (n === 0) return `${of}. Unlock one on any word to fill its shape — tap a shape to see how.`;
+  if (n === 1) return `${of}: ${got[0]} is yours. ${left.length} more to go.`;
+  if (n === skills.length) return `All ${n} elements today. A perfect day!`;
+  if (left.length === 1) return `${of}. Only ${left[0]} is missing.`;
+  if (n * 2 > skills.length) return `${of} — past halfway. ${list(left)} left.`;
+  return `${of}. Next up: ${left[0]}.`;
+}
+
+/** Explanation shown in place of the line after tapping a shape. */
+export const elementTip = (s, earned, streak) => earned
+  ? `${s.zh} ${s.elName} · ${s.name} — earned today. Every element you unlock on a word fills its shape.`
+  : `${s.zh} ${s.elName} · ${s.name} — answer a word's ${s.name.toLowerCase()} question right in ${streak} sessions in a row to unlock it and fill this shape.`;
+
+/** Account nudge: only when there is progress worth protecting (see nudgeDue in app.svelte.js). */
+export const nudge = (streak) => (streak >= 2
+  ? `Protect your ${streak}-day streak — create an account to keep your progress on every device.`
+  : 'Create an account to keep your progress on every device.');
 
 /**
  * "Last session" notice, by score band. `won` = " 2 elements unlocked." (or ''), `n` = number of questions.

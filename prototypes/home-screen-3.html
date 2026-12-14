@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prototyp — Ekran główny 3 („Pora dnia”, 2 wersje)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Noto+Serif+SC:wght@400;600;900&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* Prototype only — values mirror src/styles/colours.css (Pearl). Nothing here is used by the app. */
+  @property --a { syntax: '<angle>'; initial-value: 0deg; inherits: true; }
+  :root {
+    --bg: #F6F5F2; --surface: #fff; --surface-2: #EFEDE8; --ink: #15161A; --ink-2: #6B6E76; --line: #E4E2DD; --platinum: #C9CCD1; --seal: #C8372D;
+    --wood: #10B07F; --metal: #7D8799; --water: #3D6EF5; --fire: #EE3F7B; --earth: #E5952A;
+    --holo: conic-gradient(from var(--a), #B8F0E0, #A9C1FF, #C9B8FF, #F6A6D9, #FFB5A7, #FFD8C2, #F4F2EE, #B8F0E0);
+    --iri-soft: linear-gradient(135deg, #E2FAF2 0%, #E4EBFF 35%, #F0E6FF 65%, #FFE5F0 100%);
+    --shadow: 0 1px 2px rgba(20,20,30,.04), 0 8px 24px rgba(20,20,30,.06);
+    --serif: 'Instrument Serif', serif; --zh: 'Noto Sans SC', 'PingFang SC', sans-serif; --zh-d: 'Noto Serif SC', serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 15px/1.45 Inter, system-ui, sans-serif; background: #E7E5E0; color: var(--ink); }
+  .page { max-width: 1180px; margin: 0 auto; padding: 44px 28px 90px; }
+  h1.t { font: italic 400 2.8rem/1.05 var(--serif); margin: 0 0 8px; }
+  .lead { max-width: 900px; color: #555860; margin: 0 0 34px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 46px 30px; align-items: start; }
+  .variant h2 { font: 600 1.08rem Inter; margin: 0; } .variant h2 span { color: var(--ink-2); font-weight: 500; }
+  .insp { font-size: .8rem; color: #6A6D74; margin: 3px 0 14px; }
+  .notes { font-size: .82rem; color: #44474E; margin: 16px 4px 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .notes b { color: var(--ink); font-weight: 600; }
+  .ctl { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+  .ctl button { font: 500 .78rem Inter; border: 0; border-radius: 999px; padding: 6px 12px; background: #fff; box-shadow: inset 0 0 0 1px #D9D6CF; cursor: pointer; }
+  .ctl button.on { background: var(--ink); color: #fff; box-shadow: none; }
+
+  .phone { width: 360px; max-width: 100%; height: 760px; border-radius: 48px; padding: 11px; margin: 0 auto; background: #1A1A1E; box-shadow: 0 30px 80px rgba(0,0,0,.22); }
+  .screen { position: relative; height: 100%; border-radius: 38px; overflow: hidden auto; background: var(--bg); scrollbar-width: none; }
+  .screen::-webkit-scrollbar { display: none; }
+  .in { padding: 48px 18px 28px; }
+
+  /* ── shared app pieces (as in the app today) ── */
+  .top { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; position: relative; z-index: 2; }
+  .logo { font: italic 400 1.6rem var(--serif); margin-right: auto; }
+  .gem { width: 24px; height: 24px; transform: rotate(45deg); border-radius: 4px; box-shadow: inset 0 0 0 1px currentColor; position: relative; overflow: hidden; }
+  .gem::after { content: ''; position: absolute; inset: 0; background: var(--holo); clip-path: inset(45% 0 0 0); animation: spin 6s linear infinite; }
+  .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .zh { font-family: var(--zh); } .zhd { font-family: var(--zh-d); }
+  .muted { color: var(--ink-2); }
+  .cap { font: 600 .68rem Inter; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 10px; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 999px; padding: 16px; font: 600 .86rem Inter; letter-spacing: .08em; text-transform: uppercase; background: var(--ink); color: #fff; cursor: pointer; }
+  .btn.ghost { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .btn + .btn { margin-top: 10px; }
+  .card { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); }
+  .bar { height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; } .bar i { display: block; height: 100%; background: var(--ink); border-radius: inherit; }
+
+  /* lesson list — identical in every variant (it stays as it is) */
+  .lessons { margin-top: 28px; }
+  .lhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .lhead h3 { margin: 0; font: 600 1.35rem Inter; letter-spacing: -.01em; }
+  .lhead span { font-size: 1.6rem; font-weight: 300; }
+  .lesson { padding: 14px 14px 12px; margin-bottom: 10px; }
+  .lh { display: flex; align-items: baseline; gap: 6px; font-size: 1.02rem; }
+  .lh b { font-weight: 600; } .lh .pct { margin-left: auto; font-size: .82rem; color: var(--ink-2); } .lh .chev { font-size: .7rem; color: var(--ink-2); margin-left: 10px; }
+  .lh .star { width: 15px; height: 15px; fill: var(--seal); align-self: center; margin-right: 2px; }
+  .lesson .bar { margin: 10px 0 0; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; margin: 12px -14px 0; padding: 0 14px; scrollbar-width: none; }
+  .chip { flex: none; width: 74px; padding: 6px 0 8px; border-radius: 14px; background: var(--surface-2); text-align: center; }
+  .chip small { display: block; font-size: .62rem; color: var(--ink-2); } .chip .h { font: 400 1.35rem/1.25 var(--zh); }
+  .chip.m { background: var(--iri-soft); box-shadow: inset 0 0 0 1px rgba(155,107,255,.25); }
+  .dots { display: flex; gap: 3px; justify-content: center; margin-top: 4px; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1px #B3B7BF; }
+  .dots i.on { box-shadow: none; }
+  .chip.m .dots i { background: linear-gradient(135deg, #fff, #A9C2FF 55%, #D9B8FF); box-shadow: 0 0 0 .5px #6F86D9; }
+  .hint { font-size: .78rem; color: var(--ink-2); text-align: center; margin: 14px 0 0; }
+
+  .nav { position: sticky; bottom: 0; height: 84px; display: flex; justify-content: space-around; padding: 10px 8px 24px; background: rgba(246,245,242,.86); backdrop-filter: blur(16px); border-top: 1px solid var(--line); z-index: 5; }
+  .nav div { text-align: center; color: var(--ink-2); font-size: .58rem; letter-spacing: .08em; text-transform: uppercase; width: 60px; padding-top: 4px; border-radius: 14px; }
+  .nav div b { display: block; font: 400 1.3rem/1.2 var(--zh-d); }
+  .nav div.on { color: var(--ink); background: var(--surface); box-shadow: var(--shadow); }
+  .sticky-wrap { position: sticky; top: 0; }
+
+  /* ══ V1 — Pora dnia ══ */
+  .sky { margin: -48px -18px 0; padding: 48px 18px 34px; position: relative; overflow: hidden; transition: background 1s, color 1s; }
+  .sky[data-t='dawn'] { background: linear-gradient(180deg, #F7C9B8 0%, #F8E2D0 45%, #F6EDE4 75%, var(--bg)); }
+  .sky[data-t='day'] { background: linear-gradient(180deg, #BFDBF5 0%, #DCEBF7 45%, #EEF2F3 75%, var(--bg)); }
+  .sky[data-t='dusk'] { background: linear-gradient(180deg, #E79A86 0%, #C79BC8 38%, #E9DCE6 72%, var(--bg)); }
+  .sky[data-t='night'] { background: linear-gradient(180deg, #0D1430 0%, #22295A 42%, #5A5577 72%, var(--bg)); color: #F3F1EC; }
+  .orb { position: absolute; width: 120px; height: 120px; border-radius: 50%; right: -18px; top: 70px; filter: blur(.3px); transition: all 1.2s; }
+  .sky[data-t='dawn'] .orb { background: radial-gradient(circle, #FFF6E6 0 30%, rgba(255,214,170,.5) 52%, transparent 70%); top: 150px; }
+  .sky[data-t='day'] .orb { background: radial-gradient(circle, #FFFFFF 0 26%, rgba(255,255,255,.5) 48%, transparent 70%); top: 60px; }
+  .sky[data-t='dusk'] .orb { background: radial-gradient(circle, #FFE3C4 0 28%, rgba(255,170,130,.45) 52%, transparent 70%); top: 170px; }
+  .sky[data-t='night'] .orb { background: radial-gradient(circle at 60% 40%, #F7F3E8 0 22%, transparent 23%), radial-gradient(circle, rgba(240,236,220,.25) 0 38%, transparent 66%); top: 66px; }
+  .stars { position: absolute; inset: 0; opacity: 0; transition: opacity 1s; background-image: radial-gradient(1.2px 1.2px at 20% 18%, #fff, transparent), radial-gradient(1px 1px at 46% 30%, #fff, transparent), radial-gradient(1.4px 1.4px at 70% 12%, #fff, transparent), radial-gradient(1px 1px at 12% 40%, #fff, transparent), radial-gradient(1px 1px at 58% 44%, #fff, transparent), radial-gradient(1.2px 1.2px at 85% 36%, #fff, transparent), radial-gradient(1px 1px at 33% 8%, #fff, transparent); }
+  .sky[data-t='night'] .stars { opacity: .8; animation: twinkle 4s ease-in-out infinite alternate; }
+  .greet { position: relative; margin-top: 64px; }
+  .greet h2 { font: italic 400 2.6rem/1 var(--serif); margin: 0; }
+  .greet .say { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 6px 12px 6px 8px; border-radius: 999px; background: rgba(255,255,255,.45); backdrop-filter: blur(8px); font-size: .9rem; }
+  .sky[data-t='night'] .greet .say { background: rgba(255,255,255,.12); }
+  .say .play { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; }
+  .sky[data-t='night'] .say .play { background: #F3F1EC; color: var(--ink); }
+  .say .zh { font-size: 1.05rem; } .say em { font-style: normal; opacity: .7; }
+  .greet p { margin: 18px 0 22px; font-size: .95rem; opacity: .85; }
+  .glass { background: rgba(255,255,255,.55); backdrop-filter: blur(10px); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
+  .sky[data-t='night'] .btn:not(.glass) { background: #F3F1EC; color: var(--ink); }
+  .sky[data-t='night'] .glass { background: rgba(255,255,255,.1); color: #F3F1EC; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+
+  .greet { margin-top: 56px; }
+  .greet p { margin: 14px 0 22px; }
+
+  /* slot under the greeting — 3 options */
+  .slot { margin-top: 12px; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 16px; background: rgba(255,255,255,.5); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); font-size: .84rem; line-height: 1.3; }
+  .sky[data-t='night'] .slot { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+  .slot .mini { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font: 400 1.05rem var(--zh); background: var(--iri-soft); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(155,107,255,.3); position: relative; }
+  .slot .mini i { position: absolute; right: -3px; bottom: -3px; width: 13px; height: 13px; border-radius: 50%; border: 2px solid #fff; background: var(--c); }
+  .slot .go { margin-left: auto; font-size: 1.1rem; opacity: .6; }
+  .slot small { display: block; opacity: .7; font-size: .74rem; }
+  .goal { flex: 1; }
+  .goal .bar { height: 5px; margin-top: 6px; background: rgba(21,22,26,.12); }
+  .sky[data-t='night'] .goal .bar { background: rgba(255,255,255,.18); }
+  .sky[data-t='night'] .goal .bar i { background: #F3F1EC; }
+  .goal .row { display: flex; justify-content: space-between; }
+  .el { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; font: 600 .66rem var(--zh-d); background: var(--c); vertical-align: -3px; margin: 0 2px; }
+
+  /* today's seals — below the lesson list */
+  .seals { padding: 16px; margin-top: 18px; }
+  .seals .cap { display: flex; justify-content: space-between; }
+  .seal-row { display: flex; justify-content: space-between; margin: 6px 0 12px; }
+  .hk { text-align: center; font-size: .6rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); width: 52px; }
+  .hanko { width: 50px; height: 50px; border-radius: 9px; margin-bottom: 6px; display: grid; place-items: center; color: #fff; font: 900 1.5rem var(--zh-d); background: var(--c); transform: rotate(var(--r, -4deg)) scale(1); box-shadow: inset 0 0 0 2px rgba(255,255,255,.55), inset 0 0 0 4px var(--c); filter: url(#stampf); transition: transform .35s cubic-bezier(.2,.9,.3,1.4), opacity .3s; }
+  .hanko.empty { background: transparent; color: var(--platinum); box-shadow: none; outline: 1.5px dashed var(--platinum); outline-offset: -1.5px; filter: none; transform: none; font-weight: 400; }
+  .hanko.stamp { animation: stamp .45s cubic-bezier(.2,.9,.3,1.4); }
+  .seals .msg { font-size: .84rem; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .seals .msg .pill { flex: none; font: 600 .7rem Inter; letter-spacing: .06em; text-transform: uppercase; padding: 8px 12px; border-radius: 999px; background: var(--ink); color: #fff; }
+  .seals.full { background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--holo) border-box; border: 1.5px solid transparent; animation: spin 6s linear infinite; }
+
+  /* version 2 — actions docked above the nav */
+  .foot { position: sticky; bottom: 0; z-index: 5; }
+  .foot .nav { position: static; }
+  .dock { display: flex; gap: 10px; padding: 18px 18px 12px; background: linear-gradient(rgba(246,245,242,0), rgba(246,245,242,.92) 38%); }
+  .dock .btn { flex: 1; padding: 17px; box-shadow: 0 10px 24px rgba(20,20,30,.18); }
+  .dock .sq { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line), 0 6px 16px rgba(20,20,30,.08); cursor: pointer; }
+  .v2 .in { padding-bottom: 8px; }
+  .v2 .greet p { margin-bottom: 0; }
+  .v2 .sky { padding-bottom: 26px; }
+  @keyframes stamp { 0% { transform: rotate(var(--r)) scale(1.6); opacity: 0; } 60% { opacity: 1; } 100% { transform: rotate(var(--r)) scale(1); } }
+
+  @keyframes spin { to { --a: 360deg; } }
+  @keyframes twinkle { to { opacity: .45; } }
+  @keyframes sheen { 0%, 60% { transform: translateX(-100%); } 85%, 100% { transform: translateX(100%); } }
+  @keyframes draw { from { stroke-dashoffset: var(--len); } }
+  @media (prefers-reduced-motion: reduce) { *, *::after, *::before { animation: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="8" result="n" /><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.6" result="m" /><feComposite in="SourceGraphic" in2="m" operator="in" /></filter>
+  <filter id="stampf"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="4" result="n" /><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.4 2.05" result="m" /><feComposite in="SourceGraphic" in2="m" operator="in" /></filter>
+</defs></svg>
+
+<div class="page">
+  <h1 class="t">Ekran główny — „Pora dnia”, 2 wersje</h1>
+  <p class="lead">Niebo zależne od pory dnia zostaje. Zamiast powitania po chińsku (które po kilku dniach nudzi) jest jedna przydatna rzecz na dziś. Pod listą lekcji są pieczęcie żywiołów zdobytych dziś. <b>Wersja 1</b> ma przyciski w nagłówku, jak dziś. <b>Wersja 2</b> przenosi je na dół ekranu nad menu, w zasięgu kciuka: szeroki „Quick start” i mały przycisk sesji własnej.</p>
+
+  <div class="ctl" data-for="sky"><button data-t="dawn">Świt</button><button data-t="day">Dzień</button><button data-t="dusk" class="on">Zmierzch</button><button data-t="night">Noc</button></div>
+  <div class="ctl" data-for="slot"><span style="font-size:.78rem;color:#6A6D74;align-self:center;margin-right:4px">Pod powitaniem:</span><button data-s="mastery" class="on">A · Blisko maestrii</button><button data-s="goal">B · Cel dnia</button><button data-s="insight">C · Wczoraj → dziś</button></div>
+  <div class="ctl" data-for="seals"><span style="font-size:.78rem;color:#6A6D74;align-self:center;margin-right:4px">Pieczęcie dziś:</span><button data-n="0">0 z 5</button><button data-n="3" class="on">3 z 5</button><button data-n="5">5 z 5</button></div>
+
+  <div class="grid" style="margin-top:22px">
+    <section class="variant v1">
+      <h2>Wersja 1 <span>— przyciski w nagłówku</span></h2>
+      <p class="insp">Układ jak dziś, tylko spokojniej: powitanie, jedna przydatna rzecz, zdanie z czasem i dwa przyciski.</p>
+      <div class="phone"><div class="screen"><div class="in">
+        <div class="sky" data-t="dusk"><div class="stars"></div><div class="orb"></div>
+          <div class="top" data-top></div>
+          <div class="greet"><h2 data-g>Good evening</h2><div data-slot></div>
+            <p>6 words are waiting for you — about 4 minutes.</p>
+            <button class="btn">Quick start</button><button class="btn glass">Custom session</button></div>
+        </div>
+        <div class="lessons" data-lessons></div>
+        <div data-seals></div>
+      </div><div class="nav" data-nav></div></div></div>
+      <ul class="notes"><li><b>Plus:</b> wszystko, co ważne, widać bez przewijania; najmniejsza zmiana względem aplikacji.</li><li><b>Minus:</b> po przewinięciu do lekcji przyciski znikają u góry, a na dużym iPhonie górna połowa ekranu jest daleko od kciuka.</li></ul>
+    </section>
+
+    <section class="variant v2">
+      <h2>Wersja 2 <span>— przyciski przy kciuku</span></h2>
+      <p class="insp">Inspiracje: Apple Maps, Uber, Revolut — główna akcja zawsze na dole, nad menu. Nagłówek robi się krótszy, a lista lekcji wjeżdża wyżej.</p>
+      <div class="phone"><div class="screen"><div class="in">
+        <div class="sky" data-t="dusk"><div class="stars"></div><div class="orb"></div>
+          <div class="top" data-top></div>
+          <div class="greet"><h2 data-g>Good evening</h2><div data-slot></div>
+            <p>6 words are waiting for you — about 4 minutes.</p></div>
+        </div>
+        <div class="lessons" data-lessons></div>
+        <div data-seals></div>
+      </div><div class="foot"><div class="dock"><button class="btn">Quick start</button><button class="sq" title="Custom session" aria-label="Custom session"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div><div class="nav" data-nav></div></div></div></div>
+      <ul class="notes"><li><b>Plus:</b> „Quick start” zawsze w zasięgu kciuka, też po przewinięciu listy; o jeden duży przycisk mniej w nagłówku.</li><li><b>Minus:</b> dolny pasek zajmuje ok. 70 px stałego miejsca; ikona sesji własnej potrzebuje podpisu przy pierwszym uruchomieniu (np. dymek „Choose question types”).</li></ul>
+    </section>
+  </div>
+
+  <div class="card" style="max-width:900px;margin:40px 0 0;padding:20px 22px;font-size:.88rem">
+    <p class="cap" style="margin-bottom:8px">Co zamiast „wǎnshang hǎo” — 3 propozycje</p>
+    <p style="margin:0 0 8px"><b>A · Blisko maestrii (polecam).</b> Słowa, którym brakuje jednego żywiołu do pełnego holo, np. 妈妈 + 火. Codziennie inne, konkretne i nagradzające; tapnięcie uruchamia krótką sesję tylko z nimi.</p>
+    <p style="margin:0 0 8px"><b>B · Cel dnia.</b> Cienki pasek „12 of 20 XP” i seria dni. Prosty i znany z Duolingo czy Apple Fitness, ale częściowo powtarza znaczek w nagłówku.</p>
+    <p style="margin:0"><b>C · Wczoraj → dziś.</b> Jedno zdanie z wnioskiem, np. „Yesterday 13 / 15 · 火 Recall slipped — 3 words to fix”. Najbardziej „trenerski”, ale tekst czyta się dłużej niż obrazek.</p>
+    <p style="margin:12px 0 0;color:var(--ink-2)">Pieczęć żywiołu (pod listą) odbija się, gdy w danym dniu odpowiesz poprawnie co najmniej 3 razy na pytania tego żywiołu. Próg do ustalenia. Komplet 5 z 5 daje holograficzną ramkę „Perfect day”.</p>
+  </div>
+</div>
+
+<script>
+const STAR = '<svg class="star" viewBox="0 0 24 24"><path d="M12 4.2l2.3 4.9 5.3.6-3.9 3.6 1.1 5.2L12 15.9l-4.8 2.6 1.1-5.2-3.9-3.6 5.3-.6z"/></svg>';
+const EL = ['--wood', '--metal', '--water', '--fire', '--earth'];
+const chip = ([h, p, n, m]) => `<div class="chip${m ? ' m' : ''}"><small>${p}</small><span class="h">${h}</span><div class="dots">${EL.map((c, i) => `<i class="${i < n ? 'on' : ''}" style="${i < n && !m ? `background:var(${c})` : ''}"></i>`).join('')}</div></div>`;
+const WORDS = [['你', 'nǐ', 5, 1], ['我', 'wǒ', 4], ['好', 'hǎo', 3], ['他', 'tā', 2], ['是', 'shì', 1], ['叫', 'jiào', 0]];
+const LESSONS = `<div class="lhead"><h3>Lessons</h3><span>+</span></div>
+  <div class="card lesson"><div class="lh">${STAR}<b>Hello</b> <span class="zh muted">你好</span><span class="pct">41%</span><span class="chev">︿</span></div><div class="bar"><i style="width:41%"></i></div><div class="chips">${WORDS.map(chip).join('')}</div></div>
+  <div class="card lesson"><div class="lh"><b>Family</b> <span class="zh muted">家</span><span class="pct">18%</span><span class="chev">﹀</span></div><div class="bar"><i style="width:18%"></i></div></div>
+  <div class="card lesson"><div class="lh"><b>Food &amp; drink</b> <span class="zh muted">吃喝</span><span class="pct">22%</span><span class="chev">﹀</span></div><div class="bar"><i style="width:22%"></i></div></div>
+  <p class="hint">Press and hold a lesson to reorder or choose the active one.</p>`;
+const TOP = `<span class="logo">Mandarin</span><span class="gem"></span><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>`;
+const NAV = [['课', 'Lessons'], ['读', 'Read'], ['听', 'Listen'], ['写', 'Write'], ['字', 'Library']].map(([z, l], i) => `<div class="${i ? '' : 'on'}"><b>${z}</b>${l}</div>`).join('');
+document.querySelectorAll('[data-lessons]').forEach((e) => (e.innerHTML = LESSONS));
+document.querySelectorAll('[data-top]').forEach((e) => (e.innerHTML = TOP));
+document.querySelectorAll('[data-nav]').forEach((e) => (e.innerHTML = NAV));
+const pick = (group, btn) => group.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn));
+const GREET = { dawn: 'Good morning', day: 'Good afternoon', dusk: 'Good evening', night: 'Still up?' };
+const ELS = [['木', 'Meaning', '--wood', -5], ['金', 'Pinyin', '--metal', 4], ['水', 'Listening', '--water', -2], ['火', 'Recall', '--fire', 5], ['土', 'Writing', '--earth', -4]];
+const SLOT = {
+  mastery: `<div class="slot"><span class="mini">妈妈<i style="--c:var(--fire)"></i></span><span><b>2 words are one element from mastery</b><small>妈妈 needs 火 Recall · 好 needs 土 Writing</small></span><span class="go">›</span></div>`,
+  goal: `<div class="slot"><div class="goal"><div class="row"><b>12 of 20 XP today</b><span style="opacity:.75">4-day streak</span></div><div class="bar"><i style="width:60%"></i></div></div></div>`,
+  insight: `<div class="slot"><span><b>Yesterday 13 / 15</b> · <span class="el" style="--c:var(--fire)">火</span> Recall slipped<small>3 words to fix — they’re first in Quick start</small></span><span class="go">›</span></div>`,
+};
+function seals(n, animate) {
+  const left = ELS.slice(n);
+  const msg = n === 5 ? `<span><b>Perfect day.</b> All five elements earned.</span>`
+    : n === 0 ? `<span>Each element you practise today leaves a seal.</span><span class="pill">Start</span>`
+    : `<span>Left today: ${left.map((e) => `<span class="el" style="--c:var(${e[2]})">${e[0]}</span>`).join('')}</span><span class="pill">${left[0][0]} · 2 min</span>`;
+  return `<div class="card seals${n === 5 ? ' full' : ''}"><p class="cap"><span>Today’s seals 印</span><span>${n} of 5</span></p>
+    <div class="seal-row">${ELS.map((e, i) => `<div class="hk"><div class="hanko${i < n ? (animate ? ' stamp' : '') : ' empty'}" style="--c:var(${e[2]});--r:${e[3]}deg;animation-delay:${i * 90}ms">${e[0]}</div>${e[1]}</div>`).join('')}</div>
+    <div class="msg">${msg}</div></div>`;
+}
+let state = { t: 'dusk', s: 'mastery', n: 3 };
+function render(animate) {
+  document.querySelectorAll('.sky').forEach((s) => (s.dataset.t = state.t));
+  document.querySelectorAll('[data-g]').forEach((e) => (e.textContent = GREET[state.t]));
+  document.querySelectorAll('[data-slot]').forEach((e) => (e.innerHTML = SLOT[state.s]));
+  document.querySelectorAll('[data-seals]').forEach((e) => (e.innerHTML = seals(state.n, animate)));
+}
+render(false);
+document.querySelectorAll('.ctl').forEach((g) => g.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; pick(g, b);
+  if (b.dataset.t) state.t = b.dataset.t; if (b.dataset.s) state.s = b.dataset.s; if (b.dataset.n) state.n = +b.dataset.n;
+  render(!!b.dataset.n);
+}));
+</script>
+</body>
+</html>

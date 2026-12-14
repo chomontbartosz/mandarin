@@ -52,11 +52,16 @@
   });
   $effect(() => document.body.classList.toggle('expert', db.settings.expert));
   $effect(() => document.documentElement.classList.toggle('no-hx', !db.settings.haptics));
+
+  // Home sky: the header turns transparent at the top of the home screen so the sky (Today.svelte) shows through it.
+  let atTop = $state(scrollY < 8);
+  addEventListener('scroll', () => (atTop = scrollY < 8), { passive: true });
+  const clear = $derived(!!app.sky && atTop);
 </script>
 
 <div class="shell">
-  <header>
-    <span class="logo accent">Mandarin v0.1</span>
+  <header class:clear class:night={clear && app.sky === 'night'}>
+    <span class="logo accent">Mandarin v{__APP_VERSION__.split('.').slice(0, 2).join('.')}</span>
     {#if app.account}
       <span class="sync {app.sync}" title={app.sync === 'ok' ? 'Synced' : app.sync === 'wait' ? 'Syncing…' : 'Offline'}>
         <Icon name="cloud" size={20} /><i></i>
@@ -117,12 +122,15 @@
 </div>
 
 <style>
-  .shell { max-width: 560px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; }
+  .shell { max-width: 560px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; overflow-x: clip; }
   header {
     position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px;
     padding: calc(env(safe-area-inset-top) + 8px) 12px 8px 20px; background: color-mix(in srgb, var(--bg) 88%, transparent);
     backdrop-filter: blur(12px);
   }
+  header { transition: background var(--t-base), backdrop-filter var(--t-base); }
+  header.clear { background: transparent; backdrop-filter: none; }
+  header.night { --ink: var(--on-sky-night); --bg: transparent; color: var(--ink); }
   .logo { font-size: 1.7rem; flex: 1; }
   /* Sync status (only with an account): cloud + small state dot */
   .sync { position: relative; color: var(--ink-2); padding: 0 4px; }
