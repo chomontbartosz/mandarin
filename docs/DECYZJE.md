@@ -4,6 +4,7 @@ Ustalenia, które obowiązują, z datą i powodem. Nowa decyzja = nowy wiersz **
 
 | Data | Obszar | Decyzja | Dlaczego |
 |---|---|---|---|
+| 2026-12-16 (0.5.8) | Nagrody | Koniec sesji: ekran żywiołów (pogrupowanych po żywiole) → ekrany maestrii (po jednym słowie, nocna scena) → podsumowanie; w trakcie sesji tylko dźwięk i linia pod odpowiedzią, cel dnia w podsumowaniu. Reguła: koncepcja §12.2. | Każde osiągnięcie raz, z pełną oprawą; mniejsze nagrody przed największą; czerń zarezerwowana dla maestrii. |
 | 2026-12-16 (0.5.7) | Wygląd | Kolory żywiołów jako klejnot: jeden kolor bazowy na żywioł i jedna skala odcieni (jasny · baza · głęboki · gradient) we wszystkich miejscach; biały tekst na klejnocie; tęcza tylko dla maestrii. | Dwie niezależne palety (nasycona i pastelowa) dawały różne odcienie tego samego żywiołu. |
 | 2026-12-16 (0.5.7) | Nauka | Reguła kropek, odblokowania i daily badges zapisana w koncepcji §8.3 jako źródło; `applyAnswer`, `dotNote`, `badgesToday` ją wykonują i odsyłają do niej. | Reguła ma jedno źródło w dokumentach; zmiana zaczyna się od opisu, potem kod i testy. |
 | 2026-12-16 (0.5.5) | Nazwy | Odznaki dnia na ekranie głównym to w całej aplikacji **daily badges**; na słowie: skill (umiejętność, kropki) i element (jej symbol, „element unlocked”). Słownik w koncepcji §7. | Jedna nazwa na jedną rzecz; odznaki dnia mylono z żywiołami na słowach. |

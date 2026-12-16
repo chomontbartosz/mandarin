@@ -22,7 +22,6 @@
   import Settings from './ui/Settings.svelte';
   import WordCard from './ui/WordCard.svelte';
   import Sheet from './ui/Sheet.svelte';
-  import Mastery from './ui/Mastery.svelte';
 
   let error = $state('');
   loadDict()
@@ -112,7 +111,6 @@
   {#if app.practice}
     {#key app.practice.key}<Practice config={app.practice} onclose={() => (app.practice = null)} />{/key}
   {/if}
-  {#if app.mastery}<Mastery id={app.mastery} />{/if}
 {/if}
 
 <div class="toasts">

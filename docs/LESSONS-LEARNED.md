@@ -4,7 +4,7 @@ Lista wniosków z błędów znalezionych podczas budowy i testów, **od najważn
 
 **Jak dopisywać (przy każdym commicie, README §4):** nowy błąd → nowy punkt w miejscu odpowiadającym jego wadze albo przykład dopisany do istniejącej zasady; nic nowego → tylko data poniżej.
 
-Ostatnia aktualizacja: 2026-12-16 (0.5.7)
+Ostatnia aktualizacja: 2026-12-16 (0.5.9)
 
 ## Proces
 1. **Zasada bez automatycznego strażnika zostanie złamana.** Każdy typ błędu z audytu zamieniamy w regułę `npm run check`, zanim uznamy go za naprawiony. Kolory wpisane w 9 komponentach mimo zasady (0.2.0); nowe reguły od razu znalazły 9 kolejnych duplikatów (0.4.4); reguła `platform` znalazła ekran zapisujący sam do `localStorage` (0.4.5).
@@ -18,7 +18,7 @@ Ostatnia aktualizacja: 2026-12-16 (0.5.7)
 7. **Pliki builda wgrywamy „gdy nowsze”, nigdy „gdy inny rozmiar”; pliki bez hasha w nazwie zawsze.** `index.html` i `sw.js` miały ten sam rozmiar i nie zostały podmienione (0.4.2).
 8. **Aplikacja sama mówi, że jest nowa wersja, i pokazuje swój numer.** Bez tego nie wiadomo, co działa na telefonie (0.4.2).
 9. **Nakładki i gesty nad przyciskami testujemy na przewijanej liście i w formularzu; gest przytrzymania anuluje ruch palca i połyka kliknięcie po sobie.** Przełącznik haptyczny otwierał lekcje przy przewijaniu i blokował wysyłkę formularza (0.4.3).
-10. **Testujemy na ekranie 375×812; elementy przyklejone do ekranu kompensujemy w kontenerze przewijania.** Panel wyniku poza ekranem (0.1.0), dwa boksy spychające przyciski (0.3.0), klawiatura zasłaniająca Hint (0.4.0).
+10. **Testujemy na ekranie 375×812 oraz na najmniejszym (320×640) i największym (430×932), z najdłuższą treścią (wiele słów, długie znaczenia), sprawdzając skryptem, czy nic nie wystaje; elementy przyklejone do ekranu kompensujemy w kontenerze przewijania.** Panel wyniku poza ekranem (0.1.0), dwa boksy spychające przyciski (0.3.0), klawiatura zasłaniająca Hint (0.4.0); kafelek „Wood ×3” z listą słów poszerzał kolumnę siatki (`1fr` → `minmax(0, 1fr)`), wachlarz kart wystawał na 320 px (0.5.9).
 
 ## Nauka i odpowiedzi
 11. **Interfejs nie korzysta z wiedzy o poprawnej odpowiedzi.** Pole dzieliło `er` według liczby sylab odpowiedzi; testy muszą obejmować niedokończone wpisy (0.2.0).

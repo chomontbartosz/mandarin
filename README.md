@@ -97,7 +97,7 @@ Każda kategoria ma **dokładnie jedno** miejsce. Nigdzie indziej jej nie ustawi
 | Kategoria | Jedyne miejsce | Strażnik |
 |---|---|---|
 | **Punktacja**: XP (też bonus trenera kresek), cel, seria, tydzień, pieczęcie 印 | `src/lib/game.js` (widoki: `src/ui/GoalBadge.svelte`, `src/ui/Progress.svelte`) | testy |
-| **Nagrody**: kiedy i jak świętujemy (toasty, dźwięk + wibracja, moment maestrii, opóźnienia) | `src/lib/rewards.js` | `rewards` |
+| **Nagrody**: kiedy i jak świętujemy (toasty, dźwięk + wibracja, ekrany końca sesji, opóźnienia) | `src/lib/rewards.js` | `rewards` |
 | Ćwiczenia dodatkowe (Drills): lista, XP, które są w LISTEN | `src/lib/drills.js` (widoki: `Drill*.svelte` w `src/ui/`) | testy |
 | Dzień kalendarzowy (`YYYY-MM-DD`, czas lokalny) | `dayKey` w `src/lib/game.js` | `constants` |
 

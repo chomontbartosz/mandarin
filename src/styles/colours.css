@@ -57,6 +57,12 @@
   /* Gem ink and glint: mixed into each element colour (gem scale above, daily badges) */
   --gem-ink: #15121C;
   --gem-glint: #FFFFFF;
+
+  /* End-of-session mastery screen (RevealMastery.svelte): always a deep night stage, in both themes */
+  --stage-night: radial-gradient(90% 55% at 50% 42%, #2A2350, #0B0B12 72%);
+  --on-stage-night: #F1F2F8;
+  --on-stage-night-2: #A9ABC2;
+  --stage-glow: 0 0 60px rgba(190, 160, 255, 0.65);
 }
 
 /* 2. Pearl (light) — the default until App.svelte sets data-theme */
@@ -95,6 +101,8 @@
   --sky-night: linear-gradient(180deg, #0D1430 0%, #22295A 40%, #5A5577 68%, var(--bg) 100%);
   --on-sky-night: #F3F1EC;
   --shape-empty: rgba(255, 255, 255, 0.6);
+  /* End-of-session elements screen (RevealElements.svelte): white in Pearl */
+  --stage-day: #FFFFFF;
   color-scheme: light;
 }
 
@@ -129,5 +137,7 @@
   --sky-night: linear-gradient(180deg, #060918 0%, #0E132E 40%, #121320 68%, var(--bg) 100%);
   --on-sky-night: var(--ink);
   --shape-empty: rgba(255, 255, 255, 0.05);
+  /* … and a soft graphite with a glow in Obsidian (white would glare) */
+  --stage-day: radial-gradient(80% 50% at 50% 46%, #2A2B33, #121317 78%);
   color-scheme: dark;
 }

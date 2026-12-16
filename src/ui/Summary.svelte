@@ -1,56 +1,87 @@
 <script>
   import { MOTION } from '../styles/motion.js';
-  import { scale } from 'svelte/transition';
   import { W } from '../lib/app.svelte.js';
   import { SKILL } from '../lib/quiz.js';
-  import { holoTrack } from '../lib/fx.js';
-  import Hanzi from './Hanzi.svelte';
+  import { verdict, badgesWon } from '../lib/messages.js';
   import { db } from '../lib/store.svelte.js';
-  import { XP, dayXP, dayKey } from '../lib/game.js';
-  /** End of session: score, XP, unlocked elements, mastered words, words to review. */
-  let { result, unlocks = [], mastered = [], onagain, ondone } = $props();
-  const earned = $derived(result.ok * XP.ok + unlocks.length * XP.unlocks + mastered.length * XP.mastered);
+  import { XP, dayXP, dayKey, goalStreak } from '../lib/game.js';
+  import Hanzi from './Hanzi.svelte';
+  import Diamonds from './Diamonds.svelte';
+  import BadgeIcon from './BadgeIcon.svelte';
+  /**
+   * End of session (koncepcja §12.2): score ring with a verdict, XP and the daily goal, daily badges collected,
+   * then a short recap of what the reveal screens celebrated (tap one to see it again) and the words to review.
+   * steps = revealSteps() from rewards.js; badges = daily badge skill ids collected in this session.
+   */
+  let { result, steps = [], badges = [], t = 0, onreopen, onagain, ondone } = $props();
+
+  const elIdx = $derived(steps.findIndex((s) => s.kind === 'elements'));
+  const groups = $derived(steps[elIdx]?.groups ?? []);
+  const unlockN = $derived(steps[elIdx]?.n ?? 0);
+  const masteries = $derived(steps.map((s, i) => ({ ...s, at: i })).filter((s) => s.kind === 'mastery'));
+  const v = $derived(verdict({ ok: result.ok, n: result.n, unlocks: unlockN, mastered: masteries.length, t }));
+  const earned = $derived(result.ok * XP.ok + unlockN * XP.unlocks + masteries.length * XP.mastered);
   const goal = $derived(db.settings.goal);
   const todayXP = $derived(dayXP(db.days[dayKey(Date.now())]));
+  const goalNow = $derived(todayXP >= goal && todayXP - earned < goal);
+  const streak = $derived(goalStreak(db.days, goal).n);
+
+  // the ring fills after the screen lands
+  let fill = $state(0);
+  $effect(() => { const id = setTimeout(() => (fill = result.n ? result.ok / result.n : 0), MOTION.base); return () => clearTimeout(id); });
+  const words = (ids) => ids.slice(0, 3).map((id) => W(id)?.h).join(' · ') + (ids.length > 3 ? ` +${ids.length - 3}` : '');
 </script>
 
 <div class="sum">
-  <p class="accent title">{result.ok >= result.n * 0.8 ? 'Well done' : result.ok >= result.n * 0.5 ? 'Good effort' : 'Keep going'}</p>
-  <p class="score"><b>{result.ok}</b><span class="muted"> / {result.n}</span></p>
-  <p class="xp"><b>+{earned} XP</b> <span class="muted">· today {todayXP} / {goal}</span></p>
-  <div class="goalbar" class:holo={todayXP >= goal}><i style="width: {Math.min(100, (100 * todayXP) / goal)}%"></i></div>
+  <div class="head">
+    <div class="ring" class:full={result.ok === result.n} style="--score: {fill}">
+      <b>{result.ok}<small>/{result.n}</small></b>
+    </div>
+    <div class="verdict"><h3>{v.title}</h3><p class="muted">{v.text}</p></div>
+  </div>
 
-  {#if unlocks.length}
-    <h3>Unlocked</h3>
-    <div class="grid">
-      {#each unlocks as u, i}
-        {@const sk = SKILL[u.skill]}
-        {@const w = W(u.w)}
-        <div class="unlock holo gem" style="--holo-bg: var(--{sk.el}); --c: var(--{sk.el}-c)" use:holoTrack in:scale={{ delay: MOTION.stagger * i, start: 0.6, duration: MOTION.slow }}>
-          <span class="zh-display el">{sk.zh}</span>
-          <Hanzi h={w.h} p={w.p} always />
-          <small>{sk.name}</small>
-        </div>
+  <div class="xp"><b>+{earned} XP</b><span class="muted">Today’s goal: {todayXP} / {goal}</span></div>
+  <div class="goalbar" class:holo={todayXP >= goal}><i style="width: {Math.min(100, (100 * todayXP) / goal)}%"></i></div>
+  {#if goalNow}<p class="goal">Daily goal reached{streak > 1 ? ` · ${streak}-day streak` : ''}</p>{/if}
+
+  {#if badges.length}
+    <div class="badges">
+      {#each badges as id}<BadgeIcon el={SKILL[id].el} on size={24} />{/each}
+      <span>{badgesWon(badges.map((id) => SKILL[id]))}</span>
+    </div>
+  {/if}
+
+  {#if groups.length}
+    <h4>Unlocked</h4>
+    <div class="tiles">
+      {#each groups as g}
+        {@const sk = SKILL[g.skill]}
+        <button class="tile" onclick={() => onreopen(elIdx)} aria-label="See the unlocked elements again">
+          <span class="gem zh-display" style="--holo-bg: var(--{sk.el}); --c: var(--{sk.el}-c)">{sk.zh}</span>
+          <span class="txt"><b>{sk.elName}{g.words.length > 1 ? ` ×${g.words.length}` : ''}</b><small>{sk.name} · <span class="zh">{words(g.words)}</span></small></span>
+        </button>
       {/each}
     </div>
   {/if}
 
-  {#if mastered.length}
-    <h3>Mastered <span class="seal mini">精</span></h3>
-    <div class="grid">
-      {#each mastered as id}
-        {@const w = W(id)}
-        <div class="unlock holo" use:holoTrack><Hanzi h={w.h} p={w.p} always /></div>
-      {/each}
-    </div>
+  {#if masteries.length}
+    <h4>Mastered <span class="seal mini">精</span></h4>
+    {#each masteries as m}
+      {@const w = W(m.id)}
+      <button class="mast mastered-box" onclick={() => onreopen(m.at)} aria-label="See {w.h} mastered again">
+        <span class="zh-display h">{w.h}</span>
+        <span class="txt"><b>{w.p}</b><small>{w.m[0]}</small><Diamonds size={9} /></span>
+      </button>
+    {/each}
   {/if}
 
   {#if result.review.length}
-    <h3>To review</h3>
+    <h4>To review</h4>
     <ul>
       {#each result.review as id}
         {@const w = W(id)}
-        <li><span class="h"><Hanzi h={w.h} p={w.p} always /></span><span class="muted">{w.m[0]}</span></li>
+        {@const n = result.misses?.[id] ?? 1}
+        <li><span class="rh"><Hanzi h={w.h} p={w.p} always /></span><span class="muted">{w.m[0]}</span><span class="miss">{n} miss{n > 1 ? 'es' : ''}</span></li>
       {/each}
     </ul>
   {/if}
@@ -62,29 +93,47 @@
 </div>
 
 <style>
-  .sum { text-align: center; }
-  .title { font-size: 2.2rem; margin: 20px 0 0; }
-  .score { font-size: 3.4rem; margin: 0 0 16px; font-variant-numeric: tabular-nums; }
-  .score span { font-size: 1.6rem; }
-  .xp { margin: -8px 0 8px; font-size: 1rem; }
-  .goalbar { height: 6px; border-radius: var(--pill); background: var(--line); overflow: hidden; max-width: 220px; margin: 0 auto 20px; }
+  .sum { padding-top: 12px; animation: rise-in var(--t-slow) both; }
+  .head { display: flex; align-items: center; gap: 18px; }
+  .ring { --arc: var(--ink); position: relative; flex: none; width: 96px; height: 96px; display: grid; place-items: center; transition: --score var(--t-fill) var(--ease-back); }
+  .ring.full { --arc: var(--ok); }
+  /* the arc: a conic fill masked to a 7px ring; --score (motion.css) animates from 0 to the score */
+  .ring::before {
+    content: ''; position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(var(--arc) calc(var(--score) * 1turn), var(--line) 0);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 7px), black calc(100% - 6px));
+  }
+  .ring b { position: relative; }
+  .ring b { font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+  .ring small { font-size: 0.9rem; color: var(--ink-2); font-weight: 500; }
+  h3 { margin: 0 0 4px; font-size: 1.35rem; }
+  .verdict p { margin: 0; font-size: 0.92rem; line-height: 1.4; }
+  .xp { display: flex; justify-content: space-between; align-items: baseline; margin: 22px 0 8px; }
+  .goalbar { height: 6px; border-radius: var(--pill); background: var(--line); overflow: hidden; }
   .goalbar i { display: block; height: 100%; background: var(--ink); border-radius: var(--pill); transition: width var(--t-fill); }
   .goalbar.holo i { background: transparent; }
-  h3 { margin: 22px 0 10px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2); display: flex; justify-content: center; align-items: center; gap: 8px; }
-  .mini { width: 22px; height: 22px; font-size: 0.8rem; }
-  .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-  .unlock { width: 104px; padding: 10px 6px; border-radius: var(--r); color: var(--on-holo); display: flex; flex-direction: column; align-items: center; font-size: 1.4rem; }
-  .unlock :global(rt) { color: var(--on-holo-2); }
-  /* Element unlock: the element's gem gradient, white text (koncepcja §11) */
-  .unlock.gem { --holo-dodge: 0; color: var(--on-gem); text-shadow: 0 1px 2px color-mix(in oklab, var(--c) 50%, var(--gem-ink));
-    box-shadow: 0 8px 20px color-mix(in srgb, var(--c) 28%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--c) 60%, var(--gem-ink)); }
-  .unlock.gem :global(rt) { color: var(--on-gem); opacity: 0.9; }
-  .unlock.gem .el { opacity: 0.95; }
-  .el { font-size: 0.9rem; opacity: 0.7; }
-  small { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; }
-  ul { list-style: none; padding: 0; margin: 0; text-align: left; }
-  li { display: flex; align-items: center; gap: 14px; padding: 4px 8px; border-top: 1px solid var(--line); }
-  .h { font-size: 1.4rem; min-width: 70px; }
-  .actions { display: flex; gap: 10px; justify-content: center; margin-top: 28px; }
-  .actions .btn { flex: 1; max-width: 220px; }
+  .goal { margin: 10px 0 0; font-size: 0.9rem; font-weight: 600; }
+  .badges { display: flex; align-items: center; gap: 2px; margin-top: 14px; font-size: 0.9rem; }
+  .badges span { margin-left: 8px; }
+  h4 { margin: 26px 0 10px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+  .mini { width: 20px; height: 20px; font-size: 0.75rem; }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } /* minmax: long word lists can't widen a column */
+  .tile, .mast { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px; border-radius: var(--r); text-align: left; background: var(--surface); box-shadow: var(--shadow); }
+  .gem {
+    flex: none; width: 36px; height: 36px; border-radius: var(--r-md); display: grid; place-items: center; font-size: 1.3rem;
+    background: var(--holo-bg); color: var(--on-gem); text-shadow: 0 1px 2px color-mix(in oklab, var(--c) 50%, var(--gem-ink));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c) 60%, var(--gem-ink));
+  }
+  .txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .txt b { font-size: 0.95rem; white-space: nowrap; }
+  .txt small { font-size: 0.78rem; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mast { width: 100%; }
+  .mast + .mast { margin-top: 10px; }
+  .mast .h { font-size: 1.8rem; min-width: 56px; text-align: center; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { display: flex; align-items: center; gap: 14px; padding: 6px 4px; border-top: 1px solid var(--line); }
+  .rh { font-size: 1.4rem; min-width: 64px; }
+  .miss { margin-left: auto; font-size: 0.8rem; color: var(--err); white-space: nowrap; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+  .actions .btn { flex: 1 1 auto; white-space: nowrap; } /* narrow phones: the buttons stack instead of breaking a label */
 </style>

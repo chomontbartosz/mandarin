@@ -146,7 +146,7 @@ BADGES.emerald = {
   glints: [[15.6, 4.6, 1.9], [10.6, 16.2, 1.1]],
 };
 
-/** Shared gradients of the badges (rendered once by DailyBadges): soft light top-left, shade bottom-right. */
+/** Shared gradients of the badges (inside each BadgeIcon): soft light top-left, shade bottom-right. */
 export const BADGE_DEFS = '<defs>'
   + '<radialGradient id="gem-shine" cx="0.3" cy="0.2" r="0.8"><stop offset="0" class="g-stop-glint" stop-opacity="0.7"/><stop offset="0.6" class="g-stop-glint" stop-opacity="0"/></radialGradient>'
   + '<linearGradient id="gem-shade" x1="0.15" y1="0" x2="0.75" y2="1"><stop offset="0.4" class="g-stop-ink" stop-opacity="0"/><stop offset="1" class="g-stop-ink" stop-opacity="0.38"/></linearGradient>'

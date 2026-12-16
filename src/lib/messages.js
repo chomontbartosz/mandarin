@@ -27,13 +27,14 @@ export function badgesLine(earned, skills) {
 
 /** Explanation shown in place of the line after tapping a shape. */
 export const badgeTip = (s, earned, streak) => earned
-  ? `${s.elName} represents ${s.name}. Earned today. Come back tomorrow!`
+  ? `${s.elName} represents ${s.name}. Badge earned today. Come back tomorrow!`
   : `${s.elName} represents ${s.name}. Answer a word's ${s.name.toLowerCase()} question right, without a hint, in ${streak} separate sessions to unlock it and earn this badge.`;
 
-/** Under the answer: what happened to the element's dots (rule: koncepcja §8.3 pt 7; null = unlocked, or already unlocked). */
+/** Under the answer: what happened to the element's dots (rule: koncepcja §8.3 pt 7; null = nothing to say). */
 export function dotNote(s, ev, streak) {
   const el = `${s.zh} ${s.elName}`;
-  if (ev.unlocked) return null;
+  if (ev.mastered) return `${el} unlocked — and the word is mastered! See it at the end of the session.`;
+  if (ev.unlocked) return `${el} unlocked · ${streak} of ${streak} dots.`;
   if (ev.streak) return `${el} · ${ev.s} of ${streak} dots. The next dot comes in your next session.`;
   if (ev.why === 'assisted') return `${el} · No dot this time — answers with a hint or on a retry don't count.`;
   if (ev.why === 'session') return `${el} · Already counted in this session. The next dot comes in your next session.`;
@@ -41,6 +42,19 @@ export function dotNote(s, ev, streak) {
   if (ev.reset) return `${el} · The dots start again: ${streak} correct sessions in a row unlock it.`;
   return null;
 }
+
+/** End-of-session reveal (koncepcja §12.2): headline and the small line under the cards, from a pool. */
+const CHEERS = {
+  elements: ['Congratulations!', 'Well earned!', 'Nicely done!', 'Shining work!', 'Keep collecting!', 'Great progress!', 'That’s how it sticks!'],
+  mastery: ['Miraculous!', 'It’s yours for good.', 'Five out of five.', 'Pure mastery.', 'Etched in memory.', 'Legendary!', 'Brilliant!'],
+};
+/** kind = 'elements' | 'mastery'; t = session start (stable for one session), i = card index (varies per word). */
+export const cheer = (kind, t = 0, i = 0) => CHEERS[kind][(Math.abs(Math.floor(t / 1000)) + i) % CHEERS[kind].length];
+export const unlockedLine = (n) => `You’ve unlocked ${n} new element${n > 1 ? 's' : ''}`;
+export const masteredLine = (n) => (n > 1 ? `${n} new words mastered` : 'New word mastered');
+
+/** Summary line for the daily badges collected in this session (one per element a day, so it names them). */
+export const badgesWon = (skills) => `Daily badge${skills.length > 1 ? 's' : ''} earned: ${list(skills.map((s) => s.elName))}`;
 
 /** Account nudge: only when there is progress worth protecting (see nudgeDue in app.svelte.js). */
 export const nudge = (streak) => (streak >= 2

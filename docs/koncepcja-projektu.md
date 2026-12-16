@@ -235,7 +235,7 @@ Tło jest spokojne, żeby osiągnięcia mocno się wyróżniały.
 
 ## 12. Maestria i mikrointerakcje
 
-Kto za co odpowiada: **kiedy i jak świętujemy** (tekst toastu, dźwięk + wibracja, moment maestrii, opóźnienia) — `src/lib/rewards.js`; **dźwięki, iskry, holo** — `src/lib/fx.js`; **wibracje** — `src/lib/haptics.js`; **tempo ruchu i animacje** — `src/styles/motion.css`.
+Kto za co odpowiada: **kiedy i jak świętujemy** (tekst toastu, dźwięk + wibracja, kolejność ekranów końca sesji, opóźnienia) — `src/lib/rewards.js`; **dźwięki, iskry, holo** — `src/lib/fx.js`; **wibracje** — `src/lib/haptics.js`; **tempo ruchu i animacje** — `src/styles/motion.css`.
 
 | Stan kropki | Wygląd |
 |---|---|
@@ -252,8 +252,8 @@ Kto za co odpowiada: **kiedy i jak świętujemy** (tekst toastu, dźwięk + wibr
 |---|---|---|
 | Poprawna | błysk holo na opcji, ✓ | dwudźwięk, krótka wibracja |
 | Błąd | drgnięcie, czerwona obwódka, poprawna opcja podświetlona | niski ton |
-| Odblokowanie | odznaka obraca się na stronę holo, iskry, toast z nazwą żywiołu | pentatonika, wibracja |
-| Maestria | pełnoekranowy moment: halo, iskry, karta holo, spada pieczęć 精 | glissando + „tuk”, wibracja |
+| Odblokowanie (w trakcie) | linia pod odpowiedzią „火 Fire unlocked” | pentatonika, wibracja |
+| Odblokowanie i maestria (koniec sesji) | ekrany §12.2 | „pop” przy każdej karcie; maestria: glissando + „tuk”, iskry |
 | Tekst zaliczony | stempel 懂 | „tuk”, wibracja |
 
 - `prefers-reduced-motion`: bez ruchu i iskier. Settings wyłącza dźwięki i wibracje.
@@ -262,11 +262,19 @@ Kto za co odpowiada: **kiedy i jak świętujemy** (tekst toastu, dźwięk + wibr
 ### 12.1 Gamifikacja (`src/lib/game.js`)
 Liczona z `days` i `progress` — działa wstecz i łączy się między urządzeniami.
 - **XP:** poprawna odpowiedź, odblokowanie, maestria, zaliczony tekst, ćwiczenia spoza żywiołów (wartości w `XP`).
-- **Cel dzienny** (do wyboru w Settings): **odznaka-klejnot w nagłówku** wypełnia się od dołu opalizującym gradientem, po osiągnięciu celu staje się holo; po osiągnięciu toast — w każdym miejscu, gdzie zdobywa się XP (sesja, Drills, WRITE, READ). Dzień z celem dostaje `g: 1`.
+- **Cel dzienny** (do wyboru w Settings): **odznaka-klejnot w nagłówku** wypełnia się od dołu opalizującym gradientem, po osiągnięciu celu staje się holo; po osiągnięciu toast w Drills, trenerze WRITE i READ; w sesji zamiast toastu linia „Daily goal reached” w podsumowaniu (§12.2). Dzień z celem dostaje `g: 1`.
 - **Seria:** dni z rzędu z celem; dziś liczy się po osiągnięciu celu; opuszczony dzień kończy serię (bez mrożenia).
 - **Progress** (tap w odznakę): duża odznaka i seria; **ten tydzień** (pon–niedz, od poniedziałku od zera): 7 kwadratów aktywności (holo = cel osiągnięty, poniżej 3 odcienie tuszu) i celność każdej umiejętności; **od początku:** XP, słowa nauczone, żywioły, maestrie, zebrane dzienne odznaki (`dailyBadges`: jedna na dzień i żywioł); kolekcja 12 pieczęci 印.
 - **Pieczęcie** (lista w `SEALS`): przyznawane na końcu sesji z toastem; zdobyte wstecz — po cichu przy starcie.
 - Bez rankingów i rywalizacji.
+
+### 12.2 Koniec sesji (źródło dla kodu)
+Każde osiągnięcie świętujemy **raz, z pełną oprawą, na końcu sesji**. W trakcie sesji odblokowanie daje tylko dźwięk i linię pod odpowiedzią; cel dnia nie przerywa sesji toastem. Kolejność i zasady: `revealSteps` w `src/lib/rewards.js`; napisy z puli: `cheer` w `src/lib/messages.js`.
+1. **Kolejność:** mniejsze nagrody najpierw, największa na końcu — ekran żywiołów → ekrany maestrii → podsumowanie. Ekran pokazuje się tylko wtedy, gdy ma co pokazać (bez zdobyczy od razu podsumowanie). Tak samo po każdej sesji (Review now, Review lesson, Practice this word, Custom session, boksy WRITE / LISTEN / READ).
+2. **Ekran żywiołów** (`RevealElements.svelte`): jasna scena (Pearl biała, Obsidian grafitowa z poświatą). Od góry: UNLOCKED → *Elements* → „You've unlocked N new elements” → karty → napis z puli → przycisk. Karty **zawsze pogrupowane po żywiole** („Fire ×2”, słowa pod spodem), więc najwyżej 5, w wachlarzu; gradient klejnotu żywiołu (§11.2). Żywioł, który domknął maestrię, też tu jest. Karty wyskakują (bez obrotu i wysuwania), środkowa ostatnia.
+3. **Ekran maestrii** (`RevealMastery.svelte`): nocna scena w obu motywach — zarezerwowana dla maestrii. Od góry: UNLOCKED → *Mastery* → „New word mastered” → opalizująca karta słowa (hanzi z pinyinem, znaczenie, 5 diamentów, pieczęć 精) → napis z puli → przycisk. Po jednym słowie z licznikiem „1 / 3” i „Skip”.
+4. **Tempo:** pierwsze tapnięcie kończy animację, drugie (albo przycisk) przechodzi dalej. Przy „Ogranicz ruch” karty stoją od razu. Nagrody są zapisane przed pokazem — zamknięcie aplikacji niczego nie odbiera.
+5. **Podsumowanie** (`Summary.svelte`): pierścień wyniku z werdyktem (`verdict`, ten sam co na ekranie głównym), XP z „Today’s goal: X / Y” i paskiem, „Daily goal reached · N-day streak” gdy ta sesja domknęła cel, daily badges zebrane w tej sesji wymienione z nazwy („Daily badge earned: Earth” — jedna na żywioł dziennie, więc bez liczenia), potem **skróty** — Unlocked (kafelki po żywiole) i Mastered (słowo z 5 błyszczącymi po kolei diamentami); tapnięcie skrótu pokazuje ten ekran jeszcze raz. Dalej To review z liczbą pomyłek i przyciski PRACTICE THESE (gdy są błędy) · DONE. Pieczęcie 印 pojawiają się dopiero tu.
 
 ## 13. Treści startowe
 - Lekcje startowe ze słowami HSK 1 (`src/lib/starter.js`) i teksty READ (`src/lib/texts.js`).

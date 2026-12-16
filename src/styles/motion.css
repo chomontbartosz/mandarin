@@ -8,11 +8,14 @@
   --t-slow: 400ms; /* state changes worth noticing (answer colours, progress steps) */
   --t-fill: 700ms; /* progress bars filling up */
   --t-stagger: 120ms; /* gap between items that appear one after another */
+  --t-reveal: 380ms; /* gap between cards popping onto the end-of-session stage */
   --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1); /* slight overshoot: stamps, bars, cards landing */
 }
 
 /* Holo layer (holo.css) and diamond dots */
 @property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+/* Score ring of the session summary (Summary.svelte): --score 0–1 can be transitioned */
+@property --score { syntax: '<number>'; initial-value: 0; inherits: true; }
 @keyframes holo-spin { to { --angle: 360deg; } }
 @keyframes holo-shine { 0%, 100% { background-position: 100% 100%; } 50% { background-position: 0% 0%; } }
 @keyframes glint { 0%, 80%, 100% { opacity: 0; } 88% { opacity: 0.85; } }
@@ -33,6 +36,11 @@
 @keyframes mastery-rise { from { transform: translateY(60px) scale(0.85); opacity: 0; } }
 @keyframes mastery-drop { from { transform: scale(1.8) rotate(-6deg); opacity: 0; } to { transform: scale(1) rotate(-6deg); opacity: 1; } }
 @keyframes mastery-bend { 40% { transform: scale(0.985); } }
+
+/* End-of-session reveal (RevealElements / RevealMastery): cards pop onto the stage like in mobile games —
+   no flip, no slide. --at keeps each card's place in the fan while it scales. */
+@keyframes card-pop { 0% { transform: var(--at, none) scale(0.2); opacity: 0; } 55% { transform: var(--at, none) scale(1.08); opacity: 1; } 100% { transform: var(--at, none) scale(1); opacity: 1; } }
+@keyframes rise-in { from { transform: translateY(10px); opacity: 0; } }
 
 /* Reorder mode: lessons wobble gently so the mode is unmistakable (LessonReorder.svelte) */
 @keyframes jiggle { from { rotate: -0.35deg; } to { rotate: 0.35deg; } }

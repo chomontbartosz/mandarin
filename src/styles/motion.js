@@ -1,6 +1,6 @@
 // Motion tempo for JavaScript (Svelte transitions, timelines). The values live in src/styles/motion.css
 // (--t-fast …); this file only reads them, so CSS and JS always move at the same pace.
-const NAMES = ['fast', 'base', 'slow', 'fill', 'stagger'];
+const NAMES = ['fast', 'base', 'slow', 'fill', 'stagger', 'reveal'];
 let cache = null;
 const read = () => {
   const cs = getComputedStyle(document.documentElement);

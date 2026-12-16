@@ -76,5 +76,6 @@ function schedule(run, item) {
 export function summary(run) {
   const qs = run.log;
   const wrong = [...new Set(qs.filter((x) => !x.correct).map((x) => x.w))];
-  return { ok: qs.filter((x) => x.correct).length, n: qs.length, review: wrong };
+  const misses = Object.fromEntries(wrong.map((w) => [w, qs.filter((x) => x.w === w && !x.correct).length]));
+  return { ok: qs.filter((x) => x.correct).length, n: qs.length, review: wrong, misses };
 }

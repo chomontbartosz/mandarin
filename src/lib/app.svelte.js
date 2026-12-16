@@ -14,8 +14,6 @@ class AppState {
   drill = $state(null);
   modes = $state(false);
   toasts = $state([]);
-  /** Full-screen mastery moment: word id or null */
-  mastery = $state(null);
   sync = $state('off'); // 'ok' | 'wait' | 'off'
   /** New app version: null | 'ready' (downloaded, waiting) | 'installing' — src/lib/update.js */
   update = $state(null);

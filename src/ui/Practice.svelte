@@ -4,8 +4,8 @@
   import Icon from './Icon.svelte';
   import { fly, fade } from 'svelte/transition';
   import { db, snapshot, recordAnswer, markSeen, earnSeals } from '../lib/store.svelte.js';
-  import { newSeals, sessionSeals } from '../lib/game.js';
-  import { celebrate, sealsWon } from '../lib/rewards.js';
+  import { newSeals, sessionSeals, badgesToday } from '../lib/game.js';
+  import { celebrate, sealsWon, revealSteps } from '../lib/rewards.js';
   import { TEXTS } from '../lib/texts.js';
   import { W, setLast, startPractice } from '../lib/app.svelte.js';
   import { SKILL, STREAK_TO_UNLOCK } from '../lib/quiz.js';
@@ -16,6 +16,8 @@
   import Question from './Question.svelte';
   import WordCard from './WordCard.svelte';
   import Summary from './Summary.svelte';
+  import RevealElements from './RevealElements.svelte';
+  import RevealMastery from './RevealMastery.svelte';
   /** Full-screen practice session (koncepcja §6.5, §8). */
   let { config, onclose } = $props();
 
@@ -31,6 +33,14 @@
   let last = null;              // result of the current question
   let note = $state(null);      // what happened to the element's dots (shown under the answer)
   let step = $state(0);         // re-keys the question view
+  const badges0 = badgesToday(s0.progress, started); // daily badges before this session
+  let badgesNew = $state([]);   // daily badges collected in this session
+  let steps = $state([]);       // end-of-session reveal (rewards.js revealSteps)
+  let shown = $state(0);        // index of the reveal screen on stage; steps.length = summary
+  let replay = false;           // a summary tile re-opened one screen: go back after it
+  let won = [];                 // seals 印 earned, toasted once the summary shows
+  let ended = $state(false);    // results saved, reveal + summary can show
+  let endT = $state(0);         // end time: picks the same verdict here and on the home screen
 
   const item = $derived(run.items[run.i] ?? null);
   const n = $derived(total(run));
@@ -45,9 +55,13 @@
     saved = true;
     const r = summary(run);
     untrack(() => {
-      setLast({ ok: r.ok, n: r.n, unlocks: unlocks.length, mastered: mastered.length, t: Date.now() });
-      const won = earnSeals([...sessionSeals(r, new Date().getHours()), ...newSeals(snapshot(), Object.keys(TEXTS).length)]);
-      sealsWon(won);
+      endT = Date.now();
+      setLast({ ok: r.ok, n: r.n, unlocks: unlocks.length, mastered: mastered.length, t: endT });
+      won = earnSeals([...sessionSeals(r, new Date().getHours()), ...newSeals(snapshot(), Object.keys(TEXTS).length)]);
+      badgesNew = badgesToday(db.progress).filter((id) => !badges0.includes(id));
+      steps = revealSteps(unlocks, mastered);
+      if (!steps.length) sealsWon(won);
+      ended = true;
     });
   });
 
@@ -61,7 +75,7 @@
     note = dotNote(SKILL[item.skill], ev, STREAK_TO_UNLOCK);
     if (ev.unlocked) unlocks.push({ w: item.w, skill: item.skill });
     if (ev.mastered) mastered.push(item.w);
-    celebrate(ev, item.w, item.skill);
+    celebrate(ev);
   }
 
   function next() {
@@ -76,6 +90,14 @@
   function quit() {
     if (!item || done(run) === 0 || confirm('End session? Answers so far are saved.')) onclose();
   }
+
+  // Reveal → next screen; after the last one (or Skip) the summary shows and the seals are toasted.
+  function nextReveal(skip = false) {
+    if (replay) { replay = false; shown = steps.length; return; }
+    shown = skip ? steps.length : shown + 1;
+    if (shown >= steps.length) sealsWon(won);
+  }
+  const reopen = (i) => { replay = true; shown = i; };
 
   function again(ids) {
     startPractice({ words: ids, n: reviewLength(ids.length), title: 'Review' });
@@ -97,7 +119,19 @@
         <button class="btn" onclick={onclose}>Back</button>
       </div>
     {:else if !item}
-      <Summary result={summary(run)} {unlocks} {mastered} onagain={again} ondone={onclose} />
+      {#if !ended}
+        <!-- results are being saved -->
+      {:else if shown < steps.length}
+        {#key shown}
+          {#if steps[shown].kind === 'elements'}
+            <RevealElements step={steps[shown]} t={started} onnext={() => nextReveal()} />
+          {:else}
+            <RevealMastery step={steps[shown]} t={started} onnext={() => nextReveal()} onskip={() => nextReveal(true)} />
+          {/if}
+        {/key}
+      {:else}
+        <Summary result={summary(run)} {steps} badges={badgesNew} t={endT} onreopen={reopen} onagain={again} ondone={onclose} />
+      {/if}
     {:else}
       {#key step}
         <div in:fly={{ x: 30, duration: MOTION.base }}>

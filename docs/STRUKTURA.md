@@ -40,7 +40,7 @@ Każdy plik projektu ma tu jeden wiersz (pilnuje tego `npm run check`). Który p
 | `base.css` | reset strony i elementów |
 | `components.css` | wspólne klocki: `.card`, `.btn`, `.chip`, `.icon-btn`, `.field`, `.seal`, przełącznik haptyki |
 | `holo.css` | warstwa osiągnięć: `.holo`, `.mastered-box`, rdza |
-| `icons.js` | biblioteka ikon (rysuje `Icon.svelte`) i odznaki daily badges (`badge`, rysuje `DailyBadges.svelte`) |
+| `icons.js` | biblioteka ikon (rysuje `Icon.svelte`) i odznaki daily badges (`badge`, rysuje `BadgeIcon.svelte`) |
 
 ## Ekrany — `src/` i `src/ui/`
 
@@ -48,10 +48,11 @@ Każdy plik projektu ma tu jeden wiersz (pilnuje tego `npm run check`). Który p
 |---|---|---|
 | Szkielet | `src/App.svelte` · `src/main.js` | nagłówek, zakładki, arkusze, toasty · start aplikacji |
 | Wspólne klocki | `Icon.svelte` · `AudioButtons.svelte` · `Hanzi.svelte` · `Sheet.svelte` · `Notice.svelte` | ikona z biblioteki · Listen / Slow · hanzi z pinyinem (`ruby`) · arkusz od dołu · zamykany boks |
-| LESSONS | `Lessons.svelte` · `LessonCard.svelte` · `LessonReorder.svelte` · `Today.svelte` · `DailyBadges.svelte` | ekran główny: aktywna lekcja, zwinięte, „Show all” · jedna lekcja (zwinięta / chipy + „Review lesson” / szczegóły, przytrzymanie) · tryb zmiany kolejności i wyboru aktywnej · nagłówek: niebo pory dnia, powitanie, boks sesji/konta, przyciski startu · 5 kształtów żywiołów zdobytych dziś + komunikat |
+| LESSONS | `Lessons.svelte` · `LessonCard.svelte` · `LessonReorder.svelte` · `Today.svelte` · `DailyBadges.svelte` · `BadgeIcon.svelte` | ekran główny: aktywna lekcja, zwinięte, „Show all” · jedna lekcja (zwinięta / chipy + „Review lesson” / szczegóły, przytrzymanie) · tryb zmiany kolejności i wyboru aktywnej · nagłówek: niebo pory dnia, powitanie, boks sesji/konta, przyciski startu · 5 kształtów żywiołów zdobytych dziś + komunikat · jedna odznaka daily badge (też w podsumowaniu) |
 | Dodawanie słów | `AddWords.svelte` · `Combine.svelte` · `ImportWords.svelte` | Type / Combine / Import · własna fraza · import ze zdjęcia/PDF |
 | Wpisywanie | `PinyinInput.svelte` · `Suggestions.svelte` · `Keyboard.svelte` | pole QWERTY → pinyin → hanzi · rzędy tonów i kandydatów · własna klawiatura |
-| Nauka | `Practice.svelte` · `Question.svelte` · `Feedback.svelte` · `Summary.svelte` · `Mastery.svelte` · `Modes.svelte` | sesja · pytanie · 对/错 · podsumowanie · moment maestrii · Learning modes |
+| Nauka | `Practice.svelte` · `Question.svelte` · `Feedback.svelte` · `Modes.svelte` | sesja · pytanie · 对/错 · Learning modes |
+| Koniec sesji | `RevealElements.svelte` · `RevealMastery.svelte` · `Summary.svelte` · `Diamonds.svelte` | ekran odblokowanych żywiołów (jasny) · ekran maestrii (nocny), po jednym słowie · podsumowanie · 5 diamentów maestrii z błyskiem |
 | Ćwiczenia (Drills) | `Drill.svelte` · `DrillMatch.svelte` · `DrillTones.svelte` · `DrillOrder.svelte` · `DrillDictation.svelte` | ekran ćwiczenia · pary · tony · zdanie · dyktando |
 | READ | `Read.svelte` · `Reader.svelte` · `TextQuiz.svelte` | lista tekstów · czytnik · Check understanding |
 | READ · LISTEN · WRITE | `ModeTile.svelte` | boks sesji jednego trybu na górze zakładki |
@@ -101,7 +102,7 @@ Każdy plik projektu ma tu jeden wiersz (pilnuje tego `npm run check`). Który p
 
 | Plik | Rola |
 |---|---|
-| `tests/pinyin.test.js` · `quiz.test.js` · `stats.test.js` · `merge.test.js` · `game.test.js` · `drills.test.js` · `lessons.test.js` | pinyin · algorytm · postęp · synchronizacja · gamifikacja · ćwiczenia · kolejność lekcji |
+| `tests/pinyin.test.js` · `quiz.test.js` · `stats.test.js` · `merge.test.js` · `game.test.js` · `drills.test.js` · `lessons.test.js` · `reveal.test.js` | pinyin · algorytm · postęp · synchronizacja · gamifikacja · ćwiczenia · kolejność lekcji · koniec sesji |
 | `tests/meanings.test.js` · `cedict.test.js` · `extras.test.js` · `texts.test.js` · `keyboard.test.js` · `import.test.js` | definicje · CC-CEDICT · karta słowa · teksty · klawiatura · import |
 
 Poza repozytorium (`.gitignore`): `node_modules/`, `dist/`, `scripts/.cache/`, `api/config.php`, `.env.deploy`, `*.local.md`.
