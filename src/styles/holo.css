@@ -14,7 +14,7 @@
   background-size: 250% 250%; mix-blend-mode: soft-light; animation: holo-shine 6s ease-in-out infinite;
 }
 .holo::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: 0.55;
+  content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: var(--holo-dodge, 0.55); /* gem surfaces set 0 */
   background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), var(--shine), transparent 45%);
 }
 

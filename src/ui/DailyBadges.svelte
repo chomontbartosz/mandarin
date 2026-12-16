@@ -1,19 +1,19 @@
 <script>
   import { badge, BADGE_DEFS } from '../styles/icons.js';
   import { SKILLS, STREAK_TO_UNLOCK } from '../lib/quiz.js';
-  import { elementsLine, elementTip } from '../lib/messages.js';
+  import { badgesLine, badgeTip } from '../lib/messages.js';
   /**
-   * Five element shapes under the greeting (koncepcja §6.2): badges (badge() in icons.js: emerald, diamond, drop,
-   * flame, mountain), only their outline until that element is unlocked on any word today, then the full badge. The line below counts them; tapping a shape explains it in that line.
+   * Daily badges under the greeting (koncepcja §6.2): five badges (badge() in icons.js: leaf, coin, drop, flame,
+   * hexagon), only their outline until that element is unlocked on any word today, then the full badge. The line below counts them; tapping a badge explains it in that line.
    */
   let { earned = [] } = $props();
   let tip = $state(null); // skill id whose explanation replaces the line
 
-  const line = $derived(tip ? elementTip(SKILLS.find((s) => s.id === tip), earned.includes(tip), STREAK_TO_UNLOCK) : elementsLine(earned, SKILLS));
+  const line = $derived(tip ? badgeTip(SKILLS.find((s) => s.id === tip), earned.includes(tip), STREAK_TO_UNLOCK) : badgesLine(earned, SKILLS));
 </script>
 
 <svg class="defs" width="0" height="0" aria-hidden="true">{@html BADGE_DEFS}</svg>
-<div class="shapes" role="group" aria-label="Elements earned today">
+<div class="shapes" role="group" aria-label="Daily badges">
   {#each SKILLS as s}
     <button
       class="shape"

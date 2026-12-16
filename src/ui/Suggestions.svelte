@@ -27,7 +27,7 @@
       </button>
     {/each}
   </div>
-  {#if check}<button class="btn check" onclick={onsubmit} {disabled}>Check<span class="ans">{preview}</span></button>{/if}
+  {#if check}<button class="btn check" onclick={onsubmit} {disabled}>Check<span class="ans keep-case">{preview}</span></button>{/if}
 {:else}
   {#if readingRow.length}
     <div class="row tones">

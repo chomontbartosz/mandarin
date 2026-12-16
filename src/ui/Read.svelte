@@ -5,6 +5,7 @@
   import { textKnown } from '../lib/stats.js';
   import { holoTrack } from '../lib/fx.js';
   import Reader from './Reader.svelte';
+  import ModeTile from './ModeTile.svelte';
   /** READ: list of texts with "you know X%" and the 懂 seal (koncepcja §6.7). */
   let open = $state(null);
 
@@ -19,6 +20,8 @@
 {:else}
   <h2 class="head">Read</h2>
   <p class="muted intro">Short dialogues built from your lessons. Tap any word.</p>
+  <ModeTile mode="recognize" />
+  <h3>Texts</h3>
   {#each Object.entries(TEXTS) as [id, t]}
     {@const doneText = db.texts[id]?.done}
     <button class="card text" class:holo={doneText} use:holoTrack onclick={() => (open = id)}>
@@ -38,6 +41,7 @@
 <style>
   .head { margin: 8px 0 4px; }
   .intro { margin: 0 0 16px; font-size: 0.92rem; }
+  h3 { margin: 22px 0 8px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2); }
   .text { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px; margin-bottom: 12px; text-align: left; }
   .text.holo .muted { color: var(--on-holo-2); }
   .titles { display: flex; flex-direction: column; gap: 2px; }

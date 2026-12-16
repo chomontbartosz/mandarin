@@ -26,7 +26,7 @@
       {#each unlocks as u, i}
         {@const sk = SKILL[u.skill]}
         {@const w = W(u.w)}
-        <div class="unlock holo" style="--holo-bg: var(--{sk.el})" use:holoTrack in:scale={{ delay: MOTION.stagger * i, start: 0.6, duration: MOTION.slow }}>
+        <div class="unlock holo gem" style="--holo-bg: var(--{sk.el}); --c: var(--{sk.el}-c)" use:holoTrack in:scale={{ delay: MOTION.stagger * i, start: 0.6, duration: MOTION.slow }}>
           <span class="zh-display el">{sk.zh}</span>
           <Hanzi h={w.h} p={w.p} always />
           <small>{sk.name}</small>
@@ -75,6 +75,11 @@
   .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
   .unlock { width: 104px; padding: 10px 6px; border-radius: var(--r); color: var(--on-holo); display: flex; flex-direction: column; align-items: center; font-size: 1.4rem; }
   .unlock :global(rt) { color: var(--on-holo-2); }
+  /* Element unlock: the element's gem gradient, white text (koncepcja §11) */
+  .unlock.gem { --holo-dodge: 0; color: var(--on-gem); text-shadow: 0 1px 2px color-mix(in oklab, var(--c) 50%, var(--gem-ink));
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--c) 28%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--c) 60%, var(--gem-ink)); }
+  .unlock.gem :global(rt) { color: var(--on-gem); opacity: 0.9; }
+  .unlock.gem .el { opacity: 0.95; }
   .el { font-size: 0.9rem; opacity: 0.7; }
   small { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; }
   ul { list-style: none; padding: 0; margin: 0; text-align: left; }

@@ -7,6 +7,9 @@
   --font-accent: 'Instrument Serif', Georgia, serif;
   --font-hanzi-display: 'Noto Serif SC', 'Songti SC', serif;
   --font-hanzi: 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', sans-serif;
+  /* Every filled action button (.btn, the keyboard's action key): capitals with this tracking */
+  --btn-track: 0.08em;
+  --btn-size: 0.88rem;
 }
 
 html, body { font: 400 16px/1.45 var(--font-ui); }

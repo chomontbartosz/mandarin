@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { applyAnswer, buildSession, availableSkills, emptySkill, isMastered, INTERVALS, DAY, MODES, SKILLS } from '../src/lib/quiz.js';
+import { applyAnswer, emptySkill, isMastered, INTERVALS, DAY, MODES, SKILLS } from '../src/lib/quiz.js';
+import { buildSession, availableSkills } from '../src/lib/session-build.js';
 import { createRun, advance, current, total, formFor, answerMode } from '../src/lib/session.js';
 import { meaningOptions, hanziOptions, pinyinOptions } from '../src/lib/distractors.js';
 import { indexDict, search, hanziCandidates, readings } from '../src/lib/dict.js';
@@ -36,6 +37,13 @@ describe('applyAnswer', () => {
     const { st } = ok({ ...emptySkill(), s: 1 }, 'x', { assisted: true });
     expect(st.s).toBe(1);
     expect(st.ok).toBe(1);
+  });
+  it('says why a correct answer added no dot', () => {
+    expect(ok({ ...emptySkill(), s: 1, sess: 'x' }, 'x').ev).toMatchObject({ streak: false, why: 'session', s: 1 });
+    expect(ok({ ...emptySkill(), s: 1 }, 'x', { assisted: true }).ev.why).toBe('assisted');
+    expect(ok({ ...emptySkill(), s: 2 }, 'x', { full: false }).ev.why).toBe('typed');
+    expect(ok({ ...emptySkill(), s: 1 }, 'y').ev).toMatchObject({ streak: true, s: 2 });
+    expect(applyAnswer({ ...emptySkill(), s: 2 }, { correct: false, sess: 'x', now: NOW }).ev.reset).toBe(true);
   });
   it('a miss resets the streak; unlocked skills rust but stay unlocked', () => {
     const { st: a } = applyAnswer({ ...emptySkill(), s: 2 }, { correct: false, sess: 'x', now: NOW });

@@ -13,7 +13,7 @@
      holo.css        achievement layer (.holo, .mastered-box, rusty mastery)
    JavaScript side
      motion.js       tempo for Svelte transitions (read from motion.css)
-     icons.js        icon library (drawn by src/ui/Icon.svelte) and element badges
+     icons.js        icon library (drawn by src/ui/Icon.svelte) and daily badges
    ───────────────────────────────────────────────────────────── */
 @import './colours.css';
 @import './typography.css';

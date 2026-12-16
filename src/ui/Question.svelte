@@ -14,7 +14,7 @@
   import Feedback from './Feedback.svelte';
   import WriteChars from './WriteChars.svelte';
   /** One question card (koncepcja §6.5). onanswer(result) → events; onnext() moves on. */
-  let { item, form, onanswer, onnext } = $props();
+  let { item, form, note = null, onanswer, onnext } = $props();
 
   const word = $derived(W(item.w));
   const sk = $derived(SKILL[item.skill]);
@@ -131,7 +131,7 @@
       <button class="chip" onclick={() => { writer?.reveal(); finish({ correct: false, dontKnow: true }); }}>I don't know</button>
     </div>
   {:else}
-    <Feedback {word} {result} skill={item.skill} {onnext} />
+    <Feedback {word} {result} skill={item.skill} {note} {onnext} />
   {/if}
 </div>
 

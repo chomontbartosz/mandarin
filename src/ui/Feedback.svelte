@@ -5,8 +5,9 @@
   import { diffSyllables } from '../lib/pinyin.js';
   import { play } from '../lib/audio.js';
   import Hanzi from './Hanzi.svelte';
+  import { SKILL } from '../lib/quiz.js';
   /** After an answer: 对/错 stamp, full word, audio and a Next / Continue button — never auto-continues (koncepcja §6.5). */
-  let { word, result, skill, onnext } = $props();
+  let { word, result, skill, note = null, onnext } = $props();
 
   let left = false;
   let el;
@@ -43,6 +44,8 @@
     <p class="note">You picked <span class="zh">{result.other.h}</span> ({result.other.p}) — “{result.other.m[0]}”.</p>
   {/if}
 
+  {#if note}<p class="dots" style="--c: var(--{SKILL[skill].el}-c)"><i aria-hidden="true"></i>{note}</p>{/if}
+
   <button class="btn big" onclick={go}>{result.correct ? 'Next' : 'Continue'}</button>
 </div>
 
@@ -57,6 +60,8 @@
   .h { font-size: 2rem; }
   .m { margin: 0; color: var(--ink-2); }
   .note { margin: 4px 0 0; font-size: 0.92rem; }
+  .dots { margin: 6px 0 0; display: flex; gap: 8px; align-items: baseline; font-size: 0.84rem; color: var(--ink-2); }
+  .dots i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c); transform: translateY(-1px); }
   .diff { margin: 0; font-size: 0.95rem; }
   .diff .bad { color: var(--err); text-decoration: underline; }
   .btn { margin-top: 10px; }

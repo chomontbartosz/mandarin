@@ -41,7 +41,7 @@
     <h3 class="cap">Accuracy this week</h3>
     {#each SKILLS as s}
       {@const a = acc[s.id]}
-      <div class="acc" style="--c: var(--{s.el}-c)"><span class="el">{s.zh}</span><span class="name">{s.name}</span>
+      <div class="acc" style="--c: var(--{s.el}-c); --l: var(--{s.el}-l); --d: var(--{s.el}-d)"><span class="el">{s.zh}</span><span class="name">{s.name}</span>
         <span class="bar"><i style="width: {a.pct ?? 0}%"></i></span><span class="pct">{a.pct == null ? '—' : a.pct + '%'}</span></div>
     {/each}
   </section>
@@ -53,6 +53,7 @@
       <div><b>{c.learned}</b><small>words learned</small></div>
       <div><b>{c.elements}</b><small>elements</small></div>
       <div><b>{c.mastered}</b><small>mastered</small></div>
+      <div><b>{c.badges}</b><small>daily badges</small></div>
     </div>
   </section>
 
@@ -97,8 +98,8 @@
   .acc { display: grid; grid-template-columns: 22px 78px 1fr 42px; align-items: center; gap: 8px; font-size: 0.9rem; }
   .el { font-family: var(--font-hanzi-display); font-size: 1.1rem; color: var(--c); }
   .bar { height: 6px; border-radius: var(--pill); background: var(--line); overflow: hidden; }
-  /* One even fade of the element colour across the filled part (the pastel element gradients wash out at 6px). */
-  .bar i { display: block; height: 100%; border-radius: var(--pill); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 45%, transparent), var(--c)); }
+  /* The element's gem scale laid flat: light facet → base → deep (colours.css) */
+  .bar i { display: block; height: 100%; border-radius: var(--pill); background: linear-gradient(90deg, var(--l), var(--c) 70%, var(--d)); }
   .pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
   .seals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .seal-card { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 12px 6px; border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); opacity: 0.55; }

@@ -3,7 +3,7 @@
   import { app } from '../lib/app.svelte.js';
   import { dayXP, dayKey } from '../lib/game.js';
   import { holoTrack } from '../lib/fx.js';
-  /** Daily-goal badge: a gem that fills with ink as today's XP grows and turns holo at the goal. Tap → Progress (koncepcja §12.1). */
+  /** Daily-goal badge: a gem that fills with iridescent colour as today's XP grows and turns fully holo at the goal. Tap → Progress (koncepcja §12.1). */
   let { size = 30, big = false } = $props();
 
   const goal = $derived(db.settings.goal);
@@ -31,10 +31,15 @@
   .gem {
     position: absolute; width: calc(var(--s) * 0.68); aspect-ratio: 1; transform: rotate(45deg);
     border-radius: calc(var(--s) * 0.09); border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent);
-    --fill: color-mix(in srgb, var(--ink) 62%, transparent);
-    background: linear-gradient(-45deg, var(--fill) var(--p), transparent var(--p));
   }
-  .big .gem { --fill: color-mix(in srgb, var(--ink) 14%, transparent); border-width: 1.25px; }
+  /* the rising part: the iridescent gradient, cut at today's share of the goal */
+  .gem::before {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--iri-strong);
+    -webkit-mask-image: linear-gradient(-45deg, black var(--p), transparent var(--p)); mask-image: linear-gradient(-45deg, black var(--p), transparent var(--p));
+  }
+  .gem.holo::before { display: none; }
+  .big .gem { border-width: 1.25px; }
+  .big .gem::before { opacity: 0.55; }
   .gem.holo { border-color: transparent; }
   .num { position: relative; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
   .num b { font-size: 1.7rem; font-variant-numeric: tabular-nums; }

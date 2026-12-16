@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { wordScore, lessonScore, today, needsReview, wordStrength, textKnown } from '../src/lib/stats.js';
-import { greeting, verdict, elementsLine, nudge } from '../src/lib/messages.js';
-import { elementsToday, nudgeDue, NUDGE_AFTER_DAYS } from '../src/lib/game.js';
+import { greeting, verdict, badgesLine, nudge } from '../src/lib/messages.js';
+import { badgesToday, dailyBadges, nudgeDue, NUDGE_AFTER_DAYS } from '../src/lib/game.js';
 import { SKILLS } from '../src/lib/quiz.js';
 
 import { DAY as D } from '../src/lib/quiz.js';
@@ -41,15 +41,20 @@ describe('today', () => {
 describe('home: elements earned today', () => {
   it('counts an element once it was unlocked today on any word', () => {
     const progress = { a: { meaning: { u: NOW - 3600e3 }, pinyin: { u: NOW - 2 * D } }, b: { recall: { u: NOW - 60e3 } } };
-    expect(elementsToday(progress, NOW)).toEqual(['meaning', 'recall']);
-    expect(elementsToday({}, NOW)).toEqual([]);
+    expect(badgesToday(progress, NOW)).toEqual(['meaning', 'recall']);
+    expect(badgesToday({}, NOW)).toEqual([]);
+  });
+  it('counts daily badges: one per day and element, however many words', () => {
+    const progress = { a: { meaning: { u: NOW }, pinyin: { u: NOW - 2 * D } }, b: { meaning: { u: NOW - 60e3 } }, c: { meaning: { u: NOW - 3 * D } } };
+    expect(dailyBadges(progress)).toBe(3);
   });
   it('has a line for every count, naming what is left', () => {
-    const lines = [0, 1, 2, 3, 4, 5].map((n) => elementsLine(SKILLS.slice(0, n).map((s) => s.id), SKILLS));
+    const lines = [0, 1, 2, 3, 4, 5].map((n) => badgesLine(SKILLS.slice(0, n).map((s) => s.id), SKILLS));
     expect(new Set(lines).size).toBe(6);
     expect(lines[0]).toMatch(/^0 of 5/);
     expect(lines[4]).toContain('Only 土 Writing');
-    expect(lines[5]).toContain('perfect day');
+    expect(lines[5]).toBe('Congratulations! You’ve collected all 5 daily badges today.');
+    expect(lines[2]).toMatch(/^2 of 5 daily badges collected today/);
   });
   it('nudges for an account only with progress to protect', () => {
     const days = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [key(NOW - i * D), { ok: 1 }]));

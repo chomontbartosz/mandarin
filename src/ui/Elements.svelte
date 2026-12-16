@@ -57,8 +57,8 @@
     box-shadow: inset 0 0 0 1.5px var(--dot-ring);
   }
   .dots i.gem {
-    background: radial-gradient(circle at 34% 30%, var(--gem-shine) 0 16%, transparent 34%), var(--c);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 70%, var(--on-holo));
+    background: radial-gradient(circle at 34% 30%, var(--gem-shine) 0 16%, transparent 34%), var(--holo-bg);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c) 70%, var(--gem-ink));
   }
   /* Rust: the element colour turns to patina (still recognisable, clearly aged) */
   .dots i.rusty { background: color-mix(in srgb, var(--c) 45%, var(--rust-tint)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, var(--rust-tint)); }
@@ -79,7 +79,8 @@
     background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink-2);
   }
   .disc .glyph { position: relative; z-index: 1; } /* above the holo overlays, never washed out */
-  .disc.holo { color: var(--on-holo); font-weight: 600; box-shadow: 0 6px 16px color-mix(in srgb, var(--c) 40%, transparent), inset 0 0 0 1.5px color-mix(in srgb, var(--c) 60%, transparent); }
+  .disc.holo { --holo-dodge: 0; color: var(--on-gem); font-weight: 600; text-shadow: 0 1px 2px color-mix(in oklab, var(--c) 50%, var(--gem-ink));
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--c) 40%, transparent), inset 0 0 0 1.5px color-mix(in oklab, var(--c) 60%, var(--gem-ink)); }
   /* Rusty skill: patina instead of holo and a crack through the seal until it is reviewed */
   .disc.rust {
     position: relative; overflow: hidden; color: color-mix(in srgb, var(--c) 55%, var(--rust-tint)); font-weight: 600;

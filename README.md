@@ -76,7 +76,7 @@ Każda kategoria ma **dokładnie jedno** miejsce. Nigdzie indziej jej nie ustawi
 | Reset strony | `src/styles/base.css` | `styles` |
 | Wspólne klocki (`.card`, `.btn`, `.chip`, `.field`, `.seal`) | `src/styles/components.css` | `styles` |
 | Warstwa osiągnięć (`.holo`, `.mastered-box`, rdza) | `src/styles/holo.css` | `styles` |
-| **Ikony** i odznaki żywiołów | `src/styles/icons.js` (rysują `src/ui/Icon.svelte` i `src/ui/DayElements.svelte`) | `icons` |
+| **Ikony** i odznaki (daily badges) | `src/styles/icons.js` (rysują `src/ui/Icon.svelte` i `src/ui/DailyBadges.svelte`) | `icons` |
 | Przyciski odtwarzania (Listen / Slow) | `src/ui/AudioButtons.svelte` | przegląd |
 
 #### Nauka

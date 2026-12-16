@@ -12,23 +12,35 @@ export function greeting(hour) {
 const label = (s) => `${s.zh} ${s.name}`;
 const list = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : a[0]);
 
-/** Line under the five element shapes. earned = skill ids unlocked today; skills = SKILLS (order of the shapes). */
-export function elementsLine(earned, skills) {
+/** Line under the daily badges. earned = skill ids unlocked today; skills = SKILLS (order of the shapes). */
+export function badgesLine(earned, skills) {
   const got = skills.filter((s) => earned.includes(s.id)).map(label);
   const left = skills.filter((s) => !earned.includes(s.id)).map(label);
-  const n = got.length, of = `${n} of ${skills.length} elements today`;
-  if (n === 0) return `${of}. Unlock one on any word to fill its shape — tap a shape to see how.`;
+  const n = got.length, of = `${n} of ${skills.length} daily badges collected today`;
+  if (n === 0) return `${of}. Each skill you unlock today unlocks its badge — tap one to see how.`;
   if (n === 1) return `${of}: ${got[0]} is yours. ${left.length} more to go.`;
-  if (n === skills.length) return `All ${n} elements today. A perfect day!`;
+  if (n === skills.length) return `Congratulations! You’ve collected all ${n} daily badges today.`;
   if (left.length === 1) return `${of}. Only ${left[0]} is missing.`;
   if (n * 2 > skills.length) return `${of} — past halfway. ${list(left)} left.`;
   return `${of}. Next up: ${left[0]}.`;
 }
 
 /** Explanation shown in place of the line after tapping a shape. */
-export const elementTip = (s, earned, streak) => earned
-  ? `${s.zh} ${s.elName} · ${s.name} — earned today. Every element you unlock on a word fills its shape.`
-  : `${s.zh} ${s.elName} · ${s.name} — answer a word's ${s.name.toLowerCase()} question right in ${streak} sessions in a row to unlock it and fill this shape.`;
+export const badgeTip = (s, earned, streak) => earned
+  ? `${s.elName} represents ${s.name}. Earned today. Come back tomorrow!`
+  : `${s.elName} represents ${s.name}. Answer a word's ${s.name.toLowerCase()} question right, without a hint, in ${streak} separate sessions to unlock it and earn this badge.`;
+
+/** Under the answer: what happened to the element's dots (rule: koncepcja §8.3 pt 7; null = unlocked, or already unlocked). */
+export function dotNote(s, ev, streak) {
+  const el = `${s.zh} ${s.elName}`;
+  if (ev.unlocked) return null;
+  if (ev.streak) return `${el} · ${ev.s} of ${streak} dots. The next dot comes in your next session.`;
+  if (ev.why === 'assisted') return `${el} · No dot this time — answers with a hint or on a retry don't count.`;
+  if (ev.why === 'session') return `${el} · Already counted in this session. The next dot comes in your next session.`;
+  if (ev.why === 'typed') return `${el} · Type the answer (don't pick it) to earn the last dot.`;
+  if (ev.reset) return `${el} · The dots start again: ${streak} correct sessions in a row unlock it.`;
+  return null;
+}
 
 /** Account nudge: only when there is progress worth protecting (see nudgeDue in app.svelte.js). */
 export const nudge = (streak) => (streak >= 2

@@ -40,7 +40,7 @@ Każdy plik projektu ma tu jeden wiersz (pilnuje tego `npm run check`). Który p
 | `base.css` | reset strony i elementów |
 | `components.css` | wspólne klocki: `.card`, `.btn`, `.chip`, `.icon-btn`, `.field`, `.seal`, przełącznik haptyki |
 | `holo.css` | warstwa osiągnięć: `.holo`, `.mastered-box`, rdza |
-| `icons.js` | biblioteka ikon (rysuje `Icon.svelte`) i odznaki żywiołów (`badge`, rysuje `DayElements.svelte`) |
+| `icons.js` | biblioteka ikon (rysuje `Icon.svelte`) i odznaki daily badges (`badge`, rysuje `DailyBadges.svelte`) |
 
 ## Ekrany — `src/` i `src/ui/`
 
@@ -48,12 +48,13 @@ Każdy plik projektu ma tu jeden wiersz (pilnuje tego `npm run check`). Który p
 |---|---|---|
 | Szkielet | `src/App.svelte` · `src/main.js` | nagłówek, zakładki, arkusze, toasty · start aplikacji |
 | Wspólne klocki | `Icon.svelte` · `AudioButtons.svelte` · `Hanzi.svelte` · `Sheet.svelte` · `Notice.svelte` | ikona z biblioteki · Listen / Slow · hanzi z pinyinem (`ruby`) · arkusz od dołu · zamykany boks |
-| LESSONS | `Lessons.svelte` · `LessonCard.svelte` · `LessonReorder.svelte` · `Today.svelte` · `DayElements.svelte` | ekran główny: aktywna lekcja, zwinięte, „Show all” · jedna lekcja (zwinięta / chipy + „Review lesson” / szczegóły, przytrzymanie) · tryb zmiany kolejności i wyboru aktywnej · nagłówek: niebo pory dnia, powitanie, boks sesji/konta, przyciski startu · 5 kształtów żywiołów zdobytych dziś + komunikat |
+| LESSONS | `Lessons.svelte` · `LessonCard.svelte` · `LessonReorder.svelte` · `Today.svelte` · `DailyBadges.svelte` | ekran główny: aktywna lekcja, zwinięte, „Show all” · jedna lekcja (zwinięta / chipy + „Review lesson” / szczegóły, przytrzymanie) · tryb zmiany kolejności i wyboru aktywnej · nagłówek: niebo pory dnia, powitanie, boks sesji/konta, przyciski startu · 5 kształtów żywiołów zdobytych dziś + komunikat |
 | Dodawanie słów | `AddWords.svelte` · `Combine.svelte` · `ImportWords.svelte` | Type / Combine / Import · własna fraza · import ze zdjęcia/PDF |
 | Wpisywanie | `PinyinInput.svelte` · `Suggestions.svelte` · `Keyboard.svelte` | pole QWERTY → pinyin → hanzi · rzędy tonów i kandydatów · własna klawiatura |
 | Nauka | `Practice.svelte` · `Question.svelte` · `Feedback.svelte` · `Summary.svelte` · `Mastery.svelte` · `Modes.svelte` | sesja · pytanie · 对/错 · podsumowanie · moment maestrii · Learning modes |
 | Ćwiczenia (Drills) | `Drill.svelte` · `DrillMatch.svelte` · `DrillTones.svelte` · `DrillOrder.svelte` · `DrillDictation.svelte` | ekran ćwiczenia · pary · tony · zdanie · dyktando |
 | READ | `Read.svelte` · `Reader.svelte` · `TextQuiz.svelte` | lista tekstów · czytnik · Check understanding |
+| READ · LISTEN · WRITE | `ModeTile.svelte` | boks sesji jednego trybu na górze zakładki |
 | LISTEN | `Listen.svelte` · `ListenPassive.svelte` · `ListenStory.svelte` | zakładka · słuchanie pasywne · historie karaoke |
 | WRITE | `Write.svelte` · `WriteTrainer.svelte` · `WriteChars.svelte` · `Strokes.svelte` | zakładka · trener kresek · rysowanie (Hanzi Writer quiz) · animacja kresek |
 | LIBRARY i słowo | `Library.svelte` · `WordCard.svelte` · `WordExtras.svelte` · `Report.svelte` | biblioteka · karta słowa · klasyfikatory, budowa znaków, zdania · zgłoszenie błędu |
@@ -65,7 +66,7 @@ Każdy plik projektu ma tu jeden wiersz (pilnuje tego `npm run check`). Który p
 | Obszar | Pliki | Rola |
 |---|---|---|
 | Lekcje | `lessons.js` · `press.js` | kolejność, aktywna lekcja, podział listy (`LESSON_LIST`) · gest przytrzymania |
-| Nauka | `quiz.js` · `session.js` · `distractors.js` · `stats.js` | umiejętności, tryby i algorytm · przebieg i długości sesji · błędne opcje · % słowa/lekcji/tekstu, do powtórki, siła słowa |
+| Nauka | `quiz.js` · `session-build.js` · `session.js` · `distractors.js` · `stats.js` | umiejętności, tryby, kropki i odblokowania · budowanie sesji (pary, nowe słowa, kolejność) · przebieg i długości sesji · błędne opcje · % słowa/lekcji/tekstu, do powtórki, siła słowa |
 | Gamifikacja i ćwiczenia | `game.js` · `rewards.js` · `drills.js` | XP, cel, seria, tydzień, pieczęcie · świętowanie (toasty, dźwięk, maestria) · generatory Drills |
 | Język | `pinyin.js` · `dict.js` · `extras.js` | tony, sylaby, ocena · słownik i wyszukiwanie · zdania, budowa znaków |
 | Treści | `starter.js` · `texts.js` · `messages.js` | lekcje startowe · teksty READ · teksty ekranu głównego i powiadomień |

@@ -3,10 +3,10 @@
   import { db } from '../lib/store.svelte.js';
   import { app, setLast, startPractice, dismissNudge } from '../lib/app.svelte.js';
   import { MODES } from '../lib/quiz.js';
-  import { dayKey, elementsToday, goalStreak, nudgeDue } from '../lib/game.js';
+  import { dayKey, badgesToday, goalStreak, nudgeDue } from '../lib/game.js';
   import { greeting, verdict, nudge as nudgeText } from '../lib/messages.js';
   import Notice from './Notice.svelte';
-  import DayElements from './DayElements.svelte';
+  import DailyBadges from './DailyBadges.svelte';
   /**
    * Home header (koncepcja §6.2): a sky for the time of day behind the greeting, the five element shapes,
    * one notice at a time (last session · account nudge) and the start buttons.
@@ -17,7 +17,7 @@
   $effect(() => { app.sky = hello.sky; return () => (app.sky = null); });
 
   const today = dayKey(Date.now());
-  const earned = $derived(elementsToday(db.progress));
+  const earned = $derived(badgesToday(db.progress));
   const last = $derived(app.last && dayKey(app.last.t) === today ? app.last : null); // the result stays for the rest of the day
   const v = $derived(last ? verdict(last) : null);
   const streak = $derived(goalStreak(db.days, db.settings.goal).n);
@@ -33,7 +33,7 @@
   <div class="head">
     <p class="zh">{hello.zh}</p>
     <h1 class="accent">{hello.en}</h1>
-    <DayElements {earned} />
+    <DailyBadges {earned} />
   </div>
 
   {#if last && v}
@@ -47,7 +47,7 @@
   {/if}
 
   <div class="start">
-    <button class="btn big" onclick={() => startPractice()}>REVIEW NOW</button>
+    <button class="btn big" onclick={() => startPractice()}>Review now</button>
     <button class="round" aria-label="Custom session" title="Custom session" onclick={() => (app.modes = true)}><Icon name="custom" size={22} /></button>
   </div>
 </section>

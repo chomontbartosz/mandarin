@@ -8,7 +8,9 @@
   import { celebrate, sealsWon } from '../lib/rewards.js';
   import { TEXTS } from '../lib/texts.js';
   import { W, setLast, startPractice } from '../lib/app.svelte.js';
-  import { buildSession } from '../lib/quiz.js';
+  import { SKILL, STREAK_TO_UNLOCK } from '../lib/quiz.js';
+  import { buildSession } from '../lib/session-build.js';
+  import { dotNote } from '../lib/messages.js';
   import { createRun, current, total, done, formFor, answerMode, advance, summary, reviewLength } from '../lib/session.js';
   import { preload } from '../lib/audio.js';
   import Question from './Question.svelte';
@@ -27,6 +29,7 @@
   let unlocks = $state([]);     // [{ w, skill }]
   let mastered = $state([]);    // word ids
   let last = null;              // result of the current question
+  let note = $state(null);      // what happened to the element's dots (shown under the answer)
   let step = $state(0);         // re-keys the question view
 
   const item = $derived(run.items[run.i] ?? null);
@@ -55,6 +58,7 @@
     const m = answerMode(item, form, hintUsed, db.progress[item.w], Date.now());
     const ev = recordAnswer(item.w, item.skill, { correct, assisted: m.assisted, full: m.full, sess });
     last = { correct, assisted: m.assisted, dontKnow };
+    note = dotNote(SKILL[item.skill], ev, STREAK_TO_UNLOCK);
     if (ev.unlocked) unlocks.push({ w: item.w, skill: item.skill });
     if (ev.mastered) mastered.push(item.w);
     celebrate(ev, item.w, item.skill);
@@ -64,6 +68,7 @@
     if (item?.type === 'new') markSeen(item.w);
     advance(run, last ?? {});
     last = null;
+    note = null;
     form = formNow();
     step++;
   }
@@ -99,7 +104,7 @@
           {#if item.type === 'new'}
             <WordCard id={item.w} ongot={next} />
           {:else}
-            <Question {item} {form} {onanswer} onnext={next} />
+            <Question {item} {form} {note} {onanswer} onnext={next} />
           {/if}
         </div>
       {/key}

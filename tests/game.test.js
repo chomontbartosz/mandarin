@@ -27,6 +27,9 @@ describe('game', () => {
     expect(w[3]).toMatchObject({ key: '2026-12-10', xp: 45, level: 4 });
     expect(w[4].today).toBe(true);
     expect(w[6].future).toBe(true);
+    // the square turns holo as soon as the goal is reached, not at twice the goal
+    expect(weekDays({ '2026-12-10': d(20) }, 20, T('2026-12-11'))[3].level).toBe(4);
+    expect(weekDays({ '2026-12-10': d(19) }, 20, T('2026-12-11'))[3].level).toBe(3);
   });
   it('weekAccuracy: only this week (resets on Monday)', () => {
     const days = { '2026-12-06': { ok_meaning: 9 }, '2026-12-08': { ok_meaning: 3, bad_meaning: 1 } };

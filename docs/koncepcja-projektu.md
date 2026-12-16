@@ -68,7 +68,7 @@ Pola umiejętności: `s` seria 0–3, `u` moment odblokowania, `box` pudełko Le
 
 ### 6.2 LESSONS (ekran główny)
 1. **Niebo i powitanie** zależne od pory dnia (rano · po południu · wieczorem · noc „Still up?”): gradient nieba za górą ekranu (nagłówek aplikacji jest wtedy przezroczysty), słońce albo księżyc z poświatą o wspólnym środku, w nocy gwiazdy; małe powitanie po chińsku nad tytułem.
-2. **Pięć kształtów żywiołów** — odznaki (木 szmaragd · 金 brylant · 水 kropla · 火 płomień · 土 góra, ta sama wielkość, `badge` w `src/styles/icons.js`): sam obrys, a pełna odznaka w kolorze żywiołu, gdy dany żywioł został **dziś odblokowany na dowolnym słowie** (`elementsToday` w `src/lib/game.js`). Pod nimi jeden komunikat zależny od liczby (0–5) z nazwą brakujących; tapnięcie kształtu zamienia komunikat w wyjaśnienie, jak go zdobyć.
+2. **Daily badges** — pięć odznak (木 liść · 金 chińska moneta · 水 kropla · 火 płomień · 土 sześciokątna odznaka, ta sama wielkość, `badge` w `src/styles/icons.js`; zapasowy szmaragd `BADGES.emerald`): sam obrys, a pełna odznaka w kolorze żywiołu, gdy dany żywioł został **dziś odblokowany na dowolnym słowie** (`badgesToday` w `src/lib/game.js`). Pod nimi jeden komunikat zależny od liczby (0–5) z nazwą brakujących; tapnięcie odznaki zamienia komunikat w wyjaśnienie, jak ją zdobyć.
 3. **Jeden boks naraz** (zamykany „×”): wynik ostatniej sesji (do końca dnia) z rekomendacją zależną od wyniku (im słabszy wynik, tym łatwiejszy następny krok: wróć jutro → jeszcze jedna runda → Fix Mistakes → Recognize) albo — bez konta i dopiero gdy jest postęp do ochrony (`nudgeDue`) — zachęta do założenia konta, z serią dni (po zamknięciu wraca następnego dnia).
 4. **REVIEW NOW** (Smart Mix, wszystkie lekcje, wybrane rodzaje pytań) i obok mały okrągły przycisk **Custom session**.
 5. **Lista lekcji** (`src/lib/lessons.js`): na górze **aktywna lekcja** (czerwona gwiazdka przed tytułem, rozwinięta), pod nią kilka kolejnych zwiniętych (sam tytuł, procent, pasek, strzałka), reszta za „Show all”. Domyślnie aktywna jest najnowsza: nowa lekcja trafia na górę i staje się aktywna. **Przytrzymanie** lekcji (czas: `LESSON_LIST`) albo „Reorder lessons” w menu otwiera tryb zmiany kolejności: lekcje się lekko kołyszą, przeciąganie za uchwyt ≡ zmienia kolejność, gwiazdka wybiera aktywną (tylko jedną), nic się nie zapisuje przed „Save order”. Kolejność i aktywna lekcja synchronizują się między urządzeniami (`db.layout`).
@@ -118,6 +118,8 @@ W tym samym arkuszu. **Dają XP, nie zmieniają żywiołów** — algorytm maest
 - **Match pairs** (pary hanzi ↔ znaczenie na czas), **Tones** (odsłuch → ton każdej sylaby; karty z konturem tonu na pięciolinii skali Chao), **Fill the gap** (zdanie Tatoeba z luką), **Build the sentence** (kafelki słów w kolejności), **Speed round** (runda na czas, `SPEED_SECONDS`), **Dictation** (słowo ze słuchu → pinyin z tonami).
 
 ### 6.7 READ
+Na górze READ, LISTEN i WRITE ten sam boks sesji jednego trybu (`src/ui/ModeTile.svelte`): READ — Recognize (木 Wood + 金 Metal), LISTEN — Listen (水 Water), WRITE — Write from memory (土 Earth); z liczbą słów, które mają te żywioły.
+
 - Lista tekstów: tytuł, lekcja, procent znanych słów (słowa z odblokowanym Meaning; `textKnown` w `src/lib/stats.js`), pieczęć 懂 po zaliczeniu.
 - Czytnik: linie ze słowami w `Hanzi` (pinyin nad znakami), przełączniki Pinyin / Translations, przy linii odsłuch i tłumaczenie, słowa z lekcji podkreślone (holo przy maestrii).
 - Tap na słowo: dymek z pinyinem i znaczeniem; liczy się do `lookups` (wyższy priorytet w Meaning).
@@ -130,7 +132,7 @@ W tym samym arkuszu. **Dają XP, nie zmieniają żywiołów** — algorytm maest
 
 ### 6.7.2 WRITE
 - **Write from memory:** sesja umiejętności Writing (odblokowuje 土 Earth).
-- **Stroke trainer:** każdy znak z biblioteki w 3 krokach: Watch → Trace → From memory (bonusowe XP: `TRAINER_XP` w `src/lib/game.js`; dla słów jednoznakowych liczy się też jako poprawna odpowiedź Writing → 土 Earth, maks. 1 punkt serii dziennie; nieudana próba nie szkodzi).
+- **Stroke trainer:** każdy znak z biblioteki w 3 krokach: Watch → Trace → From memory (bonusowe XP: `TRAINER_XP` w `src/lib/game.js`; to ćwiczenie z pomocą, więc nie daje kropek 土 Earth — te daje Write from memory; nieudana próba nie szkodzi).
 - **Tolerancja:** znak jest zaliczony, gdy pomyłki dotyczą najwyżej części jego kresek (`WRITE_MISTAKE_SHARE`, `writeAllowance` w `src/lib/quiz.js`) — kciuk jest gruby; pod polem licznik pomyłek.
 - Pole to **田字格**; rysowanie nie przewija strony.
 
@@ -160,6 +162,11 @@ Expert mode, długość sesji i cel dzienny XP (opcje: `OPTIONS`), motyw (Auto /
 | 土 Earth | Writing | znaczenie + pinyin + dźwięk → rysowanie | znaczenie, pinyin, audio | rysowanie palcem (kolejność i kierunek kresek); Hint = kontur |
 
 - Definicja w jednym miejscu: `SKILLS` w `src/lib/quiz.js`. Kolejność w tabeli = kolejność odblokowywania w Smart Mix.
+- **Nazwy w aplikacji (angielski UI):**
+  - **skill** — to, co ćwiczysz na słowie (Meaning, Pinyin, Listening, Recall, Writing); zbiera **dots** (0–3);
+  - **element** — symbol i kolor umiejętności (木 Wood …); „element unlocked” = umiejętność odblokowana na słowie (3 dots);
+  - **daily badge** — odznaka na ekranie głównym: jedna na element i dzień, zdobyta przez odblokowanie tego elementu na dowolnym słowie;
+  - **mastery** — wszystkie 5 elementów odblokowanych na słowie (holo).
 - Żywioły są **niezależne** (nie poziomy). **Maestria (holo) = 5/5.**
 
 ## 8. Algorytm nauki (`src/lib/quiz.js`)
@@ -170,11 +177,18 @@ Na górze `quiz.js` (seria do odblokowania, nowe słowa na sesję, interwały po
 ### 8.2 Jednostka nauki
 Para **(słowo, umiejętność)** z własnym stanem (§5.2).
 
-### 8.3 Seria i odblokowanie
-- Poprawna odpowiedź w pełnej formie: `ok++`, `lapse *= 0.5`, `s++` — **maks. 1 punkt serii na sesję**.
-- Błąd: `s = 0`, `lapse += 1`, `bad++`; odblokowany element **rdzewieje** (pudełko w dół, szybka powtórka). **Odblokowania nigdy nie tracimy.**
-- `s` = `STREAK_TO_UNLOCK` → odblokowanie i celebracja. **Ostatni punkt wymaga pełnej formy** (wpisywania tam, gdzie istnieje).
-- Powtórka odblokowanego: dobrze → box + 1 i dłuższy interwał, rdza znika; źle → rdza.
+### 8.3 Reguła kropek i odblokowania (źródło dla kodu)
+Ta sekcja jest **źródłem reguły**; kod tylko ją wykonuje: `applyAnswer` w `src/lib/quiz.js` (stan i powód), `dotNote` w `src/lib/messages.js` (tekst pod odpowiedzią), `badgesToday` w `src/lib/game.js` (daily badges). Zmiana reguły zaczyna się tutaj, potem kod i testy (`tests/quiz.test.js`).
+
+1. **Jedna reguła w każdej sesji** — Review now, Review lesson, Custom session, Practice this word, boksy READ / LISTEN / WRITE. Każda odpowiedź przechodzi przez `applyAnswer`.
+2. **Kropka:** poprawna odpowiedź **bez pomocy** dodaje 1 kropkę umiejętności tego słowa (`s++`, `ok++`, `lapse *= 0.5`) — **najwyżej 1 na sesję** (`sess`). Nie na dzień: kilka sesji jednego dnia może dać kilka kropek.
+3. **Bez kropki:** odpowiedź z podpowiedzią, ponowienie po błędzie w tej samej sesji, druga poprawna odpowiedź w tej sesji. Trener kresek w WRITE daje tylko XP.
+4. **Ostatnia kropka** umiejętności z wpisywaniem (Pinyin, Listening, Recall) wymaga **wpisanej** odpowiedzi, nie wybranej.
+5. **Błąd:** kropki od zera (`s = 0`), `lapse += 1`, `bad++`. Odblokowana umiejętność **rdzewieje** (pudełko w dół, szybka powtórka) — **odblokowania nigdy nie tracimy**.
+6. **Odblokowanie:** `STREAK_TO_UNLOCK` kropek (stała na górze `quiz.js`) → element odblokowany na słowie, celebracja. Powtórka odblokowanego: dobrze → pudełko + 1 i dłuższy interwał, rdza znika; źle → rdza.
+7. **Informacja:** pod każdą odpowiedzią widać, co się stało z kropką i kiedy następna (powód: `ev.why` / `ev.reset`).
+8. **Daily badge:** element odblokowany **dziś** na dowolnym słowie (moment `u`). Jeden na element i dzień, niezależnie od liczby słów.
+9. **Gdzie padają pytania umiejętności:** boks trybu (READ → Meaning + Pinyin, LISTEN → Listening, WRITE → Writing) zawsze; Smart Mix (Review now, Review lesson, Practice this word) dopiero gdy słowo ma pierwsze trafienie poprzedniej umiejętności (§8.4 pkt 1) i tylko te typy pytań, które są zaznaczone w Custom session. Najszybsza droga do elementu od zera: 3 sesje jego boksu.
 
 ### 8.4 Budowanie sesji (N pytań)
 1. Pula par z zakresu i trybu; w Smart Mix umiejętność *k* dostępna po pierwszym trafieniu *k−1*.
@@ -215,8 +229,9 @@ Para **(słowo, umiejętność)** z własnym stanem (§5.2).
 
 ### 11.2 Warstwa „holo”
 Tło jest spokojne, żeby osiągnięcia mocno się wyróżniały.
-- **Gradienty żywiołów** (pastelowe, opalizujące) — odznaki. **Klejnoty żywiołów** (kropki, pipsy) — nasycone, ostre. **Maestria** — tęczowy conic-gradient, diamentowe kropki.
-- `.holo`: conic-gradient + przesuwający się błysk + nakładka blend + błysk podążający za palcem (`--mx`/`--my`). Na holo tekst i ikony zawsze ciemne (`--on-holo`).
+- **Żywioły = klejnot, jeden system.** Każdy żywioł ma **jeden kolor bazowy** (`--{el}-c`, osobno dla Pearl i Obsidian), a z niego skala: jasna faseta `--{el}-l` · baza · głęboki cień `--{el}-d` · gradient klejnotu `--{el}` (jasny → baza → głęboki). Wszystkie miejsca biorą z tej skali: kropki pod słowami, daily badges, paski celności, krążki na karcie słowa, karty „Unlocked”. Na klejnocie tekst biały (`--on-gem`). Definicja: `src/styles/colours.css`.
+- **Maestria** — tęczowy conic-gradient, diamentowe kropki; jedyne miejsce z tęczą, żeby odróżniała się od pojedynczych żywiołów.
+- `.holo`: gradient + przesuwający się błysk + błysk podążający za palcem (`--mx`/`--my`); nakładka color-dodge tylko na tęczy (klejnoty ustawiają `--holo-dodge: 0`). Na tęczy tekst i ikony ciemne (`--on-holo`).
 
 ## 12. Maestria i mikrointerakcje
 
@@ -247,9 +262,9 @@ Kto za co odpowiada: **kiedy i jak świętujemy** (tekst toastu, dźwięk + wibr
 ### 12.1 Gamifikacja (`src/lib/game.js`)
 Liczona z `days` i `progress` — działa wstecz i łączy się między urządzeniami.
 - **XP:** poprawna odpowiedź, odblokowanie, maestria, zaliczony tekst, ćwiczenia spoza żywiołów (wartości w `XP`).
-- **Cel dzienny** (do wyboru w Settings): **odznaka-klejnot w nagłówku** wypełnia się tuszem od dołu, po osiągnięciu celu staje się holo; po osiągnięciu toast — w każdym miejscu, gdzie zdobywa się XP (sesja, Drills, WRITE, READ). Dzień z celem dostaje `g: 1`.
+- **Cel dzienny** (do wyboru w Settings): **odznaka-klejnot w nagłówku** wypełnia się od dołu opalizującym gradientem, po osiągnięciu celu staje się holo; po osiągnięciu toast — w każdym miejscu, gdzie zdobywa się XP (sesja, Drills, WRITE, READ). Dzień z celem dostaje `g: 1`.
 - **Seria:** dni z rzędu z celem; dziś liczy się po osiągnięciu celu; opuszczony dzień kończy serię (bez mrożenia).
-- **Progress** (tap w odznakę): duża odznaka i seria; **ten tydzień** (pon–niedz, od poniedziałku od zera): 7 kwadratów aktywności i celność każdej umiejętności; **od początku:** XP, słowa nauczone, żywioły, maestrie; kolekcja 12 pieczęci 印.
+- **Progress** (tap w odznakę): duża odznaka i seria; **ten tydzień** (pon–niedz, od poniedziałku od zera): 7 kwadratów aktywności (holo = cel osiągnięty, poniżej 3 odcienie tuszu) i celność każdej umiejętności; **od początku:** XP, słowa nauczone, żywioły, maestrie, zebrane dzienne odznaki (`dailyBadges`: jedna na dzień i żywioł); kolekcja 12 pieczęci 印.
 - **Pieczęcie** (lista w `SEALS`): przyznawane na końcu sesji z toastem; zdobyte wstecz — po cichu przy starcie.
 - Bez rankingów i rywalizacji.
 

@@ -36,7 +36,8 @@ export function weekDays(days, goal, now = Date.now()) {
   const start = new Date(weekOf(now) + 'T12:00:00').getTime(), todayKey = dayKey(now);
   return Array.from({ length: 7 }, (_, i) => {
     const t = start + i * DAY, key = dayKey(t), xp = dayXP(days[key]);
-    return { key, xp, future: key > todayKey, today: key === todayKey, level: !xp ? 0 : xp < goal / 2 ? 1 : xp < goal ? 2 : xp < goal * 2 ? 3 : 4 };
+    // level 4 = goal reached (holo); below it three shades of ink by the share of the goal
+    return { key, xp, future: key > todayKey, today: key === todayKey, level: reached(days[key], goal) ? 4 : !xp ? 0 : xp < goal / 3 ? 1 : xp < (goal * 2) / 3 ? 2 : 3 };
   });
 }
 
@@ -54,9 +55,16 @@ export function weekAccuracy(days, now = Date.now()) {
 export const NUDGE_AFTER_DAYS = 3;
 export const nudgeDue = (days, now = Date.now()) => Object.keys(days).filter((k) => k <= dayKey(now)).length >= NUDGE_AFTER_DAYS;
 
-/** Skill ids whose element was unlocked today on at least one word (home screen shapes, koncepcja §6.2). */
-export const elementsToday = (progress, now = Date.now()) =>
+/** Daily badges: skill ids whose element was unlocked today on at least one word (rule: koncepcja §8.3 pt 8, shown §6.2). */
+export const badgesToday = (progress, now = Date.now()) =>
   SKILLS.filter((s) => Object.values(progress).some((wp) => wp[s.id]?.u && dayKey(wp[s.id].u) === dayKey(now))).map((s) => s.id);
+
+/**
+ * Daily element badges collected so far: one per (day, element) on which that element was unlocked on any word.
+ * Read from the unlock times in progress, so it counts the past too and needs no separate counter.
+ */
+export const dailyBadges = (progress) =>
+  new Set(Object.values(progress).flatMap((wp) => SKILLS.filter((s) => wp?.[s.id]?.u).map((s) => dayKey(wp[s.id].u) + s.id))).size;
 
 /** All-time correct answers per skill: { meaning: { ok, bad, pct }, … } */
 export function accuracy(progress) {
@@ -73,6 +81,7 @@ export function counters({ progress, seen, texts }) {
     learned: wps.filter((wp) => unlockedCount(wp)).length,
     elements: wps.reduce((a, wp) => a + unlockedCount(wp), 0),
     mastered: wps.filter(isMastered).length,
+    badges: dailyBadges(progress),
     texts: Object.values(texts).filter((x) => x.done).length,
   };
 }

@@ -65,39 +65,34 @@ export const ICONS = {
   upload: '<path d="M12 15V5M7.5 9.5 12 5l4.5 4.5M5 19.5h14"/>',
 };
 
-// ── Element badges (home screen, DayElements.svelte): smooth vector gems on the 24×24 grid.
-// 木 emerald · 金 brilliant diamond · 水 drop · 火 flame · 土 mountain. Each has a silhouette (pale body and
+// ── Daily badges (home screen, DailyBadges.svelte): smooth vector gems on the 24×24 grid.
+// 木 leaf · 金 Chinese coin · 水 drop · 火 flame · 土 hexagonal badge (+ a spare emerald). Each has a silhouette (pale body and
 // outline when not earned yet) and facets in tones g-s/d/m/l/h/c/w, coloured in CSS from the element colour,
 // so one drawing serves both themes and both states. Glints are four-point sparkles.
 const poly = (...p) => 'M' + p.join('L') + 'Z';
 const spark = (x, y, r) => `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`;
 const BADGES = {
-  wood: {
-    shape: poly('8.5 2', '15.5 2', '18.5 5', '18.5 19', '15.5 22', '8.5 22', '5.5 19', '5.5 5'),
+  wood: { // leaf, its vein a light split from the stem
+    shape: 'M5.6 20.9C3.3 15.5 4.6 11 9 8C12 6 15.5 5 18.5 2C21.5 5 22.2 10 20.8 14.2C19 19.5 13.5 22.3 7.8 21.6C6.9 21.5 6.2 21.3 5.6 20.9Z',
     facets: [
-      ['h', poly('5.5 5', '8.5 2', '15.5 2', '18.5 5', '15 7', '14 6', '10 6', '9 7')],
-      ['m', poly('5.5 5', '9 7', '9 17', '5.5 19')],
-      ['d', poly('18.5 5', '18.5 19', '15 17', '15 7')],
-      ['s', poly('18.5 19', '15.5 22', '8.5 22', '5.5 19', '9 17', '10 18', '14 18', '15 17')],
-      ['l', poly('10 6', '14 6', '15 7', '15 17', '14 18', '10 18', '9 17', '9 7')],
-      ['h', poly('10 6', '12.4 6', '9 13.5', '9 7')],
+      ['l', 'M5.6 20.9C3.3 15.5 4.6 11 9 8C12 6 15.5 5 18.5 2C17.6 5.5 16.6 8 15.2 9.6C13.3 15.6 9.5 19.5 5.6 20.9Z'],
+      ['d', 'M5.6 20.9C9.5 19.5 13.3 15.6 15.2 9.6C16.6 8 17.6 5.5 18.5 2C21.5 5 22.2 10 20.8 14.2C19 19.5 13.5 22.3 7.8 21.6C6.9 21.5 6.2 21.3 5.6 20.9Z'],
+      ['s', 'M18.5 2C21.5 5 22.2 10 20.8 14.2C19 19.5 13.5 22.3 7.8 21.6C13 20.4 17.6 17 19.2 12.6C20.3 9.4 20 5.4 18.5 2Z'],
+      ['h', 'M7 12.8C8 10.8 9.7 9.4 11.6 8.4C10.1 9.8 8.7 11.3 7.7 13.4Z'],
+      ['c', 'M5.2 20.7C9.4 19.2 13.2 15.4 15.5 8.9C15.1 15.9 11.5 20.4 6.8 21.7Z'],
     ],
-    glints: [[15.6, 4.6, 1.9], [10.6, 16.2, 1.1]],
+    glints: [[16.6, 6.4, 1.6], [9.4, 16.2, 0.9]],
   },
-  metal: {
-    shape: poly('7.5 3.5', '16.5 3.5', '21.5 8.5', '12 21.5', '2.5 8.5'),
+  metal: { // Chinese cash coin: raised rim, square hole with its own rim, four marks for the characters
+    shape: 'M12 2.5a9.5 9.5 0 1 1 0 19a9.5 9.5 0 1 1 0-19ZM9.8 9.8v4.4h4.4V9.8Z',
     facets: [
-      ['m', poly('2.5 8.5', '7.5 3.5', '8.5 8.5')],
-      ['h', poly('7.5 3.5', '12 8.5', '8.5 8.5')],
-      ['l', poly('7.5 3.5', '16.5 3.5', '12 8.5')],
-      ['m', poly('16.5 3.5', '15.5 8.5', '12 8.5')],
-      ['d', poly('16.5 3.5', '21.5 8.5', '15.5 8.5')],
-      ['m', poly('2.5 8.5', '8.5 8.5', '12 21.5')],
-      ['l', poly('8.5 8.5', '12 8.5', '12 21.5')],
-      ['d', poly('12 8.5', '15.5 8.5', '12 21.5')],
-      ['s', poly('15.5 8.5', '21.5 8.5', '12 21.5')],
+      ['h', 'M5.28 18.72A9.5 9.5 0 0 1 18.72 5.28L17.73 6.27A8.1 8.1 0 0 0 6.27 17.73Z'],
+      ['s', 'M18.72 5.28A9.5 9.5 0 0 1 5.28 18.72L6.27 17.73A8.1 8.1 0 0 0 17.73 6.27Z'],
+      ['l', 'M8.6 8.6h6.8v6.8H8.6ZM9.8 9.8v4.4h4.4V9.8Z'],
+      ['d', poly('15.4 8.6', '15.4 15.4', '8.6 15.4', '9.8 14.2', '14.2 14.2', '14.2 9.8')],
+      ['d', 'M10.9 5.4h2.2v1.3h-2.2ZM10.9 17.3h2.2v1.3h-2.2ZM5.4 10.9h1.3v2.2H5.4ZM17.3 10.9h1.3v2.2h-1.3Z'],
     ],
-    glints: [[14.2, 5.4, 1.8], [9.6, 12.6, 1]],
+    glints: [[7.9, 7.9, 1.4], [16.2, 16.3, 0.8]],
   },
   water: {
     shape: 'M12 2.2C12 2.2 5 10 5 14.6a7 7 0 0 0 14 0C19 10 12 2.2 12 2.2Z',
@@ -119,21 +114,39 @@ const BADGES = {
     ],
     glints: [[7.6, 13.2, 1.3]],
   },
-  earth: {
-    shape: poly('2 21', '8.5 8.5', '10.34 12.03', '14.5 3', '22 21'),
+  earth: { // hexagonal badge: bevelled frame, recessed ring, light core
+    shape: poly('12 2', '20.66 7', '20.66 17', '12 22', '3.34 17', '3.34 7'),
     facets: [
-      ['l', poly('6.2 21', '14.5 3', '15.6 21')],
-      ['d', poly('14.5 3', '22 21', '15.6 21')],
-      ['h', poly('2 21', '8.5 8.5', '9.4 21')],
-      ['m', poly('8.5 8.5', '15 21', '9.4 21')],
-      ['c', poly('14.5 3', '11.9 8.6', '13.3 7.7', '14.6 9.4', '15.8 7.6', '16.6 8.2')],
-      ['c', poly('8.5 8.5', '6.6 12.1', '7.8 11.3', '8.7 12.5', '9.8 11.6', '10.3 12')],
+      ['l', poly('12 2', '20.66 7', '17.72 8.7', '12 5.4')],
+      ['d', poly('20.66 7', '20.66 17', '17.72 15.3', '17.72 8.7')],
+      ['s', poly('20.66 17', '12 22', '12 18.6', '17.72 15.3')],
+      ['m', poly('12 22', '3.34 17', '6.28 15.3', '12 18.6')],
+      ['l', poly('3.34 17', '3.34 7', '6.28 8.7', '6.28 15.3')],
+      ['h', poly('3.34 7', '12 2', '12 5.4', '6.28 8.7')],
+      ['s', poly('6.28 15.3', '6.28 8.7', '12 5.4', '17.72 8.7', '15.81 9.8', '12 7.6', '8.19 9.8', '8.19 14.2')],
+      ['m', poly('17.72 8.7', '17.72 15.3', '12 18.6', '6.28 15.3', '8.19 14.2', '12 16.4', '15.81 14.2', '15.81 9.8')],
+      ['l', poly('12 7.6', '15.81 9.8', '15.81 14.2', '12 16.4', '8.19 14.2', '8.19 9.8')],
+      ['h', poly('8.19 9.8', '12 7.6', '12 12')],
     ],
-    glints: [[18.6, 11.2, 1.4]],
+    glints: [[15.2, 9.6, 1.3]],
   },
 };
 
-/** Shared gradients of the badges (rendered once by DayElements): soft light top-left, shade bottom-right. */
+// Spare badge, not used on screen yet: the emerald (kept for later rewards). Draw with badge('emerald').
+BADGES.emerald = {
+  shape: poly('8.5 2', '15.5 2', '18.5 5', '18.5 19', '15.5 22', '8.5 22', '5.5 19', '5.5 5'),
+  facets: [
+    ['h', poly('5.5 5', '8.5 2', '15.5 2', '18.5 5', '15 7', '14 6', '10 6', '9 7')],
+    ['m', poly('5.5 5', '9 7', '9 17', '5.5 19')],
+    ['d', poly('18.5 5', '18.5 19', '15 17', '15 7')],
+    ['s', poly('18.5 19', '15.5 22', '8.5 22', '5.5 19', '9 17', '10 18', '14 18', '15 17')],
+    ['l', poly('10 6', '14 6', '15 7', '15 17', '14 18', '10 18', '9 17', '9 7')],
+    ['h', poly('10 6', '12.4 6', '9 13.5', '9 7')],
+  ],
+  glints: [[15.6, 4.6, 1.9], [10.6, 16.2, 1.1]],
+};
+
+/** Shared gradients of the badges (rendered once by DailyBadges): soft light top-left, shade bottom-right. */
 export const BADGE_DEFS = '<defs>'
   + '<radialGradient id="gem-shine" cx="0.3" cy="0.2" r="0.8"><stop offset="0" class="g-stop-glint" stop-opacity="0.7"/><stop offset="0.6" class="g-stop-glint" stop-opacity="0"/></radialGradient>'
   + '<linearGradient id="gem-shade" x1="0.15" y1="0" x2="0.75" y2="1"><stop offset="0.4" class="g-stop-ink" stop-opacity="0"/><stop offset="1" class="g-stop-ink" stop-opacity="0.38"/></linearGradient>'
@@ -142,7 +155,7 @@ export const BADGE_DEFS = '<defs>'
 /** SVG markup (24×24 viewBox) of one element badge: body, facets, shading, glints, outline on top. */
 export function badge(el) {
   const b = BADGES[el];
-  return `<path class="g-body" d="${b.shape}"/>` + b.facets.map(([t, d]) => `<path class="g-${t}" d="${d}"/>`).join('')
+  return `<g fill-rule="evenodd"><path class="g-body" d="${b.shape}"/>` + b.facets.map(([t, d]) => `<path class="g-${t}" d="${d}"/>`).join('')
     + `<path class="g-shade" d="${b.shape}"/><path class="g-shine" d="${b.shape}"/>`
-    + b.glints.map(([x, y, r]) => `<path class="g-w g-glint" d="${spark(x, y, r)}"/>`).join('') + `<path class="g-line" d="${b.shape}"/>`;
+    + b.glints.map(([x, y, r]) => `<path class="g-w g-glint" d="${spark(x, y, r)}"/>`).join('') + `<path class="g-line" d="${b.shape}"/></g>`;
 }

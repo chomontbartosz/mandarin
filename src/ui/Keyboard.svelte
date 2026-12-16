@@ -44,5 +44,5 @@
   .key:active { background: var(--line); }
   .wide, .fn { max-width: 64px; color: var(--ink-2); }
   .space { max-width: none; flex: 4; font-size: 0.9rem; color: var(--ink-2); }
-  .go { max-width: 96px; flex: 2; background: var(--ink); color: var(--bg); font-size: 0.95rem; font-weight: 600; }
+  .go { max-width: 96px; flex: 2; background: var(--ink); color: var(--bg); font-size: var(--btn-size); font-weight: 600; letter-spacing: var(--btn-track); text-transform: uppercase; }
 </style>

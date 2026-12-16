@@ -61,7 +61,7 @@
     {#if l.words.length}
       <div class="foot" transition:slide={{ duration: MOTION.base }}>
         <span class="meta">{l.words.length} words{#if t.due} · <b>{t.due} to review</b>{:else if t.fresh} · {t.fresh} new{/if}</span>
-        <button class="review" onclick={review}>Review lesson <Icon name="play" size={12} /></button>
+        <button class="btn sm" onclick={review}>Review lesson <Icon name="play" size={12} /></button>
       </div>
     {/if}
   {:else if level === 2}
@@ -75,7 +75,7 @@
         {/each}
       </ul>
       <div class="actions">
-        <button class="btn" disabled={!l.words.length} onclick={review}>REVIEW THIS LESSON</button>
+        <button class="btn" disabled={!l.words.length} onclick={review}>Review this lesson</button>
         <button class="btn ghost" onclick={() => onaddwords(l.id)}>+ Add words</button>
         <button class="icon-btn" aria-label="More" onclick={() => (menu = !menu)}><Icon name="more" size={22} /></button>
       </div>
@@ -116,10 +116,6 @@
   .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 16px; padding: 10px 0 14px; border-top: 1px solid var(--line); }
   .meta { font-size: 0.8rem; color: var(--ink-2); }
   .meta b { color: var(--ink); font-weight: 600; }
-  .review {
-    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 16px; border-radius: var(--pill);
-    background: var(--accent); color: var(--on-accent); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
-  }
   .chips :global(.wchip) { flex: none; display: flex; flex-direction: column; align-items: center; padding: 2px 10px 8px; border-radius: var(--r-md); background: var(--bg); font-size: 1.25rem; border: 1.5px solid transparent; }
   .rows { list-style: none; margin: 0; padding: 0 8px; }
   .rows li { display: flex; align-items: center; border-top: 1px solid var(--line); }
@@ -129,7 +125,7 @@
   .rows :global(.rm) { flex: 1; color: var(--ink-2); font-size: 0.9rem; }
   .x { color: var(--err); }
   .actions { display: flex; gap: 8px; padding: 12px 16px 16px; flex-wrap: wrap; align-items: center; }
-  .actions .btn { flex: 1; min-width: 140px; font-size: 0.85rem; }
+  .actions .btn { flex: 1; min-width: 140px; }
   .done { margin: 0 16px 12px; }
   .menu { display: flex; flex-direction: column; margin: 0 16px 16px; border-radius: var(--r-sm); background: var(--bg); }
   .menu button { padding: 12px 16px; text-align: left; border-top: 1px solid var(--line); }

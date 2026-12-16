@@ -3,6 +3,7 @@
   import { DRILLS } from '../lib/drills.js';
   import { TEXTS } from '../lib/texts.js';
   import Icon from './Icon.svelte';
+  import ModeTile from './ModeTile.svelte';
   import ListenStory from './ListenStory.svelte';
   import ListenPassive from './ListenPassive.svelte';
   /** LISTEN tab (koncepcja §6.8): passive listening, dictation, tones, stories read aloud (karaoke). */
@@ -17,6 +18,8 @@
 {:else}
   <h2 class="head">Listen</h2>
   <p class="muted intro">Train your ear: words, tones and whole dialogues.</p>
+  <ModeTile mode="listen" />
+  <h3>Ear training</h3>
 
   <div class="tiles">
     <button class="tile" onclick={() => (view = 'passive')}>
